@@ -18,8 +18,6 @@ export class CatalogPdfApiService {
     for (const warehouseId of filters.warehouseIds ?? []) {
       params = params.append('warehouseIds', warehouseId);
     }
-    if (filters.showStock !== undefined)
-      params = params.set('showStock', String(filters.showStock));
     if (filters.withStock !== undefined)
       params = params.set('withStock', String(filters.withStock));
     if (filters.lowStock !== undefined)
@@ -40,8 +38,6 @@ export class CatalogPdfApiService {
       params = params.set('withStock', String(filters.withStock));
     if (filters.lowStock !== undefined)
       params = params.set('lowStock', String(filters.lowStock));
-    if (filters.showStock !== undefined)
-      params = params.set('showStock', String(filters.showStock));
     return this.http.get(this.excelUrl, { params, responseType: 'blob' });
   }
 }

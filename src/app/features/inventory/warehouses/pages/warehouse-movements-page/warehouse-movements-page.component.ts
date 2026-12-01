@@ -140,7 +140,7 @@ export class WarehouseMovementsPageComponent implements OnInit {
   readonly products = signal<MovementProductOption[]>([]);
   readonly movements = signal<MovementOverviewItem[]>([]);
   readonly groups = signal<MovementOverviewGroup[]>([]);
-  readonly groupBy = signal<MovementGroupBy>('NONE');
+  readonly groupBy = signal<MovementGroupBy>('PRODUCT');
   readonly displayedGroupBy = signal<MovementGroupBy>('PRODUCT');
   readonly summary = signal<MovementOverviewSummary | null>(null);
   readonly loading = signal(false);

@@ -81,20 +81,6 @@
           styleClass="w-full"
         />
       </div>
-
-      <div class="flex flex-col gap-1">
-        <label class="text-sm font-medium text-surface-700 dark:text-surface-300">
-          {{ 'inventory.warehouses.stock' | translate }}
-        </label>
-        <p-select
-          [options]="showStockOptions | translateOptions"
-          [(ngModel)]="showStock"
-          optionLabel="label"
-          optionValue="value"
-          appendTo="body"
-          styleClass="w-full"
-        />
-      </div>
     </div>
   }
 

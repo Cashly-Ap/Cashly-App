@@ -55,7 +55,6 @@ export class CatalogPdfModalComponent {
   readonly search = signal('');
   readonly categoryIds = signal<string[]>([]);
   readonly warehouseIds = signal<string[]>([]);
-  readonly showStock = signal<boolean>(true);
   readonly withStock = signal<boolean | null>(null);
   readonly lowStock = signal<boolean | null>(null);
   readonly loading = signal(false);
@@ -69,11 +68,6 @@ export class CatalogPdfModalComponent {
   readonly lowStockOptions = [
     { value: null, label: 'Todos' },
     { value: true, label: 'Solo existencia mínima' },
-  ];
-
-  readonly showStockOptions = [
-    { value: true, label: 'Mostrar stock' },
-    { value: false, label: 'No mostrar stock' },
   ];
 
   readonly categoryOptions = computed(() =>
@@ -115,7 +109,6 @@ export class CatalogPdfModalComponent {
       warehouseIds: this.warehouseIds().length ? this.warehouseIds() : undefined,
       withStock: this.withStock() ?? undefined,
       lowStock: this.lowStock() ?? undefined,
-      showStock: this.showStock(),
     });
   }
 
@@ -124,7 +117,6 @@ export class CatalogPdfModalComponent {
       search: this.search() || undefined,
       categoryIds: this.categoryIds().length ? this.categoryIds() : undefined,
       warehouseIds: this.warehouseIds().length ? this.warehouseIds() : undefined,
-      showStock: this.showStock(),
       withStock: this.withStock() ?? undefined,
       lowStock: this.lowStock() ?? undefined,
     });
