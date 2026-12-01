@@ -90,6 +90,7 @@ export class ReceivablesPageComponent implements OnInit, OnDestroy {
   readonly rows = signal(10);
   readonly sortField = signal<string>('');
   readonly sortOrder = signal<number>(0);
+  readonly todayDate = new Date().toISOString().slice(0, 10);
 
   readonly customerDebtVisible = signal(false);
   readonly selectedCustomer = signal<CustomerDebtList | null>(null);
@@ -192,6 +193,10 @@ export class ReceivablesPageComponent implements OnInit, OnDestroy {
   }
 
   private readonly debtDialog = viewChild.required(CustomerDebtDialogComponent);
+
+  isOverdue(customer: CustomerDebtList): boolean {
+    return !!customer.oldestInvoiceDate && customer.oldestInvoiceDate < this.todayDate;
+  }
 
   customerActions(customer: CustomerDebtList): ListAction[] {
     return [

@@ -136,5 +136,9 @@
   "finance.treasury.payables.refundRecorded": "Reintegro realizado",
   "finance.treasury.payables.refundRecordedDetail": "Se reintegraron $${amount.toFixed(2)} del saldo a favor",
   "finance.treasury.payables.advanceFailed": "No se pudo registrar el anticipo",
-  "finance.treasury.payables.refundFailed": "No se pudo realizar el reintegro"
+  "finance.treasury.payables.refundFailed": "No se pudo realizar el reintegro",
+  "finance.treasury.payables.overdueDebt": "Vencidas",
+  "finance.treasury.payables.currentDebt": "No vencidas",
+  "finance.treasury.payables.overduePurchases": "Compras vencidas",
+  "finance.treasury.payables.currentPurchases": "Compras no vencidas"
 }

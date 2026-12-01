@@ -136,5 +136,9 @@
   "finance.treasury.payables.refundRecorded": "Refund completed",
   "finance.treasury.payables.refundRecordedDetail": "$${amount.toFixed(2)} was refunded from the credit balance",
   "finance.treasury.payables.advanceFailed": "Could not record the advance",
-  "finance.treasury.payables.refundFailed": "Could not complete the refund"
+  "finance.treasury.payables.refundFailed": "Could not complete the refund",
+  "finance.treasury.payables.overdueDebt": "Overdue",
+  "finance.treasury.payables.currentDebt": "Current",
+  "finance.treasury.payables.overduePurchases": "Overdue purchases",
+  "finance.treasury.payables.currentPurchases": "Current purchases"
 }
