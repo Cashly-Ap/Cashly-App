@@ -234,14 +234,14 @@ describe('MainLayoutComponent', () => {
       const reports = collect(menu).filter(
         (item) =>
           [
-            'Reporte de Productos PDF',
-            'Catálogo Comercial PDF',
-            'Stock',
-            'Movimientos',
-            'Reporte de Pedidos PDF',
-            'Reporte de Presupuestos PDF',
-            'Reporte de Compras PDF',
-            'Cuentas por Cobrar PDF',
+            'Reporte de productos',
+            'Reporte de catálogo comercial',
+            'Reporte de stock',
+            'Reporte de movimientos',
+            'Reporte de pedidos',
+            'Reporte de presupuestos',
+            'Reporte de compras',
+            'Reporte de cuentas por cobrar',
           ].includes(item.label ?? '') &&
           !!item.command &&
           !item.routerLink,
@@ -362,16 +362,15 @@ describe('MainLayoutComponent', () => {
           (module === BusinessModule.SALES_ORDERS && action !== 'REPORT_ORDERS'),
       );
       const items = component['filterMenuByRole'](menu(), 'OPERATOR');
-      const quotes = items
-        .find((item) => item.label === 'Ventas')
-        ?.children?.find((item) => item.label === 'Presupuestos');
-      expect(quotes?.children?.some((item) => item.label === 'Reporte de Presupuestos PDF')).toBe(
+      const reports = (label: string) =>
+        items
+          .find((item) => item.label === 'Ventas')
+          ?.children?.find((item) => item.label === label)
+          ?.children?.find((item) => item.label === 'Reportes')?.children ?? [];
+      expect(reports('Presupuestos').some((item) => item.label === 'Reporte de presupuestos')).toBe(
         true,
       );
-      const orders = items
-        .find((item) => item.label === 'Ventas')
-        ?.children?.find((item) => item.label === 'Pedidos');
-      expect(orders?.children?.some((item) => item.label === 'Reporte de Pedidos PDF')).toBe(false);
+      expect(reports('Pedidos').some((item) => item.label === 'Reporte de pedidos')).toBe(false);
     });
   });
 

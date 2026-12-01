@@ -255,22 +255,59 @@ for (const destination of [...destinations]) {
 }
 
 const reports = [
-  { group: 'Ventas', label: 'Reporte de Presupuestos PDF', title: 'Reporte de Presupuestos - PDF' },
-  { group: 'Ventas', label: 'Reporte de Pedidos PDF', title: 'Reporte de Pedidos - PDF' },
   {
     group: 'Ventas',
-    label: 'Reporte de Facturas PDF',
+    owner: 'Presupuestos',
+    label: 'Reporte de presupuestos',
+    title: 'Reporte de Presupuestos - PDF',
+  },
+  {
+    group: 'Ventas',
+    owner: 'Pedidos',
+    label: 'Reporte de pedidos',
+    title: 'Reporte de Pedidos - PDF',
+  },
+  {
+    group: 'Ventas',
+    owner: 'Facturas',
+    label: 'Reporte de facturas',
     title: 'Reporte de Facturas - PDF',
   },
-  { group: 'Compras', label: 'Reporte de Compras PDF', title: 'Reporte de Compras - PDF' },
-  { group: 'Inventario', label: 'Stock PDF', title: 'Stock de Almacenes' },
-  { group: 'Inventario', label: 'Movimientos PDF', title: 'Historial de Movimientos' },
-  { group: 'Catálogo', label: 'Reporte de Productos PDF', title: 'Catálogo de Productos' },
-  { group: 'Catálogo', label: 'Catálogo Comercial PDF', title: 'Catálogo Comercial' },
+  {
+    group: 'Compras',
+    owner: 'Compras',
+    label: 'Reporte de compras',
+    title: 'Reporte de Compras - PDF',
+  },
+  {
+    group: 'Inventario',
+    owner: 'Almacenes',
+    label: 'Reporte de stock',
+    title: 'Stock de Almacenes',
+  },
+  {
+    group: 'Inventario',
+    owner: 'Almacenes',
+    label: 'Reporte de movimientos',
+    title: 'Historial de Movimientos',
+  },
+  {
+    group: 'Catálogo',
+    owner: 'Productos',
+    label: 'Reporte de productos',
+    title: 'Catálogo de Productos',
+  },
+  {
+    group: 'Catálogo',
+    owner: 'Productos',
+    label: 'Reporte de catálogo comercial',
+    title: 'Catálogo Comercial',
+  },
   {
     group: 'Finanzas',
     subgroup: 'Tesorería',
-    label: 'Cuentas por Cobrar PDF',
+    owner: 'Cuentas por cobrar',
+    label: 'Reporte de cuentas por cobrar',
     title: 'Cuentas por Cobrar - PDF',
   },
 ] as const;
@@ -284,6 +321,8 @@ for (const report of reports) {
     await openDesktop(page, [
       report.group,
       ...('subgroup' in report ? [report.subgroup] : []),
+      report.owner,
+      'Reportes',
       report.label,
     ]);
     await expect(page.getByRole('dialog', { name: report.title, exact: true })).toBeVisible();
@@ -317,13 +356,13 @@ test('given a finance operator when opening reports then only authorized finance
 }) => {
   await authenticate(page, ['FINANCES', 'DOCUMENT_ADMIN'], 'OPERATOR');
   await page.goto('/finance/treasury/receivables');
-  await openDesktop(page, ['Finanzas', 'Tesorería', 'Cuentas por cobrar']);
+  await openDesktop(page, ['Finanzas', 'Tesorería', 'Cuentas por cobrar', 'Reportes']);
   await expect(
     page
       .locator('p-menubar .p-menubar-submenu:visible')
       .last()
       .locator(':scope > li > .p-menubar-item-content .p-menubar-item-label'),
-  ).toHaveText(['Cuentas por Cobrar PDF']);
+  ).toHaveText(['Reporte de cuentas por cobrar']);
 });
 
 test('given a catalog operator when opening catalog then products categories and pricing remain without sales documents', async ({

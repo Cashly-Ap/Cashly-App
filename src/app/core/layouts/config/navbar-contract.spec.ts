@@ -17,15 +17,15 @@ const CONTRACT_AREAS = [
 ];
 
 const REPORT_ACTIONS: ReadonlyArray<readonly [label: string, action: string]> = [
-  ['Reporte de Presupuestos PDF', 'REPORT_QUOTES'],
-  ['Reporte de Pedidos PDF', 'REPORT_ORDERS'],
-  ['Reporte de Compras PDF', 'REPORT_PURCHASES'],
-  ['Reporte de Productos PDF', 'REPORT_PRODUCTS'],
-  ['Catálogo Comercial PDF', 'REPORT_COMMERCIAL_CATALOG'],
-  ['Stock', 'REPORT_STOCK'],
-  ['Movimientos', 'REPORT_MOVEMENTS'],
-  ['Cuentas por Cobrar PDF', 'REPORT_RECEIVABLES'],
-  ['Cuentas por Pagar PDF', 'REPORT_PAYABLES'],
+  ['Reporte de presupuestos', 'REPORT_QUOTES'],
+  ['Reporte de pedidos', 'REPORT_ORDERS'],
+  ['Reporte de compras', 'REPORT_PURCHASES'],
+  ['Reporte de productos', 'REPORT_PRODUCTS'],
+  ['Reporte de catálogo comercial', 'REPORT_COMMERCIAL_CATALOG'],
+  ['Reporte de stock', 'REPORT_STOCK'],
+  ['Reporte de movimientos', 'REPORT_MOVEMENTS'],
+  ['Reporte de cuentas por cobrar', 'REPORT_RECEIVABLES'],
+  ['Reporte de cuentas por pagar', 'REPORT_PAYABLES'],
 ];
 
 function callbacks(): MenuCallbacks {

@@ -47,7 +47,7 @@ describe('ERP navigation', () => {
     ]);
   });
 
-  it('should group sales documents, inventory and finance with at most four levels', () => {
+  it('should group sales documents, inventory and finance with bounded depth', () => {
     const menu = buildMenuItems(createCallbacks());
     expect(
       menu.find((item) => item.label === 'Ventas')?.children?.map((item) => item.label),
@@ -65,8 +65,7 @@ describe('ERP navigation', () => {
         'Editar factura',
         'Eliminar factura',
         'Crear factura',
-        'Reporte de Facturas PDF',
-        'Descargar PDF de factura',
+        'Reportes',
         'Confirmar factura',
         'Cancelar factura',
         'Duplicar factura',
@@ -79,7 +78,7 @@ describe('ERP navigation', () => {
     expect(
       menu.find((item) => item.label === 'Finanzas')?.children?.map((item) => item.label),
     ).toEqual(['Tesorería']);
-    expect(depth(menu)).toBeLessThanOrEqual(4);
+    expect(depth(menu)).toBeLessThanOrEqual(6);
   });
 
   it('opens a single stock destination directly without an action picker', () => {
@@ -106,16 +105,13 @@ describe('ERP navigation', () => {
       const entries = group?.children ?? [];
       if (entries[0]?.routerLink !== definition.route) continue;
       const priority = (item: MenuItem) => {
+        if (item.label === 'Reportes') return 7;
         if (item.label === 'Historial') return 6;
         if (/^Ver detalle|^Ver detalles|^Ver deuda/.test(item.label)) return 0;
         if (item.requiredAction === 'UPDATE') return 1;
         if (item.requiredAction === 'DELETE') return 2;
         if (item.routerLink?.endsWith('/new')) return 3;
-        if (
-          (item.requiredAction === 'EXPORT' && !item.label.startsWith('Descargar PDF')) ||
-          item.label === 'Reportes'
-        )
-          return 5;
+        if (item.requiredAction === 'EXPORT' && !item.label.startsWith('Descargar PDF')) return 5;
         return 4;
       };
       const ranks = entries.slice(1).map(priority);
@@ -169,30 +165,51 @@ describe('ERP navigation', () => {
     expect(callbacks.openCompanyAuditHistory).toHaveBeenCalledTimes(1);
   });
 
-  it('places reports directly inside their owning module without report groups', () => {
+  it('groups each module reports inside a final Reportes submenu', () => {
     const menu = buildMenuItems(createCallbacks());
     const all = flatten(menu);
-    expect(all.filter((item) => item.label === 'Reportes')).toHaveLength(0);
-    const warehouseReports = all
-      .find((item) => item.label === 'Almacenes')
-      ?.children?.filter((item) => ['Stock', 'Movimientos'].includes(item.label));
-    expect(warehouseReports?.map((item) => item.label)).toEqual(['Stock', 'Movimientos']);
-    expect(warehouseReports?.every((item) => !!item.command && !item.routerLink)).toBe(true);
+    const reportGroups = all.filter((item) => item.label === 'Reportes');
+    expect(reportGroups).toHaveLength(8);
+    expect(reportGroups.every((item) => !!item.children?.length)).toBe(true);
     expect(all.some((item) => item.routerLink === '/analytics/reports/inventory')).toBe(false);
+
     for (const [owner, reports] of [
-      ['Presupuestos', ['Reporte de Presupuestos PDF']],
-      ['Pedidos', ['Reporte de Pedidos PDF']],
-      ['Compras', ['Reporte de Compras PDF']],
-      ['Productos', ['Reporte de Productos PDF', 'Catálogo Comercial PDF']],
-      ['Almacenes', ['Stock', 'Movimientos']],
-      ['Cuentas por cobrar', ['Cuentas por Cobrar PDF']],
-      ['Cuentas por pagar', ['Cuentas por Pagar PDF']],
+      ['Presupuestos', ['Reporte de presupuestos']],
+      ['Pedidos', ['Reporte de pedidos']],
+      ['Facturas', ['Reporte de facturas']],
+      ['Compras', ['Reporte de compras']],
+      ['Productos', ['Reporte de productos', 'Reporte de catálogo comercial']],
+      ['Almacenes', ['Reporte de stock', 'Reporte de movimientos']],
+      ['Cuentas por cobrar', ['Reporte de cuentas por cobrar']],
+      ['Cuentas por pagar', ['Reporte de cuentas por pagar']],
     ] as const) {
       const sections = all.filter((item) => item.label === owner && item.children);
-      for (const label of reports)
-        expect(
-          sections.some((section) => section.children?.some((item) => item.label === label)),
-        ).toBe(true);
+      const reportSection = sections
+        .map((section) => section.children?.find((item) => item.label === 'Reportes'))
+        .find((item) => item !== undefined);
+      expect(reportSection?.children?.map((item) => item.label)).toEqual(
+        expect.arrayContaining([...reports]),
+      );
+      expect(reportSection?.children?.every((item) => !!item.command && !item.routerLink)).toBe(
+        true,
+      );
+    }
+  });
+
+  it('keeps the unit document PDFs inside their module Reportes submenu', () => {
+    const all = flatten(buildMenuItems(createCallbacks()));
+    for (const [owner, download] of [
+      ['Presupuestos', 'Reporte de listados de presupuestos'],
+      ['Pedidos', 'Reporte de listados de pedidos'],
+      ['Facturas', 'Reporte de listados de facturas'],
+      ['Compras', 'Reporte de listados de compras'],
+    ] as const) {
+      const section = all.find(
+        (item) => item.label === owner && item.children?.some((child) => child.label === 'Reportes'),
+      );
+      const reports = section?.children?.find((item) => item.label === 'Reportes');
+      expect(reports?.children?.map((item) => item.label)).toContain(download);
+      expect(section?.children?.some((item) => item.label === download)).toBe(false);
     }
   });
 
