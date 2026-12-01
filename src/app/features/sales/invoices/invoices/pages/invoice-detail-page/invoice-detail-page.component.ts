@@ -154,11 +154,11 @@ export class InvoiceDetailPageComponent implements OnInit {
         });
         this.invoiceService.loadById(invoice.id).subscribe();
       },
-      error: () => {
+      error: (err: { error?: { message?: string } }) => {
         this.messageService.add({
           severity: 'error',
           summary: 'Error',
-          detail: 'Error al confirmar.',
+          detail: err?.error?.message || 'Error al confirmar.',
           life: 5000,
         });
       },

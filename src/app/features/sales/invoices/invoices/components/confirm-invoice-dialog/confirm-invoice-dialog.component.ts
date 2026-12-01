@@ -22,6 +22,7 @@ import { SelectModule } from 'primeng/select';
 import { LanguageService } from '@core/i18n/language.service';
 import { CustomerBalanceApiService } from '@features/partners/customers/services/api/customer-balance-api.service';
 import { ReceivablesApiService } from '@features/finance/treasury/receivables/services/api/receivables-api.service';
+import { AuthApiService } from '@features/platform/auth/services/api/auth-api.service';
 import { CreditStatusResponse } from '@features/finance/treasury/receivables/models/interfaces/credit-status.interface';
 import { PaymentMethodApiService } from '@features/finance/treasury/payment-methods/services/api/payment-method-api.service';
 import { PaymentMethodList } from '@features/finance/treasury/payment-methods/models/interfaces/payment-method.interface';
@@ -79,6 +80,7 @@ export class ConfirmInvoiceDialogComponent {
   private readonly balanceApi = inject(CustomerBalanceApiService);
   private readonly receivablesApi = inject(ReceivablesApiService);
   private readonly paymentMethodApi = inject(PaymentMethodApiService);
+  private readonly authApi = inject(AuthApiService);
   private readonly messages = inject(MessageService);
 
   readonly visible = input.required<boolean>();
@@ -94,6 +96,21 @@ export class ConfirmInvoiceDialogComponent {
   readonly paymentMethods = signal<PaymentMethodList[]>([]);
   readonly paymentLines = signal<PaymentLine[]>([]);
   readonly creditStatus = signal<CreditStatusResponse | null>(null);
+  readonly verifyingPassword = signal(false);
+
+  readonly creditBlockReason = computed<'LIMIT' | null>(() => {
+    const invoice = this.invoice();
+    const credit = this.creditStatus();
+    if (!invoice || invoice.paymentType !== PaymentType.CREDIT || !credit) return null;
+    return credit.availableCredit < invoice.total ? 'LIMIT' : null;
+  });
+
+  readonly requiresPassword = computed(() => this.creditBlockReason() !== null);
+
+  readonly creditReady = computed(() => {
+    const invoice = this.invoice();
+    return !invoice || invoice.paymentType !== PaymentType.CREDIT || this.creditStatus() !== null;
+  });
 
   readonly totalPayments = computed(() => {
     const balance = this.useBalanceConfirm()
@@ -189,6 +206,13 @@ export class ConfirmInvoiceDialogComponent {
       return;
     }
 
+    if (!this.creditStatus()) return;
+
+    if (!this.requiresPassword()) {
+      this.confirmed.emit({ useBalance: false, balanceAmount: 0 });
+      return;
+    }
+
     const password = this.confirmationPassword();
     if (!password) {
       this.messages.add({
@@ -200,7 +224,22 @@ export class ConfirmInvoiceDialogComponent {
       return;
     }
 
-    this.confirmed.emit({ useBalance: false, balanceAmount: 0, confirmationPassword: password });
+    this.verifyingPassword.set(true);
+    this.authApi.verifyPassword(password).subscribe({
+      next: () => {
+        this.verifyingPassword.set(false);
+        this.confirmed.emit({ useBalance: false, balanceAmount: 0, confirmationPassword: password });
+      },
+      error: (error: { error?: { message?: string } }) => {
+        this.verifyingPassword.set(false);
+        this.messages.add({
+          severity: 'error',
+          summary: 'Error',
+          detail: error?.error?.message ?? 'Contraseña incorrecta',
+          life: 4000,
+        });
+      },
+    });
   }
 
   onCancel(): void {
@@ -214,6 +253,7 @@ export class ConfirmInvoiceDialogComponent {
     this.paymentMethods.set([]);
     this.paymentLines.set([]);
     this.creditStatus.set(null);
+    this.verifyingPassword.set(false);
   }
 
   private loadPaymentOptions(customerId: string): void {

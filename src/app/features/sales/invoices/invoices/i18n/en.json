@@ -205,5 +205,6 @@
   "finance.billing.invoices.saveInvoice": "Save invoice",
   "finance.billing.invoices.pendingBalance": "Pending Balance",
   "finance.billing.invoices.overdueInvoices": "Overdue Invoices",
-  "finance.billing.invoices.editInvoiceWithNumber": "Edit Invoice ${number}"
+  "finance.billing.invoices.editInvoiceWithNumber": "Edit Invoice ${number}",
+  "finance.billing.invoices.creditAvailableToConfirm": "Credit available. The invoice will be confirmed as pending payment."
 }

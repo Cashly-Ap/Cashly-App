@@ -153,8 +153,7 @@ export class InvoiceFormPageComponent implements OnInit, OnDestroy {
     const status = this.creditStatus();
     const total = this.total();
     if (!status || !this.isCreditPayment() || total <= 0) return null;
-    if (status.availableCredit >= total && !status.hasOverdue && status.canCreateCreditInvoice)
-      return null;
+    if (status.availableCredit >= total) return null;
     return this.buildCreditWarning(status, total);
   });
 
@@ -164,7 +163,7 @@ export class InvoiceFormPageComponent implements OnInit, OnDestroy {
     const status = this.creditStatusByCustomer()[customerId];
     if (
       !status ||
-      (status.availableCredit >= total && !status.hasOverdue && status.canCreateCreditInvoice)
+      status.availableCredit >= total
     ) {
       return null;
     }
@@ -183,24 +182,11 @@ export class InvoiceFormPageComponent implements OnInit, OnDestroy {
   }
 
   private buildCreditWarningMessage(status: CreditStatusResponse, total: number): string {
-    const parts: string[] = [];
-    if (status.hasOverdue) {
-      parts.push(this.translations.t('finance.billing.invoices.theCustomerHasOverdueInvoices'));
-    }
-    if (total > status.availableCredit) {
-      const deficit = total - status.availableCredit;
-      parts.push(
-        this.translations.t('finance.billing.invoices.theTotalExceedsTheAvailableCreditBy', {
-          deficit: deficit.toLocaleString(),
-        }),
-      );
-    }
-    if (!status.hasOverdue && !status.canCreateCreditInvoice) {
-      parts.push(
-        this.translations.t('finance.billing.invoices.theCustomerCannotCreateCreditInvoices'),
-      );
-    }
-    return parts.join(' ');
+    if (total <= status.availableCredit) return '';
+    const deficit = total - status.availableCredit;
+    return this.translations.t('finance.billing.invoices.theTotalExceedsTheAvailableCreditBy', {
+      deficit: deficit.toLocaleString(),
+    });
   }
 
   private readonly FIELD_LABELS: Record<string, string> = {

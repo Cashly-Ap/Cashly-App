@@ -343,9 +343,9 @@ describe('InvoiceFormPageComponent', () => {
       customerName: 'Ana Pérez',
       customerRif: 'V-1001',
       creditLimit: 1000,
-      pendingBalance: 0,
+      pendingBalance: 950,
       customerBalance: 0,
-      availableCredit: 1000,
+      availableCredit: 50,
       overdueInvoices: [],
       hasOverdue: true,
       canCreateCreditInvoice: false,
@@ -377,11 +377,12 @@ describe('InvoiceFormPageComponent', () => {
       expect(component.creditWarningMessage()).toBeNull();
     });
 
-    it('should explain the overdue invoices without the redundant restriction', () => {
+    it('should only warn about the credit deficit and ignore overdue invoices', () => {
       fixture.detectChanges();
       setInvoice(true);
       const message = component.creditWarningMessage()?.message ?? '';
-      expect(message).toContain('facturas vencidas');
+      expect(message).toContain('crédito disponible');
+      expect(message).not.toContain('facturas vencidas');
       expect(message).not.toContain('no puede crear facturas');
     });
 
@@ -389,7 +390,7 @@ describe('InvoiceFormPageComponent', () => {
       TestBed.inject(LanguageService).setLanguage('en');
       fixture.detectChanges();
       setInvoice(true);
-      expect(component.creditWarningMessage()?.message).toContain('overdue invoices');
+      expect(component.creditWarningMessage()?.message).toContain('available credit');
     });
   });
 
