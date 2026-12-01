@@ -239,7 +239,13 @@
             <app-details-card-header [title]="'catalog.products.photo' | translate" />
             <div class="p-4 sm:p-6">
               <div class="overflow-hidden rounded-xl w-56">
-                <img [src]="photoUrl()!" [alt]="p.name" class="w-full aspect-square object-cover" />
+                <img
+                  [src]="photoUrl()!"
+                  [alt]="p.name"
+                  loading="lazy"
+                  decoding="async"
+                  class="w-full aspect-square object-cover"
+                />
               </div>
             </div>
           </app-panel-card>

@@ -31,10 +31,12 @@
             height="18"
             alt=""
             aria-hidden="true"
+            loading="lazy"
+            decoding="async"
             class="h-4.5 w-6 shrink-0 rounded-sm object-cover"
           />
         }
-        <span>{{ (option?.[optionLabel()] ?? option) | translate }}</span>
+        <span>{{ option?.[optionLabel()] ?? option | translate }}</span>
       </div>
     </ng-template>
     <ng-template #selectedItem let-option>
@@ -46,10 +48,12 @@
             height="18"
             alt=""
             aria-hidden="true"
+            loading="lazy"
+            decoding="async"
             class="h-4.5 w-6 shrink-0 rounded-sm object-cover"
           />
         }
-        <span>{{ (option?.[optionLabel()] ?? option) | translate }}</span>
+        <span>{{ option?.[optionLabel()] ?? option | translate }}</span>
       </div>
     </ng-template>
   </p-select>

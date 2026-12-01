@@ -28,6 +28,8 @@
           <img
             [src]="service.logoUrl() || '/cashly-icon.svg'"
             alt="Logotipo de la empresa"
+            loading="lazy"
+            decoding="async"
             class="w-20 h-20 object-contain rounded-2xl shrink-0"
           />
           <div class="min-w-0 flex-1">
