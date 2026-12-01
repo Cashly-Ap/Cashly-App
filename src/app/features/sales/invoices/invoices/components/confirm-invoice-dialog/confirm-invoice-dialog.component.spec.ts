@@ -92,6 +92,9 @@ const blockedCreditStatus: CreditStatusResponse = {
 const availableCreditStatus: CreditStatusResponse = {
   ...blockedCreditStatus,
   availableCredit: 944.75,
+  overdueInvoices: [],
+  hasOverdue: false,
+  canCreateCreditInvoice: true,
 };
 
 describe('ConfirmInvoiceDialogComponent', () => {

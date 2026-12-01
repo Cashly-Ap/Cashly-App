@@ -102,10 +102,12 @@ export class ConfirmInvoiceDialogComponent {
     const invoice = this.invoice();
     const credit = this.creditStatus();
     if (!invoice || invoice.paymentType !== PaymentType.CREDIT || !credit) return null;
-    return credit.availableCredit < invoice.total ? 'LIMIT' : null;
+    if (!credit.canCreateCreditInvoice || credit.availableCredit < invoice.total) return 'LIMIT';
+    return null;
   });
 
   readonly requiresPassword = computed(() => this.creditBlockReason() !== null);
+  readonly hasOverdueWarning = computed(() => this.creditStatus()?.hasOverdue ?? false);
 
   readonly creditReady = computed(() => {
     const invoice = this.invoice();
