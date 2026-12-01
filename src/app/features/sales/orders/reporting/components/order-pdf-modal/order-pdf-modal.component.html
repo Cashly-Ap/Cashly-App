@@ -2,8 +2,8 @@
   titleKey="sales.orders.ordersReportPdf"
   width="500px"
   [visible]="visible()"
+  [loading]="loading()"
   (visibleChange)="onHide()"
-  (show)="loadFilters()"
 >
   @if (loading()) {
     <div class="flex justify-center py-10">

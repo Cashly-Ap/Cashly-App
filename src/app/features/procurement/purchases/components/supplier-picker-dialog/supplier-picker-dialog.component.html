@@ -1,12 +1,11 @@
-<p-dialog
+<app-modal
   [visible]="visible()"
-  [modal]="true"
   [closable]="false"
   [style]="{ width: '42rem', maxHeight: '90vh' }"
   [breakpoints]="{ '960px': '95vw' }"
   (onShow)="onDialogShow()"
 >
-  <ng-template pTemplate="header">
+  <ng-template #modalHeader>
     <app-dialog-header
       icon="pi pi-truck"
       title="procurement.purchases.selectSupplier"
@@ -188,9 +187,9 @@
     }
   </div>
 
-  <ng-template pTemplate="footer">
+  <ng-template #modalFooter>
     <div class="flex justify-end pt-1">
       <app-cancel-button (cancelled)="onCancel()" />
     </div>
   </ng-template>
-</p-dialog>
+</app-modal>

@@ -13,7 +13,7 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
-import { DialogModule } from 'primeng/dialog';
+import { ModalComponent } from '@shared/components/ui/modal/modal.component';
 import { SelectModule } from 'primeng/select';
 import { PaginatorState } from 'primeng/paginator';
 import { CategoryApiService } from '@features/catalog/categories/services/api/category-api.service';
@@ -62,7 +62,7 @@ import { DataTableComponent } from '@shared/components/ui/data-table/data-table.
     TranslateOptionsPipe,
     TranslatePipe,
     LocalizedNumberPipe,
-    DialogModule,
+    ModalComponent,
     ButtonModule,
     FormsModule,
     SelectModule,

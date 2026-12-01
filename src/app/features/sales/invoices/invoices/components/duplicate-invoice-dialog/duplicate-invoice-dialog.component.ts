@@ -12,7 +12,7 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ButtonModule } from 'primeng/button';
-import { DialogModule } from 'primeng/dialog';
+import { ModalComponent } from '@shared/components/ui/modal/modal.component';
 import { TableModule } from 'primeng/table';
 import { TooltipModule } from 'primeng/tooltip';
 import { InvoiceApiService } from '@features/sales/invoices/invoices/services/api/invoice-api.service';
@@ -56,7 +56,7 @@ import { CancelButtonComponent } from '@shared/components/ui/cancel-button/cance
     LocalizedNumberPipe,
     PermissionDirective,
     CommonModule,
-    DialogModule,
+    ModalComponent,
     ButtonModule,
     TableModule,
     TooltipModule,

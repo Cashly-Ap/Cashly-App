@@ -5,7 +5,7 @@ import { ChangeDetectionStrategy, Component, inject, input, output, signal } fro
 import { formatNumber } from '@angular/common';
 import { catchError, forkJoin, map, of, type Observable } from 'rxjs';
 import { ButtonModule } from 'primeng/button';
-import { DialogModule } from 'primeng/dialog';
+import { ModalComponent } from '@shared/components/ui/modal/modal.component';
 
 import { OrderApiService } from '@features/sales/orders/services/api/order-api.service';
 import { QuoteApiService } from '@features/sales/quotes/services/api/quote-api.service';
@@ -72,7 +72,7 @@ import { CancelButtonComponent } from '@shared/components/ui/cancel-button/cance
     TranslatePipe,
     LocalizedCurrencyPipe,
     LocalizedNumberPipe,
-    DialogModule,
+    ModalComponent,
     ButtonModule,
   ],
   templateUrl: './invoice-source-picker-dialog.component.html',

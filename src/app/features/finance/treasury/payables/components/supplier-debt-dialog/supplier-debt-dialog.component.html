@@ -1,7 +1,6 @@
-<p-dialog
+<app-modal
   [visible]="visible()"
   [header]="supplier()?.supplierName || ('finance.treasury.payables.debtDetails' | translate)"
-  [modal]="true"
   [style]="{ width: '90vw', maxWidth: '1200px' }"
   [dismissableMask]="true"
   appendTo="body"
@@ -586,7 +585,7 @@
       </div>
     </app-panel-card>
   }
-</p-dialog>
+</app-modal>
 <app-balance-movement-dialog
   [visible]="showAdvanceDialog()"
   titleKey="finance.treasury.payables.recordAdvance3"

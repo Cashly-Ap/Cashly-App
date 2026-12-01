@@ -12,7 +12,7 @@ import {
 import { FormsModule } from '@angular/forms';
 
 import { ButtonModule } from 'primeng/button';
-import { DialogModule } from 'primeng/dialog';
+import { ModalComponent } from '@shared/components/ui/modal/modal.component';
 import { InputTextModule } from 'primeng/inputtext';
 import { InvoiceApiService } from '@features/sales/invoices/invoices/services/api/invoice-api.service';
 import { InvoiceList } from '@features/sales/invoices/invoices/models/interfaces/invoice-list.interface';
@@ -38,7 +38,7 @@ import { DataTableComponent } from '@shared/components/ui/data-table/data-table.
     CancelButtonComponent,
     TranslatePipe,
     LocalizedCurrencyPipe,
-    DialogModule,
+    ModalComponent,
     ButtonModule,
     FormsModule,
     InputTextModule,

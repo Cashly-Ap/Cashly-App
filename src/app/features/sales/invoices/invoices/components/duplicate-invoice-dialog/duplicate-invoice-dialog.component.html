@@ -1,6 +1,5 @@
-<p-dialog
+<app-modal
   [visible]="visible()"
-  [modal]="true"
   [style]="{ width: '900px' }"
   [closable]="true"
   [dismissableMask]="true"
@@ -169,7 +168,7 @@
     }
   </div>
 
-  <ng-template pTemplate="footer">
+  <ng-template #modalFooter>
     <div class="flex gap-2 justify-end">
       <app-cancel-button icon="" (cancelled)="onCancel()" />
       <p-button
@@ -183,7 +182,7 @@
       />
     </div>
   </ng-template>
-</p-dialog>
+</app-modal>
 
 <app-customer-picker-dialog
   [visible]="showCustomerPicker()"

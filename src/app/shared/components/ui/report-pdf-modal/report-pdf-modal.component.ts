@@ -1,16 +1,17 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
-import { DialogModule } from 'primeng/dialog';
 import { TranslatePipe } from '@core/i18n/translate.pipe';
+import { ModalComponent } from '@shared/components/ui/modal/modal.component';
 
 @Component({
   selector: 'app-report-pdf-modal',
   standalone: true,
-  imports: [DialogModule, TranslatePipe],
+  imports: [TranslatePipe, ModalComponent],
   templateUrl: './report-pdf-modal.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ReportPdfModalComponent {
   readonly visible = input(false);
+  readonly loading = input(false);
   readonly titleKey = input.required<string>();
   readonly width = input('500px');
 

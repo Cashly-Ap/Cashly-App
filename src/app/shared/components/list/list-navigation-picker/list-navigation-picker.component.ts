@@ -11,7 +11,7 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { SelectModule } from 'primeng/select';
-import { DialogModule } from 'primeng/dialog';
+import { ModalComponent } from '@shared/components/ui/modal/modal.component';
 import { ButtonModule } from 'primeng/button';
 import { PopoverModule } from 'primeng/popover';
 import { PaginatorState } from 'primeng/paginator';
@@ -48,7 +48,7 @@ import { PaginatorComponent } from '@shared/components/ui/paginator/paginator.co
     TranslatePipe,
     FormsModule,
     SelectModule,
-    DialogModule,
+    ModalComponent,
     ButtonModule,
     PopoverModule,
     SearchFieldComponent,

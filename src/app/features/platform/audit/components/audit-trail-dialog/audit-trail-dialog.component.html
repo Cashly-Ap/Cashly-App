@@ -1,6 +1,5 @@
-<p-dialog
+<app-modal
   [visible]="visible()"
-  [modal]="true"
   [maximizable]="true"
   [dismissableMask]="true"
   [closeOnEscape]="true"
@@ -14,7 +13,7 @@
   (visibleChange)="visible.set($event)"
   (onHide)="onHidden()"
 >
-  <ng-template pTemplate="header">
+  <ng-template #modalHeader>
     <div class="flex flex-col">
       <h2 class="m-0 text-lg font-semibold text-surface-900 dark:text-surface-0">
         {{ 'audit.title' | translate }} — {{ request().label }}
@@ -214,7 +213,7 @@
     }
   </div>
 
-  <ng-template pTemplate="footer">
+  <ng-template #modalFooter>
     @if (trail.totalElements() > 0) {
       <app-paginator
         [first]="trail.page() * trail.filters().size"
@@ -226,4 +225,4 @@
       />
     }
   </ng-template>
-</p-dialog>
+</app-modal>

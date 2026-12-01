@@ -33,7 +33,7 @@ import {
   FormGroup,
   Validators,
 } from '@angular/forms';
-import { DialogModule } from 'primeng/dialog';
+import { ModalComponent } from '@shared/components/ui/modal/modal.component';
 import { ButtonModule } from 'primeng/button';
 import { TableModule } from 'primeng/table';
 import { TextBadgeComponent } from '@shared/components/ui/text-badge/text-badge.component';
@@ -83,7 +83,7 @@ interface StatusFilterOption {
     TextBadgeComponent,
     PermissionDirective,
     ListActionButtonsComponent,
-    DialogModule,
+    ModalComponent,
     ButtonModule,
     TableModule,
     SelectModule,

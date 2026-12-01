@@ -1,7 +1,6 @@
-<p-dialog
+<app-modal
   [visible]="visible()"
   [header]="customer()?.customerName || ('finance.treasury.receivables.debtDetails' | translate)"
-  [modal]="true"
   [style]="{ width: '90vw', maxWidth: '1200px' }"
   [dismissableMask]="true"
   appendTo="body"
@@ -734,7 +733,7 @@
     </app-panel-card>
   }
 
-  <ng-template pTemplate="footer">
+  <ng-template #modalFooter>
     <div class="flex justify-end">
       <p-button
         severity="secondary"
@@ -745,7 +744,7 @@
       />
     </div>
   </ng-template>
-</p-dialog>
+</app-modal>
 
 <app-balance-movement-dialog
   [visible]="showRefundDialog()"

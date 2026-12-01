@@ -16,7 +16,7 @@ import {
 import { FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Observable, catchError, map, of } from 'rxjs';
 import { ButtonModule } from 'primeng/button';
-import { DialogModule } from 'primeng/dialog';
+import { ModalComponent } from '@shared/components/ui/modal/modal.component';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { InputTextModule } from 'primeng/inputtext';
 import { MessageService } from 'primeng/api';
@@ -54,7 +54,7 @@ import { CancelButtonComponent } from '@shared/components/ui/cancel-button/cance
     LocalizedNumberPipe,
     ReactiveFormsModule,
     ButtonModule,
-    DialogModule,
+    ModalComponent,
     InputNumberModule,
     InputTextModule,
     ProductPickerDialogComponent,

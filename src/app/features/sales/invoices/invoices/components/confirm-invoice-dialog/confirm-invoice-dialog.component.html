@@ -1,8 +1,7 @@
-<p-dialog
+<app-modal
   [visible]="visible()"
   (visibleChange)="$event === false && onCancel()"
   [header]="'finance.billing.invoices.confirmInvoice' | translate"
-  [modal]="true"
   [style]="{ width: '90vw', maxWidth: '520px' }"
   [contentStyle]="{ overflow: 'visible', padding: '0' }"
   [closable]="false"
@@ -328,7 +327,7 @@
       }
     </div>
   }
-  <ng-template pTemplate="footer">
+  <ng-template #modalFooter>
     <div class="flex items-center justify-end gap-2 px-5 py-4">
       <app-cancel-button (cancelled)="onCancel()" />
       <p-button
@@ -342,9 +341,11 @@
         [disabled]="
           (invoice()?.paymentType === 'CASH' && !allPaymentsValid()) ||
           (invoice()?.paymentType === 'CREDIT' &&
-            (!creditReady() || (requiresPassword() && !confirmationPassword()) || verifyingPassword()))
+            (!creditReady() ||
+              (requiresPassword() && !confirmationPassword()) ||
+              verifyingPassword()))
         "
       />
     </div>
   </ng-template>
-</p-dialog>
+</app-modal>

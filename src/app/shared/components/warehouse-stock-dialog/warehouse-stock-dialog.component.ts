@@ -13,7 +13,7 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
-import { DialogModule } from 'primeng/dialog';
+import { ModalComponent } from '@shared/components/ui/modal/modal.component';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { DialogHeaderComponent } from '@shared/components/ui/dialog-header/dialog-header.component';
 import { WarehouseStockEntry } from '@shared/components/warehouse-stock-dialog/warehouse-stock-entry.interface';
@@ -26,7 +26,7 @@ import { WarehouseStockEntry } from '@shared/components/warehouse-stock-dialog/w
     DialogHeaderComponent,
     TranslatePipe,
     LocalizedNumberPipe,
-    DialogModule,
+    ModalComponent,
     ButtonModule,
     FormsModule,
     InputNumberModule,

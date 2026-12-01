@@ -1,6 +1,5 @@
-<p-dialog
+<app-modal
   [visible]="visible()"
-  [modal]="true"
   [style]="{ width: '90vw', maxWidth: '900px' }"
   [dismissableMask]="true"
   appendTo="body"
@@ -205,7 +204,7 @@
     }
   </div>
 
-  <ng-template pTemplate="footer">
+  <ng-template #modalFooter>
     <div class="flex justify-end">
       <p-button
         severity="secondary"
@@ -216,4 +215,4 @@
       />
     </div>
   </ng-template>
-</p-dialog>
+</app-modal>

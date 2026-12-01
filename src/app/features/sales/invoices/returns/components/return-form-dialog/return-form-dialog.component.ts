@@ -16,7 +16,7 @@ import { FormsModule } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
 import { TextareaModule } from 'primeng/textarea';
 import { SelectModule } from 'primeng/select';
-import { DialogModule } from 'primeng/dialog';
+import { ModalComponent } from '@shared/components/ui/modal/modal.component';
 import { InputTextModule } from 'primeng/inputtext';
 import { IconFieldModule } from 'primeng/iconfield';
 import { InputIconModule } from 'primeng/inputicon';
@@ -59,7 +59,7 @@ import { DataTableComponent } from '@shared/components/ui/data-table/data-table.
     ButtonModule,
     TextareaModule,
     SelectModule,
-    DialogModule,
+    ModalComponent,
     InputTextModule,
     IconFieldModule,
     InputIconModule,

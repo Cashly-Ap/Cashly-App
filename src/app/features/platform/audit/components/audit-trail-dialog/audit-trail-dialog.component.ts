@@ -10,7 +10,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subject, debounceTime } from 'rxjs';
 import { FormsModule } from '@angular/forms';
-import { DialogModule } from 'primeng/dialog';
+import { ModalComponent } from '@shared/components/ui/modal/modal.component';
 import { ButtonModule } from 'primeng/button';
 import { SelectModule } from 'primeng/select';
 import { MultiSelectModule } from 'primeng/multiselect';
@@ -40,7 +40,7 @@ interface AuditOption<T> {
   standalone: true,
   imports: [
     FormsModule,
-    DialogModule,
+    ModalComponent,
     ButtonModule,
     SelectModule,
     MultiSelectModule,

@@ -1,12 +1,11 @@
-<p-dialog
+<app-modal
   [visible]="visible()"
-  [modal]="true"
   [closable]="false"
   [style]="{ width: '42rem', maxHeight: '90vh' }"
   [breakpoints]="{ '960px': '95vw' }"
   (onShow)="onDialogShow()"
 >
-  <ng-template pTemplate="header">
+  <ng-template #modalHeader>
     <app-dialog-header
       icon="pi pi-user"
       [title]="
@@ -251,7 +250,7 @@
     }
   </div>
 
-  <ng-template pTemplate="footer">
+  <ng-template #modalFooter>
     <div class="flex justify-between items-center gap-4 pt-1">
       <app-cancel-button (cancelled)="onCancel()" />
       <div class="flex items-center justify-end gap-4">
@@ -280,4 +279,4 @@
       </div>
     </div>
   </ng-template>
-</p-dialog>
+</app-modal>

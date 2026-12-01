@@ -12,7 +12,7 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
-import { DialogModule } from 'primeng/dialog';
+import { ModalComponent } from '@shared/components/ui/modal/modal.component';
 import { InputTextModule } from 'primeng/inputtext';
 import { Popover, PopoverModule } from 'primeng/popover';
 import { SelectModule } from 'primeng/select';
@@ -49,7 +49,7 @@ import { DataTableComponent } from '@shared/components/ui/data-table/data-table.
     ListFilterComponent,
     TranslateOptionsPipe,
     TranslatePipe,
-    DialogModule,
+    ModalComponent,
     ButtonModule,
     FormsModule,
     InputTextModule,

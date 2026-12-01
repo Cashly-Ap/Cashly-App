@@ -15,7 +15,7 @@ import {
   PayableTone,
   payableAmountClass,
 } from '@features/finance/treasury/payables/components/payables-presentation';
-import { DialogModule } from 'primeng/dialog';
+import { ModalComponent } from '@shared/components/ui/modal/modal.component';
 import { ButtonModule } from 'primeng/button';
 import { TableModule } from 'primeng/table';
 import { PayablesApiService } from '@features/finance/treasury/payables/services/api/payables-api.service';
@@ -32,7 +32,7 @@ import { PaginatorComponent } from '@shared/components/ui/paginator/paginator.co
     TranslatePipe,
     LocalizedDatePipe,
     LocalizedCurrencyPipe,
-    DialogModule,
+    ModalComponent,
     ButtonModule,
     TableModule,
   ],

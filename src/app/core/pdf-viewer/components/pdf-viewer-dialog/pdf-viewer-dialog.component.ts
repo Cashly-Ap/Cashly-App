@@ -1,15 +1,14 @@
 import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { Component, inject, signal, HostListener, OnInit, OnDestroy } from '@angular/core';
-import { DialogModule } from 'primeng/dialog';
 import { ButtonModule } from 'primeng/button';
-import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import { TooltipModule } from 'primeng/tooltip';
 import { PdfViewerService } from '@core/pdf-viewer/services';
+import { ModalComponent } from '@shared/components/ui/modal/modal.component';
 
 @Component({
   selector: 'app-pdf-viewer-dialog',
   standalone: true,
-  imports: [TranslatePipe, DialogModule, ButtonModule, ProgressSpinnerModule, TooltipModule],
+  imports: [TranslatePipe, ButtonModule, TooltipModule, ModalComponent],
   templateUrl: './pdf-viewer-dialog.component.html',
 })
 export class PdfViewerDialogComponent implements OnInit, OnDestroy {

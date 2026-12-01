@@ -20,7 +20,7 @@ import {
   Validators,
   FormsModule,
 } from '@angular/forms';
-import { DialogModule } from 'primeng/dialog';
+import { ModalComponent } from '@shared/components/ui/modal/modal.component';
 import { ButtonModule } from 'primeng/button';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { DatePickerModule } from 'primeng/datepicker';
@@ -53,7 +53,7 @@ export interface PaymentMethodOption {
     CancelButtonComponent,
     TranslatePipe,
     LocalizedCurrencyPipe,
-    DialogModule,
+    ModalComponent,
     ButtonModule,
     InputNumberModule,
     DatePickerModule,

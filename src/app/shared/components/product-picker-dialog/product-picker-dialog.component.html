@@ -1,13 +1,12 @@
-<p-dialog
+<app-modal
   [visible]="visible()"
-  [modal]="true"
   [closable]="false"
   appendTo="body"
   [style]="{ width: '60rem', maxHeight: '92vh' }"
   [breakpoints]="{ '960px': '95vw' }"
   (onShow)="onDialogShow()"
 >
-  <ng-template pTemplate="header">
+  <ng-template #modalHeader>
     <app-dialog-header
       icon="pi pi-box"
       title="procurement.purchases.selectProducts"
@@ -369,7 +368,7 @@
     />
   </div>
 
-  <ng-template pTemplate="footer">
+  <ng-template #modalFooter>
     <div class="flex items-center justify-between pt-1">
       <span class="text-xs text-surface-500 dark:text-surface-400">
         @if (selectedCount() > 0) {
@@ -393,4 +392,4 @@
       </div>
     </div>
   </ng-template>
-</p-dialog>
+</app-modal>

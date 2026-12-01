@@ -9,7 +9,7 @@ import {
   AbstractControl,
   ValidationErrors,
 } from '@angular/forms';
-import { DialogModule } from 'primeng/dialog';
+import { ModalComponent } from '@shared/components/ui/modal/modal.component';
 import { Observable, map } from 'rxjs';
 import { TextInputComponent } from '@core/forms/components';
 import { UserApplicationService } from '@features/platform/auth/user/services/application/user-application.service';
@@ -50,7 +50,7 @@ function buildValidator(expectedCurrentEmail: string) {
     CancelButtonComponent,
     TranslatePipe,
     ReactiveFormsModule,
-    DialogModule,
+    ModalComponent,
     TextInputComponent,
   ],
   templateUrl: './change-email-dialog.component.html',

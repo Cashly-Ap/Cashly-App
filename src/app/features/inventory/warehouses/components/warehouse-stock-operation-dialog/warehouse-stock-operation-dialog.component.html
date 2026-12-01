@@ -1,8 +1,7 @@
-<p-dialog
+<app-modal
   [header]="title | translate"
   [visible]="visible()"
   (visibleChange)="visible.set($event)"
-  [modal]="true"
   [style]="{ width: '680px' }"
   [breakpoints]="{ '768px': '95vw' }"
   [draggable]="false"
@@ -208,7 +207,7 @@
       (onClick)="addLine()"
     />
   </form>
-  <ng-template pTemplate="footer">
+  <ng-template #modalFooter>
     <div class="flex justify-end gap-2">
       <app-cancel-button (cancelled)="visible.set(false)" />
       <p-button
@@ -221,4 +220,4 @@
       />
     </div>
   </ng-template>
-</p-dialog>
+</app-modal>

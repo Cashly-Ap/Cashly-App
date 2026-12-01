@@ -1,6 +1,6 @@
 import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { Component, input, output, computed, signal } from '@angular/core';
-import { DialogModule } from 'primeng/dialog';
+import { ModalComponent } from '@shared/components/ui/modal/modal.component';
 import { ButtonModule } from 'primeng/button';
 import { TooltipModule } from 'primeng/tooltip';
 import { CommonModule } from '@angular/common';
@@ -9,7 +9,7 @@ import { FileDownloadHelper } from '@shared/utils/file-download.helper';
 @Component({
   selector: 'app-image-viewer-dialog',
   standalone: true,
-  imports: [TranslatePipe, CommonModule, DialogModule, ButtonModule, TooltipModule],
+  imports: [TranslatePipe, CommonModule, ModalComponent, ButtonModule, TooltipModule],
   templateUrl: './image-viewer-dialog.component.html',
 })
 export class ImageViewerDialogComponent {

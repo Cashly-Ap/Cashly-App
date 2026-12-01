@@ -1,11 +1,10 @@
-<p-dialog
+<app-modal
   [visible]="visible()"
-  [modal]="true"
   [closable]="false"
   [style]="{ width: '48rem', maxHeight: '90vh' }"
   (onShow)="onShow()"
 >
-  <ng-template pTemplate="header">
+  <ng-template #modalHeader>
     <div class="flex flex-col gap-1">
       <span class="font-semibold">{{
         'finance.billing.invoices.loadOrdersAndQuotes' | translate
@@ -133,7 +132,7 @@
     </div>
   }
 
-  <ng-template pTemplate="footer">
+  <ng-template #modalFooter>
     <div class="flex justify-end gap-2">
       <app-cancel-button icon="" (cancelled)="cancel()" />
       <p-button
@@ -144,4 +143,4 @@
       />
     </div>
   </ng-template>
-</p-dialog>
+</app-modal>

@@ -14,7 +14,7 @@ import {
 import { FormsModule } from '@angular/forms';
 import { MessageService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
-import { DialogModule } from 'primeng/dialog';
+import { ModalComponent } from '@shared/components/ui/modal/modal.component';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { PasswordModule } from 'primeng/password';
 import { RadioButtonModule } from 'primeng/radiobutton';
@@ -65,7 +65,7 @@ import { CancelButtonComponent } from '@shared/components/ui/cancel-button/cance
     LocalizedNumberPipe,
     PermissionDirective,
     FormsModule,
-    DialogModule,
+    ModalComponent,
     ButtonModule,
     SelectModule,
     InputNumberModule,
@@ -230,7 +230,11 @@ export class ConfirmInvoiceDialogComponent {
     this.authApi.verifyPassword(password).subscribe({
       next: () => {
         this.verifyingPassword.set(false);
-        this.confirmed.emit({ useBalance: false, balanceAmount: 0, confirmationPassword: password });
+        this.confirmed.emit({
+          useBalance: false,
+          balanceAmount: 0,
+          confirmationPassword: password,
+        });
       },
       error: (error: { error?: { message?: string } }) => {
         this.verifyingPassword.set(false);
