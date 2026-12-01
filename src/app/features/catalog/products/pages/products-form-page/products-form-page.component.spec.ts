@@ -362,6 +362,52 @@ describe('ProductsFormPageComponent', () => {
     expect(component.isComposite()).toBe(true);
   });
 
+  it('should restore warehouse stock rows from pending tab', () => {
+    const minimumStocks = [
+      { warehouseId: 'wh-1', minimumStock: 22, quantity: 8 },
+      { warehouseId: 'wh-2', minimumStock: 0, quantity: 0 },
+    ];
+
+    component.restoreFormData({
+      code: '',
+      name: 'Restored Product',
+      categoryId: 'cat-002',
+      description: '',
+      active: true,
+      composite: false,
+      purchasePrice: null,
+      taxRate: null,
+      photo: null,
+      components: [],
+      productPrices: [],
+      minimumStocks,
+    });
+
+    expect(component.pendingMinimums()).toEqual(minimumStocks);
+    expect(component.form.get('minimumStocks')?.value).toEqual(minimumStocks);
+  });
+
+  it('should restore price values and profit margin from pending tab', () => {
+    component.restoreFormData({
+      code: '',
+      name: 'Restored Product',
+      categoryId: 'cat-002',
+      description: '',
+      active: true,
+      composite: false,
+      purchasePrice: null,
+      taxRate: null,
+      photo: null,
+      components: [],
+      productPrices: [{ priceTypeId: 'pt-001', price: 120, profitMargin: 25 }],
+      minimumStocks: [],
+    });
+
+    expect(component.pricesArray.value).toEqual([
+      { priceTypeId: 'pt-001', price: 120, profitMargin: 25 },
+    ]);
+  });
+
   it('should load entity and populate form in edit mode', () => {
     (TestBed as TestBedStatic).resetTestingModule();
     configureTestBed('prod-001');

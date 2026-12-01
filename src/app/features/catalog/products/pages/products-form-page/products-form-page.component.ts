@@ -27,7 +27,6 @@ import { ProductComponentInput } from '@features/catalog/products/models/interfa
 import { ProductMinimumStockRow } from '@features/catalog/products/models/interfaces/product-minimum-stock-row.interface';
 import { ProductGeneralSectionComponent } from '@features/catalog/products/components/product-general-section/product-general-section.component';
 import { ProductCompositionSectionComponent } from '@features/catalog/products/components/product-composition-section/product-composition-section.component';
-import { ProductMinimumStockSectionComponent } from '@features/catalog/products/components/product-minimum-stock-section/product-minimum-stock-section.component';
 import { PriceTypeApplicationService } from '@features/catalog/price-types/services/application/price-type-application.service';
 import { WarehouseApplicationService } from '@features/inventory/warehouses/services/application/warehouse-application.service';
 import { PriceTypeList } from '@features/catalog/price-types/models/interfaces/price-type-list.interface';
@@ -71,7 +70,6 @@ import { PanelCardComponent } from '@shared/components/ui/panel-card/panel-card.
     FormActionsComponent,
     ProductGeneralSectionComponent,
     ProductCompositionSectionComponent,
-    ProductMinimumStockSectionComponent,
   ],
   templateUrl: './products-form-page.component.html',
 })
@@ -132,6 +130,9 @@ export class ProductsFormPageComponent
   }
 
   createForm(): FormGroup {
+    this.restoredPrices = [];
+    this.pendingMinimums.set([]);
+
     return this.fb.group({
       code: ['', [Validators.maxLength(50)]],
       name: ['', [Validators.required, Validators.maxLength(150)]],
@@ -159,10 +160,7 @@ export class ProductsFormPageComponent
         this.fb.group({
           priceTypeId: [pt.id],
           price: [existing?.price ?? 0, [Validators.required, Validators.min(0)]],
-          profitMargin: [
-            existing?.profitMargin ?? null,
-            [Validators.min(0), Validators.max(100)],
-          ],
+          profitMargin: [existing?.profitMargin ?? null, [Validators.min(0), Validators.max(100)]],
         }),
       );
     });
@@ -250,9 +248,7 @@ export class ProductsFormPageComponent
           }),
         );
       } else if (row.minimumStock > 0) {
-        tasks.push(
-          this.service.updateMinimumStock(row.warehouseId, productId, row.minimumStock),
-        );
+        tasks.push(this.service.updateMinimumStock(row.warehouseId, productId, row.minimumStock));
       }
     }
     return tasks.length ? forkJoin(tasks).pipe(map(() => undefined)) : of(undefined);
@@ -271,9 +267,7 @@ export class ProductsFormPageComponent
 
   private warnIfAtMinimum(productId: string): void {
     this.service.getStock(productId).subscribe((rows) => {
-      const low = rows.filter(
-        (row) => row.minimumStock > 0 && row.quantity <= row.minimumStock,
-      );
+      const low = rows.filter((row) => row.minimumStock > 0 && row.quantity <= row.minimumStock);
       if (!low.length) return;
       const warehouses = low.map((row) => row.warehouseName).join(', ');
       this.messageService.add({
