@@ -1,5 +1,5 @@
 import { TranslatePipe } from '@core/i18n/translate.pipe';
-import { Component, inject, input, output, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, output, OnInit } from '@angular/core';
 import {
   ReactiveFormsModule,
   FormBuilder,
@@ -43,6 +43,7 @@ function buildValidator(expectedCurrentEmail: string) {
 }
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-change-email-dialog',
   standalone: true,
   imports: [

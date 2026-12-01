@@ -2,7 +2,7 @@ import { TranslationService } from '@core/i18n/translation.service';
 import { requiredFieldsMessage } from '@core/forms/utils/required-fields';
 import { TranslateOptionsPipe } from '@core/i18n/translate-options.pipe';
 import { TranslatePipe } from '@core/i18n/translate.pipe';
-import { Component, inject, signal, computed } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormsModule, FormGroup, FormArray, Validators } from '@angular/forms';
 import { Observable, forkJoin, of } from 'rxjs';
@@ -60,6 +60,7 @@ interface CustomerFormData {
 
 import { PanelCardComponent } from '@shared/components/ui/panel-card/panel-card.component';
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-customers-form-page',
   standalone: true,
   imports: [

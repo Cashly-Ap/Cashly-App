@@ -4,6 +4,7 @@ import { TranslationService } from '@core/i18n/translation.service';
 import { LocalizedCurrencyPipe } from '@core/i18n/localized-format.pipe';
 import { TranslatePipe } from '@core/i18n/translate.pipe';
 import {
+  ChangeDetectionStrategy,
   Component,
   input,
   output,
@@ -50,6 +51,7 @@ export interface PaymentMethodOption {
 import { CancelButtonComponent } from '@shared/components/ui/cancel-button/cancel-button.component';
 import { SubmitButtonComponent } from '@shared/components/ui/submit-button/submit-button.component';
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-payment-form-dialog',
   standalone: true,
   imports: [

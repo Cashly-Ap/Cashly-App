@@ -1,5 +1,14 @@
 import { TranslatePipe } from '@core/i18n/translate.pipe';
-import { Component, ViewChild, inject, OnInit, OnDestroy, signal, computed } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ViewChild,
+  inject,
+  OnInit,
+  OnDestroy,
+  signal,
+  computed,
+} from '@angular/core';
 import { AuthService } from '@features/platform/auth/services/application/auth-application.service';
 import { moduleForUrl } from '@features/platform/auth/authorization/models/permission-context';
 import { Router } from '@angular/router';
@@ -14,6 +23,7 @@ import { alignPopoverToFixedTrigger } from '@shared/utils/popover-position.helpe
 import { interval, Subscription } from 'rxjs';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-pending-tabs-dropdown',
   standalone: true,
   imports: [TranslatePipe, CommonModule, ButtonModule, Popover, TooltipModule],

@@ -3,6 +3,7 @@ import { TranslationService } from '@core/i18n/translation.service';
 import { LocalizedCurrencyPipe } from '@core/i18n/localized-format.pipe';
 import { TranslatePipe } from '@core/i18n/translate.pipe';
 import {
+  ChangeDetectionStrategy,
   Component,
   input,
   output,
@@ -46,6 +47,7 @@ export interface PaymentMethodOption {
 }
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: 'app-supplier-payment-form-dialog',
   standalone: true,
   imports: [
