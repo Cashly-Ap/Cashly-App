@@ -12,7 +12,7 @@ import {
   HostListener,
   ChangeDetectionStrategy,
 } from '@angular/core';
-import { CommonModule, DecimalPipe } from '@angular/common';
+import { DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { UserPreferencesService } from '@core/preferences/user-preferences.service';
 import { chartPalette, moduleColor } from '@core/preferences/module-appearance';
@@ -29,10 +29,10 @@ import {
 } from '@features/analytics/dashboard/services/api/dashboard-api.service';
 import { PayablesApiService } from '@features/finance/treasury/payables/services/api/payables-api.service';
 import { ReceivablesApiService } from '@features/finance/treasury/receivables/services/api/receivables-api.service';
-import { BaseChartDirective, provideCharts, withDefaultRegisterables } from 'ng2-charts';
 import { Observable, finalize } from 'rxjs';
-import { ChartConfiguration, ChartData } from 'chart.js';
+import type { ChartConfiguration, ChartData } from 'chart.js';
 import { SelectModule } from 'primeng/select';
+import { DashboardChartComponent } from '@features/analytics/dashboard/components/dashboard-chart/dashboard-chart.component';
 
 const DASHBOARD_CHART_COLORS = {
   neutral: '#777777',
@@ -63,15 +63,13 @@ import { MetricCardComponent } from '@shared/components/ui/metric-card/metric-ca
     MetricCardComponent,
     TranslatePipe,
     LocalizedNumberPipe,
-    CommonModule,
-    BaseChartDirective,
+    DashboardChartComponent,
     ModuleIconComponent,
     FormsModule,
     SelectModule,
     TranslateOptionsPipe,
     LoadingSpinnerComponent,
   ],
-  providers: [provideCharts(withDefaultRegisterables())],
   templateUrl: './dashboard-page.component.html',
 })
 export class DashboardPageComponent implements OnInit {

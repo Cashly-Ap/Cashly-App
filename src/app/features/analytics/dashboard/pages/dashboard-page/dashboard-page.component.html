@@ -148,12 +148,17 @@
         </div>
       } @else if (salesChartData().labels.length) {
         <div style="height: 280px">
-          <canvas
-            baseChart
-            [type]="barChartType"
-            [data]="salesChartData()"
-            [options]="salesChartOptions()"
-          ></canvas>
+          @defer (on idle) {
+            <app-dashboard-chart
+              [type]="barChartType"
+              [data]="salesChartData()"
+              [options]="salesChartOptions()"
+            />
+          } @placeholder {
+            <div
+              class="h-full w-full animate-pulse rounded-xl bg-surface-100 dark:bg-surface-800"
+            ></div>
+          }
         </div>
       } @else {
         <p class="dashboard-empty text-sm text-surface-500 dark:text-surface-400 py-16 text-center">
@@ -189,12 +194,17 @@
           </div>
         } @else if (pendingInvoicesChartData().labels?.length) {
           <div style="height: 260px">
-            <canvas
-              baseChart
-              [type]="doughnutChartType"
-              [data]="pendingInvoicesChartData()"
-              [options]="invoiceCustomerChartOptions()"
-            ></canvas>
+            @defer (on idle) {
+              <app-dashboard-chart
+                [type]="doughnutChartType"
+                [data]="pendingInvoicesChartData()"
+                [options]="invoiceCustomerChartOptions()"
+              />
+            } @placeholder {
+              <div
+                class="h-full w-full animate-pulse rounded-xl bg-surface-100 dark:bg-surface-800"
+              ></div>
+            }
           </div>
         } @else {
           <p
@@ -231,12 +241,17 @@
           </div>
         } @else if (overdueInvoicesChartData().labels?.length) {
           <div style="height: 260px">
-            <canvas
-              baseChart
-              [type]="doughnutChartType"
-              [data]="overdueInvoicesChartData()"
-              [options]="invoiceCustomerChartOptions()"
-            ></canvas>
+            @defer (on idle) {
+              <app-dashboard-chart
+                [type]="doughnutChartType"
+                [data]="overdueInvoicesChartData()"
+                [options]="invoiceCustomerChartOptions()"
+              />
+            } @placeholder {
+              <div
+                class="h-full w-full animate-pulse rounded-xl bg-surface-100 dark:bg-surface-800"
+              ></div>
+            }
           </div>
         } @else {
           <p
@@ -275,12 +290,17 @@
           </div>
         } @else if (pendingPurchasesChartData().labels?.length) {
           <div style="height: 260px">
-            <canvas
-              baseChart
-              [type]="doughnutChartType"
-              [data]="pendingPurchasesChartData()"
-              [options]="invoiceCustomerChartOptions()"
-            ></canvas>
+            @defer (on idle) {
+              <app-dashboard-chart
+                [type]="doughnutChartType"
+                [data]="pendingPurchasesChartData()"
+                [options]="invoiceCustomerChartOptions()"
+              />
+            } @placeholder {
+              <div
+                class="h-full w-full animate-pulse rounded-xl bg-surface-100 dark:bg-surface-800"
+              ></div>
+            }
           </div>
         } @else {
           <p
@@ -317,12 +337,17 @@
           </div>
         } @else if (overduePurchasesChartData().labels?.length) {
           <div style="height: 260px">
-            <canvas
-              baseChart
-              [type]="doughnutChartType"
-              [data]="overduePurchasesChartData()"
-              [options]="invoiceCustomerChartOptions()"
-            ></canvas>
+            @defer (on idle) {
+              <app-dashboard-chart
+                [type]="doughnutChartType"
+                [data]="overduePurchasesChartData()"
+                [options]="invoiceCustomerChartOptions()"
+              />
+            } @placeholder {
+              <div
+                class="h-full w-full animate-pulse rounded-xl bg-surface-100 dark:bg-surface-800"
+              ></div>
+            }
           </div>
         } @else {
           <p
@@ -362,12 +387,17 @@
         </div>
       } @else {
         <div style="height: 300px">
-          <canvas
-            baseChart
-            [type]="barChartType"
-            [data]="profitChartData()"
-            [options]="profitChartOptions()"
-          ></canvas>
+          @defer (on idle) {
+            <app-dashboard-chart
+              [type]="barChartType"
+              [data]="profitChartData()"
+              [options]="profitChartOptions()"
+            />
+          } @placeholder {
+            <div
+              class="h-full w-full animate-pulse rounded-xl bg-surface-100 dark:bg-surface-800"
+            ></div>
+          }
         </div>
       }
     </div>
@@ -391,12 +421,17 @@
           </div>
         } @else if (customersChartData().labels?.length) {
           <div style="height: 260px">
-            <canvas
-              baseChart
-              [type]="doughnutChartType"
-              [data]="customersChartData()"
-              [options]="customersChartOptions()"
-            ></canvas>
+            @defer (on idle) {
+              <app-dashboard-chart
+                [type]="doughnutChartType"
+                [data]="customersChartData()"
+                [options]="customersChartOptions()"
+              />
+            } @placeholder {
+              <div
+                class="h-full w-full animate-pulse rounded-xl bg-surface-100 dark:bg-surface-800"
+              ></div>
+            }
           </div>
         } @else {
           <p
@@ -425,12 +460,17 @@
           </div>
         } @else if (productsChartData().labels?.length) {
           <div style="height: 260px">
-            <canvas
-              baseChart
-              [type]="doughnutChartType"
-              [data]="productsChartData()"
-              [options]="productsChartOptions()"
-            ></canvas>
+            @defer (on idle) {
+              <app-dashboard-chart
+                [type]="doughnutChartType"
+                [data]="productsChartData()"
+                [options]="productsChartOptions()"
+              />
+            } @placeholder {
+              <div
+                class="h-full w-full animate-pulse rounded-xl bg-surface-100 dark:bg-surface-800"
+              ></div>
+            }
           </div>
         } @else {
           <p
