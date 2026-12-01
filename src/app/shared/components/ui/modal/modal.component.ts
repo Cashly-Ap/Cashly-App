@@ -68,28 +68,6 @@ export class ModalComponent {
 
   readonly showLoadingOverlay = computed(() => this.visible() && this.loading() && !this.shown());
 
-  readonly dialogStyle = computed(() => {
-    const style = this.style();
-    if (typeof style === 'string') return style;
-
-    const record = style ?? {};
-    const baseWidth =
-      this.stringValue(record['width']) ??
-      this.stringValue(record['maxWidth']) ??
-      this.stringValue(record['max-width']) ??
-      '72rem';
-    const small = this.document.documentElement.classList.contains('cashly-modal-small');
-    const cappedWidth = small ? `min(${baseWidth}, 42rem)` : baseWidth;
-    const width = `min(${cappedWidth}, calc(100vw - 2rem))`;
-
-    return {
-      ...record,
-      width,
-      'min-width': width,
-      'max-width': width,
-    };
-  });
-
   constructor() {
     afterNextRender(() => this.ready.set(true));
     effect(() => {
@@ -138,10 +116,6 @@ export class ModalComponent {
     this.closing.set(false);
     this.onHide.emit();
     if (wasClosing) this.visibleChange.emit(false);
-  }
-
-  private stringValue(value: unknown): string | null {
-    return typeof value === 'string' ? value : null;
   }
 
   private requestClose(): void {
