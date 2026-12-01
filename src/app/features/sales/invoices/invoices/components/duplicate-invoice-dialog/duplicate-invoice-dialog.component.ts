@@ -73,7 +73,7 @@ export class DuplicateInvoiceDialogComponent implements OnChanges {
   readonly confirmed = output<DuplicateConfirmEvent>();
   readonly cancelled = output<void>();
 
-  readonly loading = signal(false);
+  readonly loading = signal(true);
   readonly error = signal<string | null>(null);
   readonly lines = signal<LineWithStockInfo[]>([]);
   readonly invoiceInfo = signal<{

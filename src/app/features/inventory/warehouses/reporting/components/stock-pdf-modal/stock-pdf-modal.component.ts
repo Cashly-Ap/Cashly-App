@@ -7,6 +7,7 @@ import {
   inject,
   signal,
   computed,
+  effect,
   input,
   output,
 } from '@angular/core';
@@ -20,6 +21,7 @@ import { CategoryApplicationService } from '@features/catalog/categories/service
 import { WarehouseApplicationService } from '@features/inventory/warehouses/services/application/warehouse-application.service';
 import { StockPdfFilters } from '@features/inventory/warehouses/reporting/models/interfaces/stock-pdf-filters.interface';
 
+import { LoadingSpinnerComponent } from '@shared/components/ui/loading-spinner/loading-spinner.component';
 import { ReportPdfModalComponent } from '@shared/components/ui/report-pdf-modal/report-pdf-modal.component';
 @Component({
   selector: 'app-stock-pdf-modal',
@@ -27,6 +29,7 @@ import { ReportPdfModalComponent } from '@shared/components/ui/report-pdf-modal/
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ReportPdfModalComponent,
+    LoadingSpinnerComponent,
     TranslateOptionsPipe,
     TranslatePipe,
     PermissionDirective,
@@ -52,7 +55,11 @@ export class StockPdfModalComponent {
   readonly categoryIds = signal<string[]>([]);
   readonly withStock = signal<boolean | null>(null);
   readonly lowStock = signal<boolean | null>(null);
-  readonly loading = signal(false);
+  readonly loading = signal(true);
+
+  private readonly loadOnOpen = effect(() => {
+    if (this.visible()) this.loadFilters();
+  });
 
   readonly withStockOptions = [
     { value: null, label: 'Todos' },
@@ -79,14 +86,21 @@ export class StockPdfModalComponent {
   loadFilters(): void {
     const needsCategories = this.categoryService.categories().length === 0;
     const needsWarehouses = this.warehouseService.simpleWarehouses().length === 0;
-    if (!needsCategories && !needsWarehouses) return;
+    if (!needsCategories && !needsWarehouses) {
+      this.loading.set(false);
+      return;
+    }
     this.loading.set(true);
-
+    let pending = Number(needsCategories) + Number(needsWarehouses);
+    const done = () => {
+      pending -= 1;
+      if (pending === 0) this.loading.set(false);
+    };
     if (needsCategories) {
-      this.categoryService.loadAll({ size: 1000 }).subscribe(() => this.loading.set(false));
+      this.categoryService.loadAll({ size: 1000 }).subscribe({ next: done, error: done });
     }
     if (needsWarehouses) {
-      this.warehouseService.loadSimpleWarehouses().subscribe(() => this.loading.set(false));
+      this.warehouseService.loadSimpleWarehouses().subscribe({ next: done, error: done });
     }
   }
 
@@ -101,6 +115,7 @@ export class StockPdfModalComponent {
 
   generatePdf(): void {
     this.onGeneratePdf.emit(this.buildFilters());
+    this.visibleChange.emit(false);
   }
 
   generateExcel(): void {

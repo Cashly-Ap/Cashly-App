@@ -11,6 +11,7 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { SelectModule } from 'primeng/select';
+import { LoadingSpinnerComponent } from '@shared/components/ui/loading-spinner/loading-spinner.component';
 import { ModalComponent } from '@shared/components/ui/modal/modal.component';
 import { ButtonModule } from 'primeng/button';
 import { PopoverModule } from 'primeng/popover';
@@ -26,10 +27,21 @@ import { ListFilterComponent } from '@shared/components/list/list-filter/list-fi
 import { CancelButtonComponent } from '@shared/components/ui/cancel-button/cancel-button.component';
 import { TableCardComponent } from '@shared/components/ui/table-card/table-card.component';
 import { DialogHeaderComponent } from '@shared/components/ui/dialog-header/dialog-header.component';
-import { TableRowSkeletonComponent } from '@shared/components/ui/skeletons/table-row-skeleton.component';
-import { CardSkeletonComponent } from '@shared/components/ui/skeletons/card-skeleton.component';
 import { DataTableComponent } from '@shared/components/ui/data-table/data-table.component';
 import { PaginatorComponent } from '@shared/components/ui/paginator/paginator.component';
+
+const STATUS_LABEL_KEYS: Record<string, string> = {
+  DRAFT: 'navigation.options.draft',
+  CONFIRMED: 'navigation.options.confirmed',
+  CANCELLED: 'navigation.options.cancelled',
+  INVOICED: 'navigation.options.invoiced',
+  CONVERTED_TO_ORDER: 'navigation.options.convertedToOrder',
+  CONVERTED_TO_INVOICE: 'navigation.options.convertedToInvoice',
+  PENDING_PAYMENT: 'navigation.options.pendingPayment',
+  PARTIALLY_PAID: 'navigation.options.partiallyPaid',
+  PAID: 'navigation.options.paid',
+  FULLY_RETURNED: 'navigation.options.fullyReturned',
+};
 
 @Component({
   selector: 'app-list-navigation-picker',
@@ -37,8 +49,6 @@ import { PaginatorComponent } from '@shared/components/ui/paginator/paginator.co
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     DataTableComponent,
-    TableRowSkeletonComponent,
-    CardSkeletonComponent,
     DialogHeaderComponent,
     TableCardComponent,
     CancelButtonComponent,
@@ -49,6 +59,7 @@ import { PaginatorComponent } from '@shared/components/ui/paginator/paginator.co
     FormsModule,
     SelectModule,
     ModalComponent,
+    LoadingSpinnerComponent,
     ButtonModule,
     PopoverModule,
     SearchFieldComponent,
@@ -58,6 +69,7 @@ import { PaginatorComponent } from '@shared/components/ui/paginator/paginator.co
 export class ListNavigationPickerComponent {
   readonly navigation = inject(ListNavigationService);
   private readonly translations = inject(TranslationService);
+  private readonly descriptionCache = new Map<string, string>();
   readonly search = signal('');
   readonly accepting = signal(false);
   private readonly selection = signal<{
@@ -96,24 +108,20 @@ export class ListNavigationPickerComponent {
   }
 
   displayDescription(description: string): string {
-    const statusKeys: Record<string, string> = {
-      DRAFT: 'navigation.options.draft',
-      CONFIRMED: 'navigation.options.confirmed',
-      CANCELLED: 'navigation.options.cancelled',
-      INVOICED: 'navigation.options.invoiced',
-      CONVERTED_TO_ORDER: 'navigation.options.convertedToOrder',
-      CONVERTED_TO_INVOICE: 'navigation.options.convertedToInvoice',
-      PENDING_PAYMENT: 'navigation.options.pendingPayment',
-      PARTIALLY_PAID: 'navigation.options.partiallyPaid',
-      PAID: 'navigation.options.paid',
-      FULLY_RETURNED: 'navigation.options.fullyReturned',
-    };
-    return description
+    const cacheKey = this.translations.language.language() + '\u0000' + description;
+    const cached = this.descriptionCache.get(cacheKey);
+    if (cached !== undefined) return cached;
+
+    const result = description
       .split(' · ')
       .map((part) =>
-        statusKeys[part] ? this.translations.t(statusKeys[part]) : this.translations.t(part),
+        STATUS_LABEL_KEYS[part]
+          ? this.translations.t(STATUS_LABEL_KEYS[part])
+          : this.translations.t(part),
       )
       .join(' · ');
+    this.descriptionCache.set(cacheKey, result);
+    return result;
   }
 
   async acceptSelection(): Promise<void> {

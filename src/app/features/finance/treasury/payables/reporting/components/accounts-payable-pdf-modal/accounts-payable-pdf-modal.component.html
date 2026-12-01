@@ -2,8 +2,8 @@
   titleKey="finance.treasury.payables.accountsPayablePdf"
   width="450px"
   [visible]="visible()"
+  [loading]="loading()"
   (visibleChange)="onHide()"
-  (show)="loadSuppliers()"
 >
   <div class="flex flex-col gap-4">
     <div class="flex flex-col gap-2">

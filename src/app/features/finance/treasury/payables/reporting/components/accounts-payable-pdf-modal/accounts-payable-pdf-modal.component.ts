@@ -1,7 +1,15 @@
 import { TranslateOptionsPipe } from '@core/i18n/translate-options.pipe';
 import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { PermissionDirective } from '@features/platform/auth/authorization/directives/permission.directive';
-import { ChangeDetectionStrategy, Component, inject, signal, input, output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  effect,
+  inject,
+  signal,
+  input,
+  output,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
@@ -44,6 +52,11 @@ export class AccountsPayablePdfModalComponent {
 
   readonly supplierId = signal<string | null>(null);
   readonly overdueOnly = signal(false);
+  readonly loading = signal(true);
+
+  private readonly loadOnOpen = effect(() => {
+    if (this.visible()) this.loadSuppliers();
+  });
 
   readonly supplierOptions = signal<SelectOption[]>([
     { value: null, label: 'finance.treasury.payables.allSuppliers' },
@@ -51,16 +64,24 @@ export class AccountsPayablePdfModalComponent {
   private suppliersLoaded = false;
 
   loadSuppliers(): void {
-    if (this.suppliersLoaded) return;
+    if (this.suppliersLoaded) {
+      this.loading.set(false);
+      return;
+    }
     this.suppliersLoaded = true;
-    this.supplierApi.getAll({ size: 1000 }).subscribe((response) => {
-      this.supplierOptions.set([
-        { value: null, label: 'finance.treasury.payables.allSuppliers' },
-        ...(response.content ?? []).map((supplier) => ({
-          value: supplier.id,
-          label: supplier.legalName,
-        })),
-      ]);
+    this.loading.set(true);
+    this.supplierApi.getAll({ size: 1000 }).subscribe({
+      next: (response) => {
+        this.supplierOptions.set([
+          { value: null, label: 'finance.treasury.payables.allSuppliers' },
+          ...(response.content ?? []).map((supplier) => ({
+            value: supplier.id,
+            label: supplier.legalName,
+          })),
+        ]);
+        this.loading.set(false);
+      },
+      error: () => this.loading.set(false),
     });
   }
 
@@ -75,5 +96,6 @@ export class AccountsPayablePdfModalComponent {
     };
 
     this.onGeneratePdf.emit(filters);
+    this.visibleChange.emit(false);
   }
 }

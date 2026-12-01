@@ -7,6 +7,7 @@ import {
   inject,
   signal,
   computed,
+  effect,
   input,
   output,
 } from '@angular/core';
@@ -21,6 +22,7 @@ import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import { WarehouseApplicationService } from '@features/inventory/warehouses/services/application/warehouse-application.service';
 import { MovementsPdfFilters } from '@features/inventory/warehouses/reporting/models/interfaces/movements-pdf-filters.interface';
 
+import { LoadingSpinnerComponent } from '@shared/components/ui/loading-spinner/loading-spinner.component';
 import { ReportPdfModalComponent } from '@shared/components/ui/report-pdf-modal/report-pdf-modal.component';
 @Component({
   selector: 'app-movements-pdf-modal',
@@ -28,6 +30,7 @@ import { ReportPdfModalComponent } from '@shared/components/ui/report-pdf-modal/
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ReportPdfModalComponent,
+    LoadingSpinnerComponent,
     TranslateOptionsPipe,
     TranslatePipe,
     PermissionDirective,
@@ -55,7 +58,11 @@ export class MovementsPdfModalComponent {
   readonly movementType = signal<string | null>(null);
   readonly from = signal<Date | null>(null);
   readonly to = signal<Date | null>(null);
-  readonly loading = signal(false);
+  readonly loading = signal(true);
+
+  private readonly loadOnOpen = effect(() => {
+    if (this.visible()) this.loadFilters();
+  });
 
   readonly movementTypeOptions = [
     { value: null, label: 'Todos los tipos' },
@@ -81,7 +88,10 @@ export class MovementsPdfModalComponent {
   loadFilters(): void {
     const needsWarehouses = this.warehouseService.simpleWarehouses().length === 0;
     const needsCategories = this.categoryService.categories().length === 0;
-    if (!needsWarehouses && !needsCategories) return;
+    if (!needsWarehouses && !needsCategories) {
+      this.loading.set(false);
+      return;
+    }
     this.loading.set(true);
     let completed = 0;
     const done = () => {
@@ -90,9 +100,11 @@ export class MovementsPdfModalComponent {
         this.loading.set(false);
       }
     };
-    if (needsWarehouses) this.warehouseService.loadSimpleWarehouses().subscribe({ next: done, error: done });
+    if (needsWarehouses)
+      this.warehouseService.loadSimpleWarehouses().subscribe({ next: done, error: done });
     else completed++;
-    if (needsCategories) this.categoryService.loadAll({ size: 1000 }).subscribe({ next: done, error: done });
+    if (needsCategories)
+      this.categoryService.loadAll({ size: 1000 }).subscribe({ next: done, error: done });
     else completed++;
   }
 
@@ -108,6 +120,7 @@ export class MovementsPdfModalComponent {
 
   generatePdf(): void {
     this.onGeneratePdf.emit(this.buildFilters());
+    this.visibleChange.emit(false);
   }
 
   generateExcel(): void {

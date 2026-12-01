@@ -9,9 +9,11 @@ import {
   output,
   signal,
   computed,
+  effect,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
+import { LoadingSpinnerComponent } from '@shared/components/ui/loading-spinner/loading-spinner.component';
 import { ModalComponent } from '@shared/components/ui/modal/modal.component';
 import { InputTextModule } from 'primeng/inputtext';
 import { Popover, PopoverModule } from 'primeng/popover';
@@ -31,8 +33,6 @@ import { ListFilterComponent } from '@shared/components/list/list-filter/list-fi
 import { CancelButtonComponent } from '@shared/components/ui/cancel-button/cancel-button.component';
 import { TableCardComponent } from '@shared/components/ui/table-card/table-card.component';
 import { DialogHeaderComponent } from '@shared/components/ui/dialog-header/dialog-header.component';
-import { TableRowSkeletonComponent } from '@shared/components/ui/skeletons/table-row-skeleton.component';
-import { CardSkeletonComponent } from '@shared/components/ui/skeletons/card-skeleton.component';
 import { DataTableComponent } from '@shared/components/ui/data-table/data-table.component';
 
 @Component({
@@ -41,8 +41,6 @@ import { DataTableComponent } from '@shared/components/ui/data-table/data-table.
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     DataTableComponent,
-    TableRowSkeletonComponent,
-    CardSkeletonComponent,
     DialogHeaderComponent,
     TableCardComponent,
     CancelButtonComponent,
@@ -50,6 +48,7 @@ import { DataTableComponent } from '@shared/components/ui/data-table/data-table.
     TranslateOptionsPipe,
     TranslatePipe,
     ModalComponent,
+    LoadingSpinnerComponent,
     ButtonModule,
     FormsModule,
     InputTextModule,
@@ -71,7 +70,7 @@ export class SupplierPickerDialogComponent {
   readonly totalElements = signal<number>(0);
   readonly totalPages = signal<number>(0);
   readonly currentPage = signal<number>(0);
-  readonly loading = signal<boolean>(false);
+  readonly loading = signal<boolean>(true);
 
   readonly filterType = signal<SupplierType | null>(null);
 
@@ -91,9 +90,19 @@ export class SupplierPickerDialogComponent {
 
   private initialized = false;
 
+  private readonly loadOnOpen = effect(() => {
+    if (!this.visible() || this.initialized) return;
+    this.initialized = true;
+    this.loading.set(true);
+    this.resetSelectionState();
+    this.load(0);
+  });
+
   onDialogShow(): void {
     if (!this.initialized) {
       this.initialized = true;
+      this.loading.set(true);
+      this.resetSelectionState();
       this.load(0);
     }
     this.resetSelectionState();

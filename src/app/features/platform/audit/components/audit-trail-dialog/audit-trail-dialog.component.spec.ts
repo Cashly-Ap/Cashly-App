@@ -29,6 +29,7 @@ describe('AuditTrailDialogComponent', () => {
     filterOptions: ReturnType<typeof signal>;
     filters: ReturnType<typeof signal<AuditFilters>>;
     loading: ReturnType<typeof signal>;
+    initialLoading: ReturnType<typeof signal>;
     error: ReturnType<typeof signal>;
     totalElements: ReturnType<typeof signal<number>>;
     page: ReturnType<typeof signal<number>>;
@@ -56,6 +57,7 @@ describe('AuditTrailDialogComponent', () => {
       }),
       filters: signal<AuditFilters>({ entityType: 'INVOICE', page: 0, size: 20 }),
       loading: signal(false),
+      initialLoading: signal(false),
       error: signal<string | null>(null),
       totalElements: signal(0),
       page: signal(0),

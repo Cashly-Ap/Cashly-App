@@ -1,17 +1,18 @@
-@if (visible() && loading()) {
-  <app-modal-loading-overlay [messageKey]="loadingMessageKey()" />
+@if (showLoadingOverlay()) {
+  <app-modal-loading-overlay />
 }
 
 <p-dialog
-  [visible]="visible() && !loading()"
+  #dialog
+  [visible]="dialogVisible()"
   [modal]="true"
-  [style]="style()"
+  [style]="dialogStyle()"
   [styleClass]="styleClass()"
   [contentStyle]="contentStyle()"
   [contentStyleClass]="contentStyleClass()"
   [breakpoints]="breakpoints()"
   [dismissableMask]="dismissableMask()"
-  [closable]="closable()"
+  [closable]="true"
   [closeOnEscape]="closeOnEscape()"
   [maximizable]="maximizable()"
   [draggable]="draggable()"
@@ -20,9 +21,9 @@
   [showHeader]="showHeader()"
   [closeAriaLabel]="closeAriaLabel()"
   [maskStyleClass]="maskStyleClass()"
-  (visibleChange)="visibleChange.emit($event)"
-  (onShow)="onShow.emit()"
-  (onHide)="onHide.emit()"
+  (visibleChange)="onVisibleChange($event)"
+  (onShow)="onDialogShow()"
+  (onHide)="onDialogHide()"
 >
   <ng-template pTemplate="header">
     @if (headerTemplate(); as headerTpl) {

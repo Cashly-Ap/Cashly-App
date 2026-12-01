@@ -1,9 +1,11 @@
 <app-modal
   [visible]="visible()"
+  [loading]="loading()"
   [closable]="false"
   [style]="{ width: '42rem', maxHeight: '90vh' }"
   [breakpoints]="{ '960px': '95vw' }"
   (onShow)="onDialogShow()"
+  (visibleChange)="$event === false && onCancel()"
 >
   <ng-template #modalHeader>
     <app-dialog-header
@@ -54,9 +56,9 @@
         </thead>
         <tbody>
           @if (loading()) {
-            @for (i of [1, 2, 3, 4, 5]; track i) {
-              <tr app-table-row-skeleton [columns]="3"></tr>
-            }
+            <tr>
+              <td colspan="3" class="px-8 py-10"><app-loading-spinner /></td>
+            </tr>
           } @else if (filteredInvoices().length === 0) {
             <tr>
               <td
@@ -95,9 +97,7 @@
 
     <div class="flex flex-col gap-2 sm:hidden max-h-80 overflow-y-auto">
       @if (loading()) {
-        @for (i of [1, 2, 3, 4]; track i) {
-          <app-card-skeleton />
-        }
+        <div class="flex justify-center py-10"><app-loading-spinner /></div>
       } @else if (filteredInvoices().length === 0) {
         <div class="py-10 text-center text-sm text-surface-400 dark:text-surface-500">
           <i class="pi pi-search text-2xl block mb-2"></i>

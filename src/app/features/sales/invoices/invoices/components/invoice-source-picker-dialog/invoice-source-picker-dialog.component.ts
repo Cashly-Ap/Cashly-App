@@ -1,7 +1,15 @@
 import { LocalizedCurrencyPipe, LocalizedNumberPipe } from '@core/i18n/localized-format.pipe';
 import { LanguageService } from '@core/i18n/language.service';
 import { TranslatePipe } from '@core/i18n/translate.pipe';
-import { ChangeDetectionStrategy, Component, inject, input, output, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  effect,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 import { formatNumber } from '@angular/common';
 import { catchError, forkJoin, map, of, type Observable } from 'rxjs';
 import { ButtonModule } from 'primeng/button';
@@ -96,11 +104,26 @@ export class InvoiceSourcePickerDialogComponent {
   readonly previews = signal<Record<string, SourceLinePreview[]>>({});
   readonly details = signal<Record<string, OrderDetails | QuoteDetails>>({});
   readonly stockStatuses = signal<Record<string, SourceStockStatus>>({});
-  readonly loading = signal(false);
+  readonly loading = signal(true);
+
+  private initialized = false;
+
+  private readonly loadOnOpen = effect(() => {
+    if (!this.visible()) {
+      this.initialized = false;
+      return;
+    }
+    if (this.initialized) return;
+    this.initialized = true;
+    this.onShow();
+  });
 
   onShow(): void {
     const customerId = this.customerId();
-    if (!customerId) return;
+    if (!customerId) {
+      this.loading.set(false);
+      return;
+    }
     this.loading.set(true);
     this.selectedKeys.set([]);
     this.expandedKeys.set([]);

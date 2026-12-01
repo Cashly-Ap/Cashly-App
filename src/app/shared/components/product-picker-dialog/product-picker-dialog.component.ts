@@ -13,6 +13,7 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
+import { LoadingSpinnerComponent } from '@shared/components/ui/loading-spinner/loading-spinner.component';
 import { ModalComponent } from '@shared/components/ui/modal/modal.component';
 import { SelectModule } from 'primeng/select';
 import { PaginatorState } from 'primeng/paginator';
@@ -27,8 +28,6 @@ import { CancelButtonComponent } from '@shared/components/ui/cancel-button/cance
 import { SubmitButtonComponent } from '@shared/components/ui/submit-button/submit-button.component';
 import { TableCardComponent } from '@shared/components/ui/table-card/table-card.component';
 import { DialogHeaderComponent } from '@shared/components/ui/dialog-header/dialog-header.component';
-import { TableRowSkeletonComponent } from '@shared/components/ui/skeletons/table-row-skeleton.component';
-import { CardSkeletonComponent } from '@shared/components/ui/skeletons/card-skeleton.component';
 import { SearchFieldComponent } from '@shared/components/ui/search-field/search-field.component';
 import {
   ProductPickerFilters,
@@ -51,8 +50,6 @@ import { DataTableComponent } from '@shared/components/ui/data-table/data-table.
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     DataTableComponent,
-    TableRowSkeletonComponent,
-    CardSkeletonComponent,
     DialogHeaderComponent,
     TableCardComponent,
     PaginatorComponent,
@@ -63,6 +60,7 @@ import { DataTableComponent } from '@shared/components/ui/data-table/data-table.
     TranslatePipe,
     LocalizedNumberPipe,
     ModalComponent,
+    LoadingSpinnerComponent,
     ButtonModule,
     FormsModule,
     SelectModule,
@@ -91,7 +89,7 @@ export class ProductPickerDialogComponent {
   readonly totalElements = signal<number>(0);
   readonly totalPages = signal<number>(0);
   readonly currentPage = signal<number>(0);
-  readonly loading = signal<boolean>(false);
+  readonly loading = signal<boolean>(true);
 
   readonly selectedIds = signal<Set<string>>(new Set());
   readonly selections = signal<Map<string, ProductPickerSelection>>(new Map());
@@ -167,11 +165,21 @@ export class ProductPickerDialogComponent {
         this.initialized = false;
       }
     });
+    effect(() => {
+      if (!this.visible() || this.initialized) return;
+      this.initialized = true;
+      this.loading.set(true);
+      this.resetSelectionState();
+      this.loadCategories();
+      this.load(0);
+    });
   }
 
   onDialogShow(): void {
     if (!this.initialized) {
       this.initialized = true;
+      this.loading.set(true);
+      this.resetSelectionState();
       this.loadCategories();
       this.load(0);
     }

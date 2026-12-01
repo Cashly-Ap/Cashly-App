@@ -5,6 +5,7 @@
   [style]="{ width: '56rem', maxWidth: '95vw', maxHeight: '90vh' }"
   [breakpoints]="{ '768px': '96vw' }"
   styleClass="document-confirmation-dialog"
+  (visibleChange)="$event === false && cancelled.emit()"
 >
   <ng-template #modalHeader>
     <div class="flex min-w-0 items-center gap-3">

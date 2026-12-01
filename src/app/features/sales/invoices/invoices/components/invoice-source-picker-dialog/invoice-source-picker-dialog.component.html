@@ -1,8 +1,9 @@
 <app-modal
   [visible]="visible()"
+  [loading]="loading()"
   [closable]="false"
   [style]="{ width: '48rem', maxHeight: '90vh' }"
-  (onShow)="onShow()"
+  (visibleChange)="$event === false && cancel()"
 >
   <ng-template #modalHeader>
     <div class="flex flex-col gap-1">

@@ -27,7 +27,11 @@
             </span>
             <span
               class="inline-flex items-center gap-1 rounded-full bg-red-100 px-2 py-0.5 text-xs font-semibold tabular-nums text-red-700 dark:bg-red-900/30 dark:text-red-400"
-              [title]="summary.overdueInvoicesCount + ' ' + ('finance.treasury.receivables.overdueInvoices' | translate)"
+              [title]="
+                summary.overdueInvoicesCount +
+                ' ' +
+                ('finance.treasury.receivables.overdueInvoices' | translate)
+              "
             >
               <i class="pi pi-file text-[10px]"></i>
               {{ summary.overdueInvoicesCount }}
@@ -44,7 +48,11 @@
             </span>
             <span
               class="inline-flex items-center gap-1 rounded-full bg-surface-100 px-2 py-0.5 text-xs font-semibold tabular-nums text-surface-700 dark:bg-surface-800 dark:text-surface-200"
-              [title]="summary.currentInvoicesCount + ' ' + ('finance.treasury.receivables.currentInvoices' | translate)"
+              [title]="
+                summary.currentInvoicesCount +
+                ' ' +
+                ('finance.treasury.receivables.currentInvoices' | translate)
+              "
             >
               <i class="pi pi-file text-[10px]"></i>
               {{ summary.currentInvoicesCount }}
@@ -66,11 +74,7 @@
       </div>
     } @else if (service.loading()) {
       <div class="grid grid-cols-1 gap-4 mb-8 sm:grid-cols-2 xl:grid-cols-5">
-        @for (_ of [1, 2, 3, 4, 5]; track _) {
-          <app-panel-card padding="p-6">
-            <app-metric-skeleton />
-          </app-panel-card>
-        }
+        <div class="col-span-full flex justify-center py-8"><app-loading-spinner /></div>
       </div>
     }
 
@@ -128,9 +132,7 @@
 
           @if (showInitialLoading()) {
             <div class="space-y-4">
-              @for (_ of [1, 2, 3, 4, 5]; track _) {
-                <app-list-row-skeleton />
-              }
+              <div class="flex justify-center py-8"><app-loading-spinner /></div>
             </div>
           } @else if (isEmpty()) {
             <div class="py-16 text-center">

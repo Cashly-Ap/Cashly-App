@@ -7,6 +7,7 @@ import {
   inject,
   signal,
   computed,
+  effect,
   input,
   output,
 } from '@angular/core';
@@ -23,6 +24,7 @@ import { WarehouseApplicationService } from '@features/inventory/warehouses/serv
 import { CommercialCatalogPdfFilters } from '@features/catalog/products/reporting/models/interfaces/commercial-catalog-pdf-filters.interface';
 import { SearchFieldComponent } from '@shared/components/ui/search-field/search-field.component';
 
+import { LoadingSpinnerComponent } from '@shared/components/ui/loading-spinner/loading-spinner.component';
 import { ReportPdfModalComponent } from '@shared/components/ui/report-pdf-modal/report-pdf-modal.component';
 @Component({
   selector: 'app-commercial-catalog-pdf-modal',
@@ -30,6 +32,7 @@ import { ReportPdfModalComponent } from '@shared/components/ui/report-pdf-modal/
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ReportPdfModalComponent,
+    LoadingSpinnerComponent,
     TranslateOptionsPipe,
     TranslatePipe,
     PermissionDirective,
@@ -59,7 +62,11 @@ export class CommercialCatalogPdfModalComponent {
   readonly showStock = signal<boolean>(true);
   readonly priceTypeId = signal<string | null>(null);
   readonly active = signal<boolean>(true);
-  readonly loading = signal(false);
+  readonly loading = signal(true);
+
+  private readonly loadOnOpen = effect(() => {
+    if (this.visible()) this.loadFilters();
+  });
 
   readonly activeOptions = [
     { value: true, label: 'Solo activos' },
@@ -92,7 +99,10 @@ export class CommercialCatalogPdfModalComponent {
     const needsCategories = this.categoryService.categories().length === 0;
     const needsPriceTypes = this.priceTypeService.priceTypes().length === 0;
     const needsWarehouses = this.warehouseService.simpleWarehouses().length === 0;
-    if (!needsCategories && !needsPriceTypes && !needsWarehouses) return;
+    if (!needsCategories && !needsPriceTypes && !needsWarehouses) {
+      this.loading.set(false);
+      return;
+    }
     this.loading.set(true);
 
     let completed = 0;
@@ -115,9 +125,7 @@ export class CommercialCatalogPdfModalComponent {
       completed++;
     }
     if (needsWarehouses) {
-      this.warehouseService
-        .loadSimpleWarehouses()
-        .subscribe({ next: checkDone, error: checkDone });
+      this.warehouseService.loadSimpleWarehouses().subscribe({ next: checkDone, error: checkDone });
     } else {
       completed++;
     }
@@ -136,5 +144,6 @@ export class CommercialCatalogPdfModalComponent {
 
   generatePdf(): void {
     this.onGeneratePdf.emit(this.buildFilters());
+    this.visibleChange.emit(false);
   }
 }

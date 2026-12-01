@@ -54,7 +54,7 @@ export class PaymentHistoryDialogComponent {
   readonly close = output<void>();
 
   protected payments = signal<PendingPayment[]>([]);
-  protected loading = signal(false);
+  protected loading = signal(true);
 
   protected totalAmount = computed(() => this.payments().reduce((sum, p) => sum + p.amount, 0));
 

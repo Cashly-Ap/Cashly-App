@@ -90,8 +90,8 @@ describe('CustomerPickerDialogComponent', () => {
     expect(dialog.customers()).toEqual([]);
   });
 
-  it('should have default loading as false', () => {
-    expect(dialog.loading()).toBe(false);
+  it('should wait for the first load before showing the dialog', () => {
+    expect(dialog.loading()).toBe(true);
   });
 
   it('should have default currentPage as 0', () => {
@@ -138,6 +138,7 @@ describe('CustomerPickerDialogComponent', () => {
   it('waits for acceptance after selecting a customer when confirmation is required', () => {
     hostComponent.requireConfirmation = true;
     fixture.detectChanges();
+    dialog.loading.set(false);
     dialog.customers.set(mockCustomers);
     dialog.onSelect(mockCustomers[0]);
     expect(hostComponent.onCustomerSelected).not.toHaveBeenCalled();

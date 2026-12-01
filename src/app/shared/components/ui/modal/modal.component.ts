@@ -1,13 +1,21 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
+  ElementRef,
   TemplateRef,
+  afterNextRender,
+  computed,
   contentChild,
+  effect,
+  inject,
   input,
   output,
+  signal,
+  viewChild,
 } from '@angular/core';
-import { NgTemplateOutlet } from '@angular/common';
-import { DialogModule } from 'primeng/dialog';
+import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
+import { Dialog, DialogModule } from 'primeng/dialog';
 import { ModalLoadingOverlayComponent } from '@shared/components/ui/modal-loading-overlay/modal-loading-overlay.component';
 
 @Component({
@@ -20,7 +28,6 @@ import { ModalLoadingOverlayComponent } from '@shared/components/ui/modal-loadin
 export class ModalComponent {
   readonly visible = input(false);
   readonly loading = input(false);
-  readonly loadingMessageKey = input('shared.loading');
   readonly header = input<string | null | undefined>(null);
   readonly style = input<Record<string, string> | string | null>(null);
   readonly styleClass = input<string | undefined>(undefined);
@@ -30,7 +37,7 @@ export class ModalComponent {
   readonly dismissableMask = input(false);
   readonly closable = input(true);
   readonly closeOnEscape = input(true);
-  readonly maximizable = input(false);
+  readonly maximizable = input(true);
   readonly draggable = input(false);
   readonly resizable = input(false);
   readonly appendTo = input<string | null>(null);
@@ -44,4 +51,115 @@ export class ModalComponent {
 
   readonly headerTemplate = contentChild('modalHeader', { read: TemplateRef });
   readonly footerTemplate = contentChild('modalFooter', { read: TemplateRef });
+
+  private readonly document = inject(DOCUMENT);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly destroyRef = inject(DestroyRef);
+
+  private readonly ready = signal(false);
+  private readonly closing = signal(false);
+  private readonly shown = signal(false);
+
+  readonly dialog = viewChild<Dialog>('dialog');
+
+  readonly dialogVisible = computed(
+    () => this.visible() && this.ready() && !this.closing() && (this.shown() || !this.loading()),
+  );
+
+  readonly showLoadingOverlay = computed(() => this.visible() && this.loading() && !this.shown());
+
+  readonly dialogStyle = computed(() => {
+    const style = this.style();
+    if (typeof style === 'string') return style;
+
+    const record = style ?? {};
+    const baseWidth =
+      this.stringValue(record['width']) ??
+      this.stringValue(record['maxWidth']) ??
+      this.stringValue(record['max-width']) ??
+      '72rem';
+    const small = this.document.documentElement.classList.contains('cashly-modal-small');
+    const cappedWidth = small ? `min(${baseWidth}, 42rem)` : baseWidth;
+    const width = `min(${cappedWidth}, calc(100vw - 2rem))`;
+
+    return {
+      ...record,
+      width,
+      'min-width': width,
+      'max-width': width,
+    };
+  });
+
+  constructor() {
+    afterNextRender(() => this.ready.set(true));
+    effect(() => {
+      if (this.visible()) {
+        this.closing.set(false);
+      } else {
+        this.shown.set(false);
+      }
+    });
+
+    const onEscape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.defaultPrevented || !this.visible()) return;
+      if (!this.closeOnEscape() || !this.isTopMostDialog()) return;
+      if (this.isEditable(event.target)) return;
+
+      event.preventDefault();
+      event.stopPropagation();
+      this.requestClose();
+    };
+
+    this.document.addEventListener('keydown', onEscape, true);
+    this.destroyRef.onDestroy(() => this.document.removeEventListener('keydown', onEscape, true));
+  }
+
+  onVisibleChange(value: boolean): void {
+    if (value) {
+      this.visibleChange.emit(true);
+      return;
+    }
+
+    this.requestClose();
+  }
+
+  onDialogShow(): void {
+    this.shown.set(true);
+    this.onShow.emit();
+    if (!this.maximizable()) return;
+    if (!this.document.documentElement.classList.contains('cashly-modal-large')) return;
+
+    const dialog = this.dialog();
+    if (dialog && !dialog.maximized) dialog.maximize();
+  }
+
+  onDialogHide(): void {
+    const wasClosing = this.closing();
+    this.closing.set(false);
+    this.onHide.emit();
+    if (wasClosing) this.visibleChange.emit(false);
+  }
+
+  private stringValue(value: unknown): string | null {
+    return typeof value === 'string' ? value : null;
+  }
+
+  private requestClose(): void {
+    this.closing.set(true);
+  }
+
+  private isTopMostDialog(): boolean {
+    const dialog = this.host.nativeElement.querySelector('.p-dialog');
+    if (!dialog) return false;
+
+    const dialogs = Array.from(this.document.querySelectorAll<HTMLElement>('.p-dialog'));
+    return dialogs.at(-1) === dialog;
+  }
+
+  private isEditable(target: EventTarget | null): boolean {
+    return (
+      target instanceof HTMLElement &&
+      !!target.closest('input, textarea, select, [contenteditable="true"]')
+    );
+  }
 }

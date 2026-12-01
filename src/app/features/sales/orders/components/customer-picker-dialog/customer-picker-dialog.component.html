@@ -1,9 +1,11 @@
 <app-modal
   [visible]="visible()"
+  [loading]="loading()"
   [closable]="false"
   [style]="{ width: '42rem', maxHeight: '90vh' }"
   [breakpoints]="{ '960px': '95vw' }"
   (onShow)="onDialogShow()"
+  (visibleChange)="$event === false && onCancel()"
 >
   <ng-template #modalHeader>
     <app-dialog-header
@@ -130,9 +132,9 @@
         </thead>
         <tbody>
           @if (loading()) {
-            @for (i of [1, 2, 3, 4, 5]; track i) {
-              <tr app-table-row-skeleton [columns]="5"></tr>
-            }
+            <tr>
+              <td colspan="5" class="px-8 py-10"><app-loading-spinner /></td>
+            </tr>
           } @else if (customers().length === 0) {
             <tr>
               <td
@@ -179,9 +181,7 @@
 
     <div class="flex flex-col gap-2 sm:hidden">
       @if (loading()) {
-        @for (i of [1, 2, 3, 4]; track i) {
-          <app-card-skeleton />
-        }
+        <div class="flex justify-center py-10"><app-loading-spinner /></div>
       } @else if (customers().length === 0) {
         <div class="py-10 text-center text-sm text-surface-400 dark:text-surface-500">
           <i class="pi pi-search text-2xl block mb-2"></i>
@@ -255,12 +255,6 @@
       <app-cancel-button (cancelled)="onCancel()" />
       <div class="flex items-center justify-end gap-4">
         @if (multiple()) {
-          <span class="inline-flex items-center gap-2 text-sm text-surface-500 whitespace-nowrap">
-            <strong class="font-semibold text-surface-700 dark:text-surface-200">{{
-              selected().length
-            }}</strong>
-            <span>{{ 'sales.orders.selected' | translate }}</span>
-          </span>
           <p-button
             [label]="'sales.orders.useSelected' | translate"
             icon="pi pi-check"

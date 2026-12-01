@@ -1,10 +1,12 @@
 @if (navigation.session(); as session) {
   <app-modal
     [visible]="true"
+    [loading]="session.loading()"
     [closable]="false"
     [style]="{ width: '56rem', maxHeight: '92vh' }"
     [breakpoints]="{ '960px': '95vw' }"
     (onShow)="onDialogShow()"
+    (visibleChange)="$event === false && navigation.dismiss()"
   >
     <ng-template #modalHeader>
       <app-dialog-header
@@ -72,9 +74,9 @@
           </thead>
           <tbody>
             @if (session.loading()) {
-              @for (i of [1, 2, 3, 4, 5]; track i) {
-                <tr app-table-row-skeleton [columns]="3"></tr>
-              }
+              <tr>
+                <td colspan="3" class="px-8 py-10"><app-loading-spinner /></td>
+              </tr>
             } @else {
               @for (record of session.records(); track $index) {
                 <tr
@@ -126,9 +128,7 @@
 
       <div class="flex flex-col gap-2 sm:hidden" [attr.aria-busy]="session.loading()">
         @if (session.loading()) {
-          @for (i of [1, 2, 3, 4]; track i) {
-            <app-card-skeleton />
-          }
+          <div class="flex justify-center py-10"><app-loading-spinner /></div>
         } @else {
           @for (record of session.records(); track $index) {
             <button

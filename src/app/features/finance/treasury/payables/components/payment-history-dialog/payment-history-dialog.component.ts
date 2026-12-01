@@ -50,7 +50,7 @@ export class PaymentHistoryDialogComponent {
   readonly close = output<void>();
 
   protected readonly payments = signal<SupplierPayment[]>([]);
-  protected readonly loading = signal(false);
+  protected readonly loading = signal(true);
 
   protected readonly totalAmount = computed(() =>
     this.payments().reduce((sum, payment) => sum + payment.amount, 0),

@@ -24,7 +24,6 @@ import { IconFieldModule } from 'primeng/iconfield';
 import { InputIconModule } from 'primeng/inputicon';
 import { TooltipModule } from 'primeng/tooltip';
 import { PaginatorModule } from 'primeng/paginator';
-import { SkeletonModule } from 'primeng/skeleton';
 import { PdfViewerService, PdfViewerConfig } from '@core/pdf-viewer';
 import { ReceivablesApplicationService } from '@features/finance/treasury/receivables/services/application/receivables-application.service';
 import { ReceivablesSearchParams } from '@features/finance/treasury/receivables/services/api/receivables-api.service';
@@ -38,21 +37,19 @@ import { PaymentSubmitEvent } from '@features/finance/treasury/receivables/compo
 import { PayPartialDebtRequest } from '@features/finance/treasury/receivables/models/interfaces/payment-request.interface';
 import { ActivatedRoute, Router } from '@angular/router';
 import { SearchFieldComponent } from '@shared/components/ui/search-field/search-field.component';
+import { LoadingSpinnerComponent } from '@shared/components/ui/loading-spinner/loading-spinner.component';
 
 import { PanelCardComponent } from '@shared/components/ui/panel-card/panel-card.component';
 import { listAction } from '@shared/components/list/list-action-builders';
 import { MetricCardComponent } from '@shared/components/ui/metric-card/metric-card.component';
 import { PageHeaderComponent } from '@shared/components/ui/page-header/page-header.component';
 import { PaginatorComponent } from '@shared/components/ui/paginator/paginator.component';
-import { MetricSkeletonComponent } from '@shared/components/ui/skeletons/metric-skeleton.component';
-import { ListRowSkeletonComponent } from '@shared/components/ui/skeletons/list-row-skeleton.component';
 @Component({
   selector: 'app-receivables-page',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    MetricSkeletonComponent,
-    ListRowSkeletonComponent,
+    LoadingSpinnerComponent,
     PaginatorComponent,
     PageHeaderComponent,
     MetricCardComponent,
@@ -69,7 +66,6 @@ import { ListRowSkeletonComponent } from '@shared/components/ui/skeletons/list-r
     InputIconModule,
     TooltipModule,
     PaginatorModule,
-    SkeletonModule,
     CustomerDebtDialogComponent,
     PaymentFormDialogComponent,
     PaymentHistoryDialogComponent,

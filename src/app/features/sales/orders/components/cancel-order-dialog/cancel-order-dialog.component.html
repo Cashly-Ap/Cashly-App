@@ -1,4 +1,9 @@
-<app-modal [visible]="visible()" [closable]="false" [style]="{ width: '28rem' }">
+<app-modal
+  [visible]="visible()"
+  [closable]="false"
+  [style]="{ width: '28rem' }"
+  (visibleChange)="$event === false && onCancel()"
+>
   <ng-template #modalHeader>
     <div class="flex items-center gap-3">
       <div

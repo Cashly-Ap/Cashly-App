@@ -2,7 +2,15 @@ import { TranslateOptionsPipe } from '@core/i18n/translate-options.pipe';
 import { LanguageService } from '@core/i18n/language.service';
 import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { PermissionDirective } from '@features/platform/auth/authorization/directives/permission.directive';
-import { ChangeDetectionStrategy, Component, inject, signal, input, output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  effect,
+  inject,
+  signal,
+  input,
+  output,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
@@ -47,21 +55,34 @@ export class AccountsReceivablePdfModalComponent {
 
   readonly customerId = signal<string | null>(null);
   readonly overdueOnly = signal(false);
+  readonly loading = signal(true);
+
+  private readonly loadOnOpen = effect(() => {
+    if (this.visible()) this.loadCustomers();
+  });
 
   readonly customerOptions = signal<SelectOption[]>([{ value: null, label: 'Todos los clientes' }]);
   private customersLoaded = false;
 
   loadCustomers(): void {
-    if (this.customersLoaded) return;
+    if (this.customersLoaded) {
+      this.loading.set(false);
+      return;
+    }
     this.customersLoaded = true;
-    this.customerApi.getAll({ size: 1000 }).subscribe((response) => {
-      this.customerOptions.set([
-        { value: null, label: 'Todos los clientes' },
-        ...(response.content ?? []).map((c) => ({
-          value: c.id,
-          label: c.legalName,
-        })),
-      ]);
+    this.loading.set(true);
+    this.customerApi.getAll({ size: 1000 }).subscribe({
+      next: (response) => {
+        this.customerOptions.set([
+          { value: null, label: 'Todos los clientes' },
+          ...(response.content ?? []).map((c) => ({
+            value: c.id,
+            label: c.legalName,
+          })),
+        ]);
+        this.loading.set(false);
+      },
+      error: () => this.loading.set(false),
     });
   }
 
@@ -76,5 +97,6 @@ export class AccountsReceivablePdfModalComponent {
     };
 
     this.onGeneratePdf.emit(filters);
+    this.visibleChange.emit(false);
   }
 }
