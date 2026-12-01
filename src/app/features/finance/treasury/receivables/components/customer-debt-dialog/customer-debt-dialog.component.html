@@ -1,5 +1,6 @@
 <app-modal
   [visible]="visible()"
+  [loading]="loading()"
   [header]="customer()?.customerName || ('finance.treasury.receivables.debtDetails' | translate)"
   [style]="{ width: '90vw', maxWidth: '1200px' }"
   [dismissableMask]="true"

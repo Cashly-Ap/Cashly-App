@@ -18,6 +18,7 @@ import { CheckboxModule } from 'primeng/checkbox';
 import { AccountsPayableFilters } from '@features/finance/treasury/payables/reporting/models/interfaces';
 import { SupplierApiService } from '@features/partners/suppliers/services/api/supplier-api.service';
 import { CancelButtonComponent } from '@shared/components/ui/cancel-button/cancel-button.component';
+import { LoadingSpinnerComponent } from '@shared/components/ui/loading-spinner/loading-spinner.component';
 import { ReportPdfModalComponent } from '@shared/components/ui/report-pdf-modal/report-pdf-modal.component';
 
 interface SelectOption {
@@ -31,6 +32,7 @@ interface SelectOption {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ReportPdfModalComponent,
+    LoadingSpinnerComponent,
     CancelButtonComponent,
     TranslateOptionsPipe,
     TranslatePipe,
