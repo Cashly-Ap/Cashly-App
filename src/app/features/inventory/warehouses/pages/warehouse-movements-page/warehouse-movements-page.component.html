@@ -417,6 +417,9 @@
                   <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide">
                     {{ 'inventory.warehouses.new' | translate }}
                   </th>
+                  <th class="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide">
+                    {{ 'catalog.products.minimumStock' | translate }}
+                  </th>
                   <th class="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide">
                     {{ 'finance.billing.invoices.date' | translate }}
                   </th>
@@ -459,6 +462,15 @@
                     </td>
                     <td class="px-4 py-3 text-right font-mono text-surface-500">
                       {{ movement.newStock | localizedNumber: '1.0-3' }}
+                      @if (isAtMinimum(movement)) {
+                        <i
+                          class="pi pi-exclamation-triangle ml-1 text-xs text-red-500"
+                          title="Stock en mínimo"
+                        ></i>
+                      }
+                    </td>
+                    <td class="px-4 py-3 text-right font-mono text-surface-500">
+                      {{ movement.minimumStock | localizedNumber: '1.0-3' }}
                     </td>
                     <td class="px-4 py-3 whitespace-nowrap">
                       {{ movement.createdAt | localizedDate: 'dd/MM/yyyy HH:mm' }}
@@ -522,6 +534,12 @@
                     </dt>
                     <dd class="mt-1 font-mono text-sm">
                       {{ movement.newStock | localizedNumber: '1.0-3' }}
+                      @if (isAtMinimum(movement)) {
+                        <i
+                          class="pi pi-exclamation-triangle ml-1 text-xs text-red-500"
+                          title="Stock en mínimo"
+                        ></i>
+                      }
                     </dd>
                   </div>
                 </dl>

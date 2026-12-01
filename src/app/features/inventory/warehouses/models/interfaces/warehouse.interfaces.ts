@@ -73,6 +73,7 @@ export interface StockBatchItem {
   productId: string;
   quantity: number;
   unitPrice?: number;
+  minimumStock?: number;
   notes?: string;
 }
 

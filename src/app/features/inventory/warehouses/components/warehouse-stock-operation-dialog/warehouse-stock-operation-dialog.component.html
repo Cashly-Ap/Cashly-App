@@ -143,6 +143,21 @@
                 />
               </div>
             }
+            @if (operation() === 'entry') {
+              <div class="flex flex-col gap-1">
+                <label class="text-sm font-medium">{{
+                  'catalog.products.minimumStock' | translate
+                }}</label>
+                <p-inputnumber
+                  formControlName="minimumStock"
+                  [min]="0"
+                  [minFractionDigits]="0"
+                  [maxFractionDigits]="4"
+                  fluid
+                  placeholder="0"
+                />
+              </div>
+            }
             <div class="flex flex-col justify-end gap-1">
               <label class="text-sm font-medium text-surface-500">{{
                 'inventory.warehouses.currentStockResultingStock' | translate

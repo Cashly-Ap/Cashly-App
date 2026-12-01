@@ -101,7 +101,7 @@ export class WarehouseStockPageComponent implements OnInit {
   readonly categories = signal<{ id: string; name: string }[]>([]);
   readonly stock = signal<StockOverviewItem[]>([]);
   readonly groups = signal<StockOverviewGroup[]>([]);
-  readonly groupBy = signal<StockGroupBy>('PRODUCT');
+  readonly groupBy = signal<StockGroupBy>('NONE');
   readonly displayedGroupBy = signal<StockGroupBy>('PRODUCT');
   readonly groupOptions = [
     { label: 'Producto', value: 'PRODUCT' },
@@ -239,6 +239,10 @@ export class WarehouseStockPageComponent implements OnInit {
     this.rows.set(event.rows);
     this.page.set(Math.floor(event.first / event.rows));
     this.load();
+  }
+
+  isAtMinimum(item: StockOverviewItem): boolean {
+    return item.minimumStock > 0 && item.quantity <= item.minimumStock;
   }
 
   clearFilters(): void {

@@ -29,6 +29,7 @@ export interface MovementOverviewItem {
   quantity: number;
   previousStock: number;
   newStock: number;
+  minimumStock: number;
   referenceType: string | null;
   referenceId: string | null;
   referenceNumber: string | null;

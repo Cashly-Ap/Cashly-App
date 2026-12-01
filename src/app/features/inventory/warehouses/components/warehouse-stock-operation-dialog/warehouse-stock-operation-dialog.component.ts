@@ -214,6 +214,9 @@ export class WarehouseStockOperationDialogComponent implements OnChanges {
       ...(this.operation() === 'entry' && line['unitPrice']
         ? { unitPrice: line['unitPrice'] }
         : {}),
+      ...(this.operation() === 'entry' && line['minimumStock'] != null
+        ? { minimumStock: line['minimumStock'] }
+        : {}),
       ...(line['notes'] ? { notes: line['notes'] } : {}),
     }));
     const request =
@@ -356,6 +359,7 @@ export class WarehouseStockOperationDialogComponent implements OnChanges {
       productId: [null as string | null, Validators.required],
       quantity: [1, [Validators.required, Validators.min(0.001)]],
       unitPrice: [null as number | null],
+      minimumStock: [null as number | null],
       notes: [''],
     });
   }

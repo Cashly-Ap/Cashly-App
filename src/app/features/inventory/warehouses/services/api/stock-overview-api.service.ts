@@ -26,6 +26,7 @@ export interface StockOverviewItem {
   composite: boolean;
   quantity: number;
   reserved: number;
+  minimumStock: number;
   available: number;
 }
 
@@ -44,6 +45,7 @@ export interface StockOverviewGroup {
   categoryName: string | null;
   quantity: number;
   reserved: number;
+  minimumStock: number;
   available: number;
   productCount: number;
   warehouseCount: number;

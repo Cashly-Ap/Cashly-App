@@ -140,7 +140,7 @@ export class WarehouseMovementsPageComponent implements OnInit {
   readonly products = signal<MovementProductOption[]>([]);
   readonly movements = signal<MovementOverviewItem[]>([]);
   readonly groups = signal<MovementOverviewGroup[]>([]);
-  readonly groupBy = signal<MovementGroupBy>('PRODUCT');
+  readonly groupBy = signal<MovementGroupBy>('NONE');
   readonly displayedGroupBy = signal<MovementGroupBy>('PRODUCT');
   readonly summary = signal<MovementOverviewSummary | null>(null);
   readonly loading = signal(false);
@@ -291,6 +291,10 @@ export class WarehouseMovementsPageComponent implements OnInit {
     this.movementType.set(value ?? '');
     this.page.set(0);
     this.load();
+  }
+
+  isAtMinimum(movement: MovementOverviewItem): boolean {
+    return movement.minimumStock > 0 && movement.newStock <= movement.minimumStock;
   }
 
   onGroupByChange(value: MovementGroupBy): void {
