@@ -24,12 +24,20 @@ import { ProductApplicationService } from '@features/catalog/products/services/a
 import { ProductPhotoService } from '@features/catalog/products/services/api/product-photo.service';
 import { BaseFormComponent, FormConfig } from '@core/forms/base/base-form.component';
 import { ProductComponentInput } from '@features/catalog/products/models/interfaces/product-create-update.interface';
-import { ProductPriceItem } from '@features/catalog/products/models/interfaces/product-price-item.interface';
+import { ProductMinimumStockRow } from '@features/catalog/products/models/interfaces/product-minimum-stock-row.interface';
 import { ProductGeneralSectionComponent } from '@features/catalog/products/components/product-general-section/product-general-section.component';
 import { ProductCompositionSectionComponent } from '@features/catalog/products/components/product-composition-section/product-composition-section.component';
+import { ProductMinimumStockSectionComponent } from '@features/catalog/products/components/product-minimum-stock-section/product-minimum-stock-section.component';
 import { PriceTypeApplicationService } from '@features/catalog/price-types/services/application/price-type-application.service';
+import { WarehouseApplicationService } from '@features/inventory/warehouses/services/application/warehouse-application.service';
 import { PriceTypeList } from '@features/catalog/price-types/models/interfaces/price-type-list.interface';
-import { switchMap, of, combineLatest, filter, take, map } from 'rxjs';
+import { switchMap, of, combineLatest, filter, take, map, forkJoin, Observable } from 'rxjs';
+
+interface ProductPriceSeed {
+  priceTypeId: string;
+  price: number;
+  profitMargin?: number | null;
+}
 
 interface ProductFormData {
   code: string;
@@ -39,9 +47,11 @@ interface ProductFormData {
   active: boolean;
   composite: boolean;
   purchasePrice: number | null;
+  taxRate: number | null;
   photo: File | null;
   components: { componentProductId: string | null; quantity: number }[];
-  productPrices: { priceTypeId: string; price: number; profitMargin: number | null }[];
+  productPrices: ProductPriceSeed[];
+  minimumStocks: ProductMinimumStockRow[];
 }
 
 import { PanelCardComponent } from '@shared/components/ui/panel-card/panel-card.component';
@@ -61,6 +71,7 @@ import { PanelCardComponent } from '@shared/components/ui/panel-card/panel-card.
     FormActionsComponent,
     ProductGeneralSectionComponent,
     ProductCompositionSectionComponent,
+    ProductMinimumStockSectionComponent,
   ],
   templateUrl: './products-form-page.component.html',
 })
@@ -73,12 +84,17 @@ export class ProductsFormPageComponent
   private readonly photoService = inject(ProductPhotoService);
   private readonly messageService = inject(MessageService);
   private readonly priceTypeService = inject(PriceTypeApplicationService);
+  private readonly warehouseService = inject(WarehouseApplicationService);
   private readonly injector = inject(Injector);
 
   readonly loading = this.service.loading;
   readonly existingPhotoUrl = this.photoService.photoUrl;
 
   readonly isComposite = signal(false);
+  readonly pendingMinimums = signal<ProductMinimumStockRow[]>([]);
+  readonly minimumsChanged = signal(false);
+
+  private restoredPrices: ProductPriceSeed[] = [];
 
   submitTooltip = signal('');
 
@@ -124,15 +140,17 @@ export class ProductsFormPageComponent
       active: [true],
       composite: [false],
       purchasePrice: [null, [Validators.min(0)]],
+      taxRate: [null, [Validators.min(0), Validators.max(100)]],
       photo: [null],
       components: this.fb.array([]),
       productPrices: this.fb.array([]),
+      minimumStocks: [[]],
     });
   }
 
   private buildPricesFormArray(
     priceTypes: PriceTypeList[],
-    existingPrices: ProductPriceItem[] = [],
+    existingPrices: ProductPriceSeed[] = [],
   ): void {
     while (this.pricesArray.length) this.pricesArray.removeAt(0);
     priceTypes.forEach((pt) => {
@@ -141,7 +159,10 @@ export class ProductsFormPageComponent
         this.fb.group({
           priceTypeId: [pt.id],
           price: [existing?.price ?? 0, [Validators.required, Validators.min(0)]],
-          profitMargin: [existing?.profitMargin ?? null, [Validators.min(0), Validators.max(100)]],
+          profitMargin: [
+            existing?.profitMargin ?? null,
+            [Validators.min(0), Validators.max(100)],
+          ],
         }),
       );
     });
@@ -161,7 +182,7 @@ export class ProductsFormPageComponent
           take(1),
         )
         .subscribe((types) => {
-          this.buildPricesFormArray(types, []);
+          this.buildPricesFormArray(types, this.restoredPrices);
         });
     }
 
@@ -211,6 +232,59 @@ export class ProductsFormPageComponent
     });
   }
 
+  private savePendingMinimums(productId: string, includeStock = false): Observable<void> {
+    const rows = this.pendingMinimums();
+    if (!rows.length) return of(undefined);
+    const tasks: Observable<unknown>[] = [];
+    for (const row of rows) {
+      if (includeStock && row.quantity > 0) {
+        tasks.push(
+          this.warehouseService.addEntry(row.warehouseId, {
+            items: [
+              {
+                productId,
+                quantity: row.quantity,
+                minimumStock: row.minimumStock,
+              },
+            ],
+          }),
+        );
+      } else if (row.minimumStock > 0) {
+        tasks.push(
+          this.service.updateMinimumStock(row.warehouseId, productId, row.minimumStock),
+        );
+      }
+    }
+    return tasks.length ? forkJoin(tasks).pipe(map(() => undefined)) : of(undefined);
+  }
+
+  onMinimumsChange(rows: ProductMinimumStockRow[]): void {
+    this.pendingMinimums.set(rows);
+    this.form.get('minimumStocks')?.setValue(rows);
+  }
+
+  onMinimumEdited(): void {
+    this.minimumsChanged.set(true);
+    this.form.markAsDirty();
+    this.form.updateValueAndValidity();
+  }
+
+  private warnIfAtMinimum(productId: string): void {
+    this.service.getStock(productId).subscribe((rows) => {
+      const low = rows.filter(
+        (row) => row.minimumStock > 0 && row.quantity <= row.minimumStock,
+      );
+      if (!low.length) return;
+      const warehouses = low.map((row) => row.warehouseName).join(', ');
+      this.messageService.add({
+        severity: 'warn',
+        summary: 'Stock mínimo',
+        detail: `Existencias en el mínimo en: ${warehouses}`,
+        life: 7000,
+      });
+    });
+  }
+
   protected override getPendingTabTitle(formData: ProductFormData): string {
     return formData.name?.trim() || super.getPendingTabTitle(formData);
   }
@@ -224,7 +298,12 @@ export class ProductsFormPageComponent
       active: data.active,
       composite: data.composite,
       purchasePrice: data.purchasePrice,
+      taxRate: data.taxRate,
     });
+    if (data.minimumStocks?.length) {
+      this.form.get('minimumStocks')?.setValue(data.minimumStocks);
+      this.pendingMinimums.set(data.minimumStocks);
+    }
     if (data.components?.length) {
       while (this.componentsArray.length) this.componentsArray.removeAt(0);
       data.components.forEach((c) => {
@@ -237,15 +316,11 @@ export class ProductsFormPageComponent
       });
     }
     if (data.productPrices?.length) {
-      while (this.pricesArray.length) this.pricesArray.removeAt(0);
-      data.productPrices.forEach((p) => {
-        this.pricesArray.push(
-          this.fb.group({
-            priceTypeId: [p.priceTypeId],
-            price: [p.price, [Validators.required, Validators.min(0)]],
-          }),
-        );
-      });
+      this.restoredPrices = data.productPrices;
+      const priceTypes = this.priceTypeService.priceTypes();
+      if (priceTypes.length) {
+        this.buildPricesFormArray(priceTypes, this.restoredPrices);
+      }
     }
     this.isComposite.set(!!data.composite);
   }
@@ -268,6 +343,7 @@ export class ProductsFormPageComponent
           active: product.active,
           composite: product.composite,
           purchasePrice: product.purchasePrice ?? null,
+          taxRate: product.taxRate ?? null,
         });
         while (this.componentsArray.length) this.componentsArray.removeAt(0);
         product.components.forEach((c) => {
@@ -321,6 +397,7 @@ export class ProductsFormPageComponent
       active: value.active,
       composite: value.composite,
       purchasePrice: value.purchasePrice ?? undefined,
+      taxRate: value.taxRate ?? undefined,
       components,
       productPrices: value.productPrices.map((p) => ({
         priceTypeId: p.priceTypeId,
@@ -339,6 +416,7 @@ export class ProductsFormPageComponent
             }
             return of(undefined);
           }),
+          switchMap(() => this.savePendingMinimums(this.entityId()!, false)),
         )
         .subscribe({
           next: () => {
@@ -349,6 +427,7 @@ export class ProductsFormPageComponent
               detail: 'Producto actualizado exitosamente',
               life: 3000,
             });
+            this.warnIfAtMinimum(this.entityId()!);
             this.router.navigate(['/catalog/products', this.entityId()!]);
           },
           error: () => {
@@ -372,6 +451,9 @@ export class ProductsFormPageComponent
             }
             return of(product);
           }),
+          switchMap((product) =>
+            this.savePendingMinimums(product.id, true).pipe(map(() => product)),
+          ),
         )
         .subscribe({
           next: (product) => {
@@ -382,6 +464,7 @@ export class ProductsFormPageComponent
               detail: 'Producto creado exitosamente',
               life: 3000,
             });
+            this.warnIfAtMinimum(product.id);
             this.router.navigate(['/catalog/products', product.id]);
           },
           error: (err: { error?: { message?: string } }) => {

@@ -12,6 +12,7 @@ export interface ProductList {
   composite: boolean;
   active: boolean;
   purchasePrice?: number;
+  taxRate?: number;
   productPrices: ProductPriceListItem[];
   stockTotal?: number;
   deletable: boolean;

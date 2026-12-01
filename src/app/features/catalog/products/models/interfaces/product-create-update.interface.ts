@@ -12,6 +12,7 @@ export interface ProductCreate {
   description?: string;
   composite: boolean;
   purchasePrice?: number;
+  taxRate?: number;
   components?: ProductComponentInput[];
   productPrices: ProductPriceFormItem[];
 }
@@ -21,6 +22,7 @@ export interface ProductUpdate {
   categoryId: string;
   description?: string;
   purchasePrice?: number;
+  taxRate?: number;
   components?: ProductComponentInput[];
   productPrices: ProductPriceFormItem[];
 }

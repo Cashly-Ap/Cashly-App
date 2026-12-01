@@ -43,6 +43,7 @@ import { StatusBadgeComponent } from '@shared/components/ui/status-badge/status-
 import { TextBadgeComponent } from '@shared/components/ui/text-badge/text-badge.component';
 import { SearchFieldComponent } from '@shared/components/ui/search-field/search-field.component';
 import { ProductApplicationService } from '@features/catalog/products/services/application/product-application.service';
+import { ProductApiService } from '@features/catalog/products/services/api/product-api.service';
 import { CategoryApplicationService } from '@features/catalog/categories/services/application/category-application.service';
 import { PriceTypeApplicationService } from '@features/catalog/price-types/services/application/price-type-application.service';
 import { ProductFilters } from '@features/catalog/products/services/api/product-api.service';
@@ -95,6 +96,7 @@ import { PaginatorComponent } from '@shared/components/ui/paginator/paginator.co
 export class ProductsListPageComponent implements OnInit {
   private readonly deletion = inject(DeleteDialogService);
   private service = inject(ProductApplicationService);
+  private productApi = inject(ProductApiService);
   private categoryService = inject(CategoryApplicationService);
   private priceTypeService = inject(PriceTypeApplicationService);
   private router = inject(Router);
@@ -114,7 +116,9 @@ export class ProductsListPageComponent implements OnInit {
   filterActive = signal('true');
   filterComposite = signal('');
   filterCategoryId = signal<string | null>(null);
+  filterLowStock = signal('');
   selectedPriceTypeId = signal<string | null>(null);
+  lowStockIds = signal<Set<string>>(new Set());
 
   activeFilterOptions = [
     { label: 'Activos', value: 'true' },
@@ -125,6 +129,11 @@ export class ProductsListPageComponent implements OnInit {
     { label: 'Todos', value: '' },
     { label: 'Simples', value: 'false' },
     { label: 'Compuestos', value: 'true' },
+  ];
+
+  lowStockFilterOptions = [
+    { label: 'Todos', value: '' },
+    { label: 'Solo stock mínimo', value: 'true' },
   ];
 
   showInitialLoading = computed(() => this.loading() && this.products().length === 0);
@@ -152,6 +161,7 @@ export class ProductsListPageComponent implements OnInit {
     if (this.filterActive() !== 'true') count++;
     if (this.filterComposite()) count++;
     if (this.filterCategoryId() !== null) count++;
+    if (this.filterLowStock()) count++;
     return count;
   });
 
@@ -177,6 +187,7 @@ export class ProductsListPageComponent implements OnInit {
       this.filterActive.set('');
       this.filterComposite.set('');
       this.filterCategoryId.set(null);
+      this.filterLowStock.set('');
       this.onSearch(term);
     },
     paginate: (event) => this.onPageChange(event),
@@ -195,6 +206,10 @@ export class ProductsListPageComponent implements OnInit {
       }
       this.loadWithFilters();
     });
+  }
+
+  getPvpForProduct(product: ProductList): number {
+    return this.getPriceForProduct(product) * (1 + (product.taxRate ?? 0) / 100);
   }
 
   getPriceForProduct(product: ProductList): number {
@@ -247,10 +262,17 @@ export class ProductsListPageComponent implements OnInit {
     this.loadWithFilters();
   }
 
+  onLowStockFilterChange(value: string | null): void {
+    this.filterLowStock.set(value ?? '');
+    this.first.set(0);
+    this.loadWithFilters();
+  }
+
   clearFilters(): void {
     this.filterActive.set('true');
     this.filterComposite.set('');
     this.filterCategoryId.set(null);
+    this.filterLowStock.set('');
     this.first.set(0);
     this.loadWithFilters();
   }
@@ -308,6 +330,16 @@ export class ProductsListPageComponent implements OnInit {
     this.deletion.open('products', product.id, product.name, () => this.loadWithFilters());
   }
 
+  isLowStock(product: ProductList): boolean {
+    return this.lowStockIds().has(product.id);
+  }
+
+  private loadLowStockIds(): void {
+    this.productApi.getLowStock({ size: 1000 }).subscribe((response) => {
+      this.lowStockIds.set(new Set((response.content ?? []).map((product) => product.id)));
+    });
+  }
+
   private loadWithFilters(): void {
     const filters: ProductFilters = {
       page: Math.floor(this.first() / this.rows()),
@@ -319,6 +351,10 @@ export class ProductsListPageComponent implements OnInit {
     if (this.filterActive()) filters.active = this.filterActive() === 'true';
     if (this.filterComposite()) filters.composite = this.filterComposite() === 'true';
     if (this.filterCategoryId() !== null) filters.categoryId = this.filterCategoryId()!;
-    this.service.loadAll(filters).subscribe();
+    const request = this.filterLowStock()
+      ? this.service.loadLowStock(filters)
+      : this.service.loadAll(filters);
+    request.subscribe();
+    this.loadLowStockIds();
   }
 }

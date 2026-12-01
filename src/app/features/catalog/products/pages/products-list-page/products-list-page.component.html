@@ -42,6 +42,18 @@
                   styleClass="w-full"
                 />
               </app-filter-field>
+              <app-filter-field labelKey="catalog.products.minimumStock">
+                <p-select
+                  [options]="lowStockFilterOptions | translateOptions"
+                  [ngModel]="filterLowStock()"
+                  (ngModelChange)="onLowStockFilterChange($event)"
+                  optionLabel="label"
+                  optionValue="value"
+                  [placeholder]="'finance.treasury.paymentmethods.all' | translate"
+                  appendTo="body"
+                  styleClass="w-full"
+                />
+              </app-filter-field>
               <app-filter-field labelKey="finance.billing.invoices.status">
                 <p-select
                   [options]="activeFilterOptions | translateOptions"
@@ -129,8 +141,9 @@
                       </div>
                     </th>
                     <th class="w-48 text-right">
-                      <div class="flex items-center justify-end">
-                        <div class="w-36">
+                      <div class="flex items-center justify-end gap-2">
+                        <span class="font-semibold">{{ 'catalog.products.pve' | translate }}</span>
+                        <div class="w-28">
                           <p-select
                             [options]="priceTypeOptions() | translateOptions: true"
                             [ngModel]="selectedPriceTypeId()"
@@ -141,6 +154,9 @@
                           />
                         </div>
                       </div>
+                    </th>
+                    <th class="w-32 text-right">
+                      <div class="font-semibold">{{ 'catalog.products.pvp' | translate }}</div>
                     </th>
                     <th class="w-24">
                       <div class="font-semibold">
@@ -162,7 +178,15 @@
                       </div>
                     </td>
                     <td>
-                      <div class="font-medium">{{ product.name }}</div>
+                      <div class="flex items-center gap-1 font-medium">
+                        {{ product.name }}
+                        @if (isLowStock(product)) {
+                          <i
+                            class="pi pi-exclamation-triangle text-xs text-red-500"
+                            title="Stock en mínimo"
+                          ></i>
+                        }
+                      </div>
                     </td>
                     <td class="hidden lg:table-cell">
                       <div class="text-sm text-surface-500">{{ product.categoryName }}</div>
@@ -181,6 +205,14 @@
                       <div class="font-medium">
                         {{
                           getPriceForProduct(product)
+                            | localizedCurrency: 'USD' : 'symbol' : '1.2-2'
+                        }}
+                      </div>
+                    </td>
+                    <td class="text-right">
+                      <div class="font-medium">
+                        {{
+                          getPvpForProduct(product)
                             | localizedCurrency: 'USD' : 'symbol' : '1.2-2'
                         }}
                       </div>

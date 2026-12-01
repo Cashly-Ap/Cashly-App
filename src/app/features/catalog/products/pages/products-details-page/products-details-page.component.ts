@@ -82,6 +82,11 @@ export class ProductsDetailsPageComponent implements OnInit {
   product = signal<ProductDetails | null>(null);
   stockByWarehouse = signal<ProductStockByWarehouse[]>([]);
   totalStock = computed(() => this.stockByWarehouse().reduce((sum, s) => sum + s.quantity, 0));
+
+  pvp(price: number, taxRate?: number): number {
+    return price * (1 + (taxRate ?? 0) / 100);
+  }
+
   loading = signal(false);
   photoUrl = this.photoService.photoUrl;
 

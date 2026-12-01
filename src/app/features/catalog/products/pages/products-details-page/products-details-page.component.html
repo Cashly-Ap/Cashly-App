@@ -117,9 +117,14 @@
                       pp.priceTypeName
                     }}</span>
                     <span class="text-2xl font-bold text-surface-900 dark:text-surface-100">{{
-                      pp.price | localizedCurrency: 'USD' : 'symbol' : '1.2-2'
+                      pvp(pp.price, p.taxRate) | localizedCurrency: 'USD' : 'symbol' : '1.2-2'
                     }}</span>
                     <span class="text-xs text-surface-500 dark:text-surface-400">
+                      {{ 'catalog.products.pvp' | translate }} · PVE
+                      {{ pp.price | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
+                    </span>
+                    <span class="text-xs text-surface-500 dark:text-surface-400">
+                      {{ 'catalog.products.taxRate' | translate }}: {{ p.taxRate ?? 0 }}% ·
                       {{ 'catalog.products.margin' | translate }}
                       {{ pp.profitMargin != null ? pp.profitMargin + '%' : '—' }}
                     </span>
@@ -181,6 +186,9 @@
                         {{ 'finance.billing.returns.quantity' | translate }}
                       </th>
                       <th class="text-right py-2 font-semibold">
+                        {{ 'catalog.products.minimumStock' | translate }}
+                      </th>
+                      <th class="text-right py-2 font-semibold">
                         {{ 'catalog.products.lastMovement' | translate }}
                       </th>
                     </tr>
@@ -191,6 +199,15 @@
                         <td class="py-2">{{ s.warehouseName }}</td>
                         <td class="py-2 text-right font-medium">
                           {{ s.quantity | localizedNumber: '1.0-3' }}
+                          @if (s.minimumStock > 0 && s.quantity <= s.minimumStock) {
+                            <i
+                              class="pi pi-exclamation-triangle ml-1 text-xs text-red-500"
+                              title="Stock en mínimo"
+                            ></i>
+                          }
+                        </td>
+                        <td class="py-2 text-right font-medium">
+                          {{ s.minimumStock | localizedNumber: '1.0-3' }}
                         </td>
                         <td class="py-2 text-right text-surface-500 dark:text-surface-400">
                           {{
@@ -203,7 +220,7 @@
                     } @empty {
                       <tr>
                         <td
-                          colspan="3"
+                          colspan="4"
                           class="py-6 text-center text-sm text-surface-400 dark:text-surface-500"
                         >
                           {{ 'catalog.products.noWarehouseStockRecorded' | translate }}

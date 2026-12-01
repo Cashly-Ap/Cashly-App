@@ -17,6 +17,7 @@ export interface ProductDetails {
   composite: boolean;
   photo: string | null;
   purchasePrice?: number;
+  taxRate?: number;
   description?: string;
   active: boolean;
   stockTotal?: number;

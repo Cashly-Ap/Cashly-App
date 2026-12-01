@@ -22,7 +22,10 @@
               [mode]="mode()"
               [existingPhotoUrl]="existingPhotoUrl()"
               [productId]="entityId()"
+              [initialMinimumRows]="pendingMinimums()"
               (deletePhoto)="onDeletePhoto()"
+              (minimumsChange)="onMinimumsChange($event)"
+              (minimumEdited)="onMinimumEdited()"
             />
           </p-tabpanel>
 
@@ -45,6 +48,7 @@
         [loading]="loading()"
         [disabled]="form.invalid"
         [tooltipMessage]="submitTooltip()"
+        [hasExternalChanges]="minimumsChanged()"
         (cancel)="onCancel()"
       />
     </app-panel-card>

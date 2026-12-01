@@ -52,6 +52,26 @@
     [control]="asFormControl('purchasePrice')"
   />
 
+  <app-number-input
+    [label]="'catalog.products.taxRate' | translate"
+    icon="pi-percentage"
+    placeholder="0"
+    suffix="%"
+    [minFractionDigits]="0"
+    [maxFractionDigits]="2"
+    [control]="asFormControl('taxRate')"
+  />
+
+  <div class="md:col-span-2">
+    <app-product-minimum-stock-section
+      [productId]="productId()"
+      [mode]="mode() === 'create' ? 'create' : 'edit'"
+      [initialRows]="initialMinimumRows()"
+      (minimumsChange)="minimumsChange.emit($event)"
+      (minimumEdited)="minimumEdited.emit()"
+    />
+  </div>
+
   <div class="md:col-span-2">
     <app-product-prices-section [form]="form()" />
   </div>
