@@ -593,5 +593,8 @@
   "platform.auth.financePayables": "Cuentas por pagar",
   "platform.auth.permissionActionReportPayables": "Reporte de cuentas por pagar",
   "platform.auth.reportPayables": "Permite consultar reportes de cuentas por pagar",
-  "platform.auth.financeExpenses": "Gastos"
+  "platform.auth.financeExpenses": "Gastos",
+  "auth.profile.default.modal.size": "Tamaño de modales",
+  "auth.profile.modal.size.large": "Grande",
+  "auth.profile.modal.size.small": "Pequeño"
 }

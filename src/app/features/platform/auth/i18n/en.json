@@ -593,5 +593,8 @@
   "platform.auth.financePayables": "Accounts payable",
   "platform.auth.permissionActionReportPayables": "Report accounts payable",
   "platform.auth.reportPayables": "Allows viewing accounts payable reports",
-  "platform.auth.financeExpenses": "Expenses"
+  "platform.auth.financeExpenses": "Expenses",
+  "auth.profile.default.modal.size": "Modal size",
+  "auth.profile.modal.size.large": "Large",
+  "auth.profile.modal.size.small": "Small"
 }
