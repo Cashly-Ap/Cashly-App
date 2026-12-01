@@ -27,7 +27,7 @@ import { PayablesApiService } from '@features/finance/treasury/payables/services
 import { SupplierBalanceResponse } from '@features/partners/suppliers/models/interfaces/supplier-balance.interface';
 import { SupplierBalanceTransactionResponse } from '@features/partners/suppliers/models/interfaces/supplier-balance-transaction.interface';
 import { SupplierList } from '@features/partners/suppliers/models/interfaces/supplier-list.interface';
-import { SupplierPickerDialogComponent } from '@features/procurement/purchases/components/supplier-picker-dialog/supplier-picker-dialog.component';
+import { SupplierPickerDialogComponent } from '@features/partners/suppliers/components/supplier-picker-dialog/supplier-picker-dialog.component';
 import { SupplierBalanceSummaryCardComponent } from '@features/partners/suppliers/components/supplier-balance-summary-card/supplier-balance-summary-card.component';
 import { SupplierBalanceTransactionsTableComponent } from '@features/partners/suppliers/components/supplier-balance-transactions-table/supplier-balance-transactions-table.component';
 import { ListFilterComponent } from '@shared/components/list/list-filter/list-filter.component';

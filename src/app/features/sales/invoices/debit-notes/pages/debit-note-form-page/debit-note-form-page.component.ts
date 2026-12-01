@@ -25,7 +25,7 @@ import { FormHeaderComponent } from '@core/forms/components/headers/form-header/
 import { FormActionsComponent } from '@core/forms/components/headers/form-actions/form-actions.component';
 import { DebitNoteApplicationService } from '@features/sales/invoices/debit-notes/services/application/debit-note-application.service';
 import { CustomerList } from '@features/partners/customers/models/interfaces/customer-list.interface';
-import { CustomerPickerDialogComponent } from '@features/sales/orders/components/customer-picker-dialog/customer-picker-dialog.component';
+import { CustomerPickerDialogComponent } from '@features/partners/customers/components/customer-picker-dialog/customer-picker-dialog.component';
 import { InvoiceList } from '@features/sales/invoices/invoices/models/interfaces/invoice-list.interface';
 
 import { PanelCardComponent } from '@shared/components/ui/panel-card/panel-card.component';

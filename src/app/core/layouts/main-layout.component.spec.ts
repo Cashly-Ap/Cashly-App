@@ -30,7 +30,7 @@ import { BusinessModule } from '@features/platform/auth/user/models/enums/busine
 import { ReceivablesApplicationService } from '@features/finance/treasury/receivables/services/application/receivables-application.service';
 import { ReceivablesActionDialogHostComponent } from '@features/finance/treasury/receivables/components/receivables-action-dialog-host/receivables-action-dialog-host.component';
 import { ReportActionService } from '@shared/services/report-action.service';
-import { CustomerPickerActionService } from '@features/sales/orders/services/customer-picker-action.service';
+import { CustomerPickerActionService } from '@features/partners/customers/services/customer-picker-action.service';
 
 function createPdfApiMock() {
   return {

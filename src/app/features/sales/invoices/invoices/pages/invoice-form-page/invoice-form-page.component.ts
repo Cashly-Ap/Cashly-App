@@ -34,7 +34,7 @@ import { InvoiceApplicationService } from '@features/sales/invoices/invoices/ser
 import { OrderItemsTableComponent } from '@features/sales/orders/components/order-items-table/order-items-table.component';
 import { OrderItemFormData } from '@features/sales/orders/models/interfaces/order-form-data.interface';
 import { CustomerList } from '@features/partners/customers/models/interfaces/customer-list.interface';
-import { CustomerPickerDialogComponent } from '@features/sales/orders/components/customer-picker-dialog/customer-picker-dialog.component';
+import { CustomerPickerDialogComponent } from '@features/partners/customers/components/customer-picker-dialog/customer-picker-dialog.component';
 import {
   PaymentType,
   PAYMENT_TYPE_LABELS,

@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { SupplierList } from '@features/partners/suppliers/models/interfaces/supplier-list.interface';
-import { SupplierPickerActionService } from '@features/procurement/purchases/services/supplier-picker-action.service';
-import { SupplierPickerDialogComponent } from '@features/procurement/purchases/components/supplier-picker-dialog/supplier-picker-dialog.component';
+import { SupplierPickerActionService } from '@features/partners/suppliers/services/supplier-picker-action.service';
+import { SupplierPickerDialogComponent } from '@features/partners/suppliers/components/supplier-picker-dialog/supplier-picker-dialog.component';
 
 @Component({
   selector: 'app-supplier-picker-action-host',

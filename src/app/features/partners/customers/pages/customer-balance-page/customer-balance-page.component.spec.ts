@@ -14,7 +14,7 @@ import { CreditNoteApiService } from '@features/sales/invoices/credit-notes/serv
 import { DebitNoteApiService } from '@features/sales/invoices/debit-notes/services/api/debit-note-api.service';
 import { ReturnApiService } from '@features/sales/invoices/returns/services/api/return-api.service';
 import { InvoiceStatus } from '@features/sales/invoices/invoices/models/enums/invoice-status.enum';
-import { CustomerPickerDialogComponent } from '@features/sales/orders/components/customer-picker-dialog/customer-picker-dialog.component';
+import { CustomerPickerDialogComponent } from '@features/partners/customers/components/customer-picker-dialog/customer-picker-dialog.component';
 import { CustomerType } from '@features/partners/customers/models/enums/customer-type.enum';
 import { CustomerBalanceResponse } from '@features/partners/customers/models/interfaces/customer-balance.interface';
 import { PaymentType } from '@features/sales/invoices/invoices/models/enums/payment-type.enum';

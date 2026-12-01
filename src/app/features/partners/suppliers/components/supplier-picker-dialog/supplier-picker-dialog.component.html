@@ -1,0 +1,14 @@
+<app-partner-picker-dialog
+  [visible]="visible()"
+  icon="pi pi-truck"
+  title="procurement.purchases.selectSupplier"
+  subtitle="procurement.purchases.findAndSelectTheSupplierForThePurchase"
+  searchPlaceholder="procurement.purchases.searchSuppliers"
+  [typeOptions]="supplierTypes"
+  countSingular="procurement.purchases.supplier3"
+  countPlural="procurement.purchases.suppliers"
+  emptyMessage="procurement.purchases.noSuppliersFound"
+  [loader]="loadSuppliers"
+  (itemSelected)="onItemSelected($event)"
+  (cancelled)="cancelled.emit()"
+/>

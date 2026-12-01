@@ -3,11 +3,12 @@ import { By } from '@angular/platform-browser';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { NO_ERRORS_SCHEMA, Component } from '@angular/core';
 import { of, throwError } from 'rxjs';
-import { CustomerPickerDialogComponent } from '@features/sales/orders/components/customer-picker-dialog/customer-picker-dialog.component';
+import { CustomerPickerDialogComponent } from '@features/partners/customers/components/customer-picker-dialog/customer-picker-dialog.component';
 import { CustomerApiService } from '@features/partners/customers/services/api/customer-api.service';
 import { CustomerList } from '@features/partners/customers/models/interfaces/customer-list.interface';
 import { CustomerType } from '@features/partners/customers/models/enums/customer-type.enum';
 import { SearchFieldComponent } from '@shared/components/ui/search-field/search-field.component';
+import { PartnerPickerDialogComponent } from '@shared/components/partner-picker-dialog/partner-picker-dialog.component';
 
 @Component({
   template: `<app-customer-picker-dialog
@@ -25,28 +26,36 @@ class HostComponent {
   onCancelled = vi.fn();
 }
 
+function getPicker(fixture: ComponentFixture<HostComponent>): PartnerPickerDialogComponent {
+  return fixture.debugElement.query(By.directive(PartnerPickerDialogComponent)).componentInstance;
+}
+
 describe('CustomerPickerDialogComponent', () => {
   let hostComponent: HostComponent;
   let fixture: ComponentFixture<HostComponent>;
-  let dialog: CustomerPickerDialogComponent;
+  let picker: PartnerPickerDialogComponent;
   let mockCustomerApi: Partial<CustomerApiService>;
 
   const mockCustomers: CustomerList[] = [
     {
       id: 'c1',
-      code: 'C001',
+      code: 1001,
       legalName: 'Customer One',
       rif: 'J-12345678-9',
       type: CustomerType.BUSINESS,
       active: true,
+      alias: '',
+      deletable: true,
     },
     {
       id: 'c2',
-      code: 'C002',
+      code: 1002,
       legalName: 'Customer Two',
       rif: 'V-98765432-1',
       type: CustomerType.INDIVIDUAL,
       active: true,
+      alias: '',
+      deletable: true,
     },
   ];
 
@@ -71,104 +80,104 @@ describe('CustomerPickerDialogComponent', () => {
     fixture = TestBed.createComponent(HostComponent);
     hostComponent = fixture.componentInstance;
     fixture.detectChanges();
-    dialog = fixture.debugElement.children[0].componentInstance;
+    picker = getPicker(fixture);
   });
 
   it('should create', () => {
-    expect(dialog).toBeTruthy();
+    expect(picker).toBeTruthy();
   });
 
   it('should have default visible input as false', () => {
-    expect(dialog.visible()).toBe(false);
+    expect(picker.visible()).toBe(false);
   });
 
   it('should have default search as empty string', () => {
-    expect(dialog.search()).toBe('');
+    expect(picker.search()).toBe('');
   });
 
-  it('should have default customers as empty array', () => {
-    expect(dialog.customers()).toEqual([]);
+  it('should have default items as empty array', () => {
+    expect(picker.items()).toEqual([]);
   });
 
   it('should wait for the first load before showing the dialog', () => {
-    expect(dialog.loading()).toBe(true);
+    expect(picker.loading()).toBe(true);
   });
 
   it('should have default currentPage as 0', () => {
-    expect(dialog.currentPage()).toBe(0);
+    expect(picker.currentPage()).toBe(0);
   });
 
   it('should have default filterType as null', () => {
-    expect(dialog.filterType()).toBeNull();
+    expect(picker.filterType()).toBeNull();
   });
 
-  it('should have customerTypes array', () => {
-    expect(dialog.customerTypes.length).toBeGreaterThan(0);
+  it('should have type options', () => {
+    expect(picker.typeOptions().length).toBeGreaterThan(0);
   });
 
   it('should have pageSize of 10', () => {
-    expect(dialog.pageSize).toBe(10);
+    expect(picker.pageSize).toBe(10);
   });
 
   it('should have pageLabel computed', () => {
-    dialog.totalPages.set(3);
-    dialog.currentPage.set(0);
-    expect(dialog.pageLabel()).toBe('Página 1 de 3');
+    picker.totalPages.set(3);
+    picker.currentPage.set(0);
+    expect(picker.pageLabel()).toBe('Página 1 de 3');
   });
 
   it('should have empty pageLabel when no pages', () => {
-    dialog.totalPages.set(0);
-    expect(dialog.pageLabel()).toBe('');
+    picker.totalPages.set(0);
+    expect(picker.pageLabel()).toBe('');
   });
 
   it('should have activeFilterCount as 0 when no filter', () => {
-    expect(dialog.activeFilterCount()).toBe(0);
+    expect(picker.activeFilterCount()).toBe(0);
   });
 
   it('should have activeFilterCount as 1 when filterType is set', () => {
-    dialog.filterType.set(CustomerType.BUSINESS);
-    expect(dialog.activeFilterCount()).toBe(1);
+    picker.filterType.set(CustomerType.BUSINESS);
+    expect(picker.activeFilterCount()).toBe(1);
   });
 
   it('should emit cancelled on cancel', () => {
-    dialog.onCancel();
+    picker.onCancel();
     expect(hostComponent.onCancelled).toHaveBeenCalled();
   });
 
   it('waits for acceptance after selecting a customer when confirmation is required', () => {
     hostComponent.requireConfirmation = true;
     fixture.detectChanges();
-    dialog.loading.set(false);
-    dialog.customers.set(mockCustomers);
-    dialog.onSelect(mockCustomers[0]);
+    picker.loading.set(false);
+    picker.items.set(mockCustomers);
+    picker.onSelect(mockCustomers[0]);
     expect(hostComponent.onCustomerSelected).not.toHaveBeenCalled();
-    expect(dialog.isSelected(mockCustomers[0])).toBe(true);
-    dialog.confirmSingle();
+    expect(picker.isSelected(mockCustomers[0])).toBe(true);
+    picker.confirmSingle();
     expect(hostComponent.onCustomerSelected).toHaveBeenCalledWith(mockCustomers[0]);
   });
 
   it('clears a pending selection when searching and does not accept stale results', () => {
     hostComponent.requireConfirmation = true;
     fixture.detectChanges();
-    dialog.customers.set(mockCustomers);
-    dialog.onSelect(mockCustomers[0]);
-    dialog.onSearchChange('Another customer');
-    expect(dialog.selected()).toEqual([]);
-    dialog.confirmSingle();
+    picker.items.set(mockCustomers);
+    picker.onSelect(mockCustomers[0]);
+    picker.onSearchChange('Another customer');
+    expect(picker.selected()).toEqual([]);
+    picker.confirmSingle();
     expect(hostComponent.onCustomerSelected).not.toHaveBeenCalled();
   });
 
   it('does not emit a customer on cancel after selection', () => {
     hostComponent.requireConfirmation = true;
     fixture.detectChanges();
-    dialog.onSelect(mockCustomers[0]);
-    dialog.onCancel();
+    picker.onSelect(mockCustomers[0]);
+    picker.onCancel();
     expect(hostComponent.onCustomerSelected).not.toHaveBeenCalled();
     expect(hostComponent.onCancelled).toHaveBeenCalledOnce();
   });
 
   it('should emit customerSelected on select', () => {
-    dialog.onSelect(mockCustomers[0]);
+    picker.onSelect(mockCustomers[0]);
     expect(hostComponent.onCustomerSelected).toHaveBeenCalledWith(mockCustomers[0]);
   });
 });
@@ -176,17 +185,19 @@ describe('CustomerPickerDialogComponent', () => {
 describe('CustomerPickerDialogComponent - visible', () => {
   let hostComponent: HostComponent;
   let fixture: ComponentFixture<HostComponent>;
-  let dialog: CustomerPickerDialogComponent;
+  let picker: PartnerPickerDialogComponent;
   let mockCustomerApi: Partial<CustomerApiService>;
 
   const mockCustomers: CustomerList[] = [
     {
       id: 'c1',
-      code: 'C001',
+      code: 1001,
       legalName: 'Customer One',
       rif: 'J-12345678-9',
       type: CustomerType.BUSINESS,
       active: true,
+      alias: '',
+      deletable: true,
     },
   ];
 
@@ -212,7 +223,7 @@ describe('CustomerPickerDialogComponent - visible', () => {
     hostComponent = fixture.componentInstance;
     hostComponent.visible = true;
     fixture.detectChanges();
-    dialog = fixture.debugElement.children[0].componentInstance;
+    picker = getPicker(fixture);
   });
 
   it('should load customers on dialog show', () => {
@@ -224,30 +235,30 @@ describe('CustomerPickerDialogComponent - visible', () => {
     );
   });
 
-  it('should set customers after loading', async () => {
+  it('should set items after loading', async () => {
     await fixture.whenStable();
-    expect(dialog.customers()).toHaveLength(1);
-    expect(dialog.customers()[0].legalName).toBe('Customer One');
+    expect(picker.items()).toHaveLength(1);
+    expect(picker.items()[0].legalName).toBe('Customer One');
   });
 
   it('should set totalElements after loading', async () => {
     await fixture.whenStable();
-    expect(dialog.totalElements()).toBe(1);
+    expect(picker.totalElements()).toBe(1);
   });
 
   it('should set totalPages after loading', async () => {
     await fixture.whenStable();
-    expect(dialog.totalPages()).toBe(1);
+    expect(picker.totalPages()).toBe(1);
   });
 
   it('should set loading to false after success', async () => {
     await fixture.whenStable();
-    expect(dialog.loading()).toBe(false);
+    expect(picker.loading()).toBe(false);
   });
 
-  it('should render the desktop customer search outside the filter popover', () => {
+  it('should render the desktop search outside the filter popover', () => {
     const desktopSearch = fixture.debugElement.query(
-      By.css('[data-testid="desktop-customer-search"]'),
+      By.css('[data-testid="desktop-entity-search"]'),
     );
 
     expect(desktopSearch).toBeTruthy();
@@ -256,7 +267,7 @@ describe('CustomerPickerDialogComponent - visible', () => {
     expect(desktopSearch.nativeElement.classList).toContain('sm:block');
   });
 
-  it('should render the mobile customer search inside the filter popover', async () => {
+  it('should render the mobile search inside the filter popover', async () => {
     const filterButton = fixture.debugElement.query(By.css('button[aria-label="Filtros"]'));
 
     filterButton.nativeElement.click();
@@ -264,7 +275,7 @@ describe('CustomerPickerDialogComponent - visible', () => {
     await fixture.whenStable();
 
     const mobileSearch = document.body.querySelector(
-      '[data-testid="mobile-customer-search"]',
+      '[data-testid="mobile-entity-search"]',
     ) as HTMLElement | null;
 
     expect(mobileSearch).toBeTruthy();
@@ -286,30 +297,30 @@ describe('CustomerPickerDialogComponent - visible', () => {
     hostComponent = fixture.componentInstance;
     hostComponent.visible = true;
     fixture.detectChanges();
-    dialog = fixture.debugElement.children[0].componentInstance;
+    picker = getPicker(fixture);
     await fixture.whenStable();
 
-    expect(dialog.loading()).toBe(false);
+    expect(picker.loading()).toBe(false);
   });
 
   it('should only load once on multiple dialog shows', () => {
-    dialog.onDialogShow();
+    picker.onDialogShow();
     expect(mockCustomerApi.getForPicker).toHaveBeenCalledTimes(1);
   });
 
   it('should reset search and page on dialog show', () => {
-    dialog.search.set('test');
-    dialog.currentPage.set(2);
-    dialog.onDialogShow();
-    expect(dialog.search()).toBe('');
-    expect(dialog.currentPage()).toBe(0);
+    picker.search.set('test');
+    picker.currentPage.set(2);
+    picker.onDialogShow();
+    expect(picker.search()).toBe('');
+    expect(picker.currentPage()).toBe(0);
   });
 });
 
 describe('CustomerPickerDialogComponent - interactions', () => {
   let hostComponent: HostComponent;
   let fixture: ComponentFixture<HostComponent>;
-  let dialog: CustomerPickerDialogComponent;
+  let picker: PartnerPickerDialogComponent;
   let mockCustomerApi: Partial<CustomerApiService>;
 
   const mockPageResponse = {
@@ -334,55 +345,55 @@ describe('CustomerPickerDialogComponent - interactions', () => {
     hostComponent = fixture.componentInstance;
     hostComponent.visible = true;
     fixture.detectChanges();
-    dialog = fixture.debugElement.children[0].componentInstance;
+    picker = getPicker(fixture);
   });
 
   it('should load page 0 on search change', () => {
-    dialog.onSearchChange('test');
-    expect(dialog.search()).toBe('test');
+    picker.onSearchChange('test');
+    expect(picker.search()).toBe('test');
     expect(mockCustomerApi.getForPicker).toHaveBeenCalledWith(
       expect.objectContaining({ search: 'test', page: 0 }),
     );
   });
 
   it('should load previous page', () => {
-    dialog.currentPage.set(2);
-    dialog.onPagePrev();
+    picker.currentPage.set(2);
+    picker.onPagePrev();
     expect(mockCustomerApi.getForPicker).toHaveBeenCalledWith(expect.objectContaining({ page: 1 }));
   });
 
   it('should not load previous page when on first page', () => {
-    dialog.currentPage.set(0);
-    dialog.onPagePrev();
+    picker.currentPage.set(0);
+    picker.onPagePrev();
     expect(mockCustomerApi.getForPicker).toHaveBeenCalledTimes(1);
   });
 
   it('should load next page', () => {
-    dialog.totalPages.set(3);
-    dialog.currentPage.set(0);
-    dialog.onPageNext();
+    picker.totalPages.set(3);
+    picker.currentPage.set(0);
+    picker.onPageNext();
     expect(mockCustomerApi.getForPicker).toHaveBeenCalledWith(expect.objectContaining({ page: 1 }));
   });
 
   it('should not load next page when on last page', () => {
-    dialog.totalPages.set(3);
-    dialog.currentPage.set(2);
-    dialog.onPageNext();
+    picker.totalPages.set(3);
+    picker.currentPage.set(2);
+    picker.onPageNext();
     expect(mockCustomerApi.getForPicker).toHaveBeenCalledTimes(1);
   });
 
   it('should load with type filter when selectType is called', () => {
-    dialog.selectType(CustomerType.INDIVIDUAL);
-    expect(dialog.filterType()).toBe(CustomerType.INDIVIDUAL);
+    picker.selectType(CustomerType.INDIVIDUAL);
+    expect(picker.filterType()).toBe(CustomerType.INDIVIDUAL);
     expect(mockCustomerApi.getForPicker).toHaveBeenCalledWith(
       expect.objectContaining({ type: CustomerType.INDIVIDUAL, page: 0 }),
     );
   });
 
   it('should clear filters and reload', () => {
-    dialog.filterType.set(CustomerType.BUSINESS);
-    dialog.clearFilters();
-    expect(dialog.filterType()).toBeNull();
+    picker.filterType.set(CustomerType.BUSINESS);
+    picker.clearFilters();
+    expect(picker.filterType()).toBeNull();
     expect(mockCustomerApi.getForPicker).toHaveBeenCalledWith(
       expect.objectContaining({ type: undefined, page: 0 }),
     );

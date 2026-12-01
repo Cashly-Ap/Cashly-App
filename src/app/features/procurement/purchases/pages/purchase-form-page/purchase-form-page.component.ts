@@ -39,7 +39,7 @@ import {
 import { SupplierList } from '@features/partners/suppliers/models/interfaces/supplier-list.interface';
 import { PayablesApiService } from '@features/finance/treasury/payables/services/api/payables-api.service';
 import { SupplierDebtSummary } from '@features/finance/treasury/payables/models/interfaces/supplier-debt-summary.interface';
-import { SupplierPickerDialogComponent } from '@features/procurement/purchases/components/supplier-picker-dialog/supplier-picker-dialog.component';
+import { SupplierPickerDialogComponent } from '@features/partners/suppliers/components/supplier-picker-dialog/supplier-picker-dialog.component';
 import { PURCHASE_SUCCESS_MESSAGES } from '@features/procurement/purchases/messages/success-messages';
 
 import { PanelCardComponent } from '@shared/components/ui/panel-card/panel-card.component';

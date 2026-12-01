@@ -30,7 +30,7 @@ import { SingleWarehouseContext } from '@features/inventory/warehouses/models/in
 import { QuoteFormData } from '@features/sales/quotes/models/interfaces/quote-form-data.interface';
 import { OrderItemFormData } from '@features/sales/orders/models/interfaces/order-form-data.interface';
 import { CustomerList } from '@features/partners/customers/models/interfaces/customer-list.interface';
-import { CustomerPickerDialogComponent } from '@features/sales/orders/components/customer-picker-dialog/customer-picker-dialog.component';
+import { CustomerPickerDialogComponent } from '@features/partners/customers/components/customer-picker-dialog/customer-picker-dialog.component';
 import { QUOTE_SUCCESS_MESSAGES } from '@features/sales/quotes/messages/success-messages';
 
 import { PanelCardComponent } from '@shared/components/ui/panel-card/panel-card.component';

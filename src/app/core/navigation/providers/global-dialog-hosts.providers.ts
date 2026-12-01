@@ -75,7 +75,7 @@ export const GLOBAL_DIALOG_HOST_PROVIDERS: Provider[] = [
       key: 'supplier-picker',
       load: () =>
         import(
-          '@features/procurement/purchases/components/supplier-picker-dialog/supplier-picker-action-host.component'
+          '@features/partners/suppliers/components/supplier-picker-dialog/supplier-picker-action-host.component'
         ).then((module) => module.SupplierPickerActionHostComponent),
     },
   },
@@ -86,7 +86,7 @@ export const GLOBAL_DIALOG_HOST_PROVIDERS: Provider[] = [
       key: 'customer-picker',
       load: () =>
         import(
-          '@features/sales/orders/components/customer-picker-dialog/customer-picker-action-host.component'
+          '@features/partners/customers/components/customer-picker-dialog/customer-picker-action-host.component'
         ).then((module) => module.CustomerPickerActionHostComponent),
     },
   },
