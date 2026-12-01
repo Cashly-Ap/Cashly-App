@@ -116,15 +116,4 @@ export const REPORT_ACTION_HANDLER_PROVIDERS: Provider[] = [
         ).then((module) => module.PayableReportActionComponent),
     },
   },
-  {
-    provide: REPORT_ACTION_HANDLERS,
-    multi: true,
-    useValue: {
-      key: 'cashRegister',
-      load: () =>
-        import(
-          '@features/finance/treasury/cash-register/reporting/components/cash-register-report-action/cash-register-report-action.component'
-        ).then((module) => module.CashRegisterReportActionComponent),
-    },
-  },
 ];

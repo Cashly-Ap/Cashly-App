@@ -56,7 +56,7 @@ describe('Permission editor', () => {
     expect(text).toContain('Ventas');
     expect(text).toContain('Tesorería');
     expect(component.allPermissions()).toContain('SALES_INVOICES_INVOICES_VIEW_LIST');
-    expect(component.allPermissions()).toContain('FINANCE_TREASURY_CASH_REGISTER_VIEW_LIST');
+    expect(component.allPermissions()).toContain('FINANCE_TREASURY_RECEIVABLES_VIEW_LIST');
   });
 
   it('includes Company under Platform', () => {

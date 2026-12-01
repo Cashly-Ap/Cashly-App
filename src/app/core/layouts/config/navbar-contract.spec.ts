@@ -24,7 +24,6 @@ const REPORT_ACTIONS: ReadonlyArray<readonly [label: string, action: string]> = 
   ['Catálogo Comercial PDF', 'REPORT_COMMERCIAL_CATALOG'],
   ['Stock', 'REPORT_STOCK'],
   ['Movimientos', 'REPORT_MOVEMENTS'],
-  ['Reportes de Caja', 'REPORT_CASH_REGISTER'],
   ['Cuentas por Cobrar PDF', 'REPORT_RECEIVABLES'],
   ['Cuentas por Pagar PDF', 'REPORT_PAYABLES'],
 ];
@@ -44,7 +43,6 @@ function callbacks(): MenuCallbacks {
     openQuotesPdfModal: vi.fn(),
     openAccountsReceivablePdfModal: vi.fn(),
     openAccountsPayablePdfModal: vi.fn(),
-    openCashRegisterModal: vi.fn(),
     openPurchasesPdfModal: vi.fn(),
     openCompanyAuditHistory: vi.fn(),
   };
@@ -102,7 +100,6 @@ describe('navbar contract', () => {
       ['/sales/returns', BusinessModule.SALES_INVOICES_RETURNS],
       ['/sales/credit-notes', BusinessModule.SALES_INVOICES_CREDIT_NOTES],
       ['/sales/debit-notes', BusinessModule.SALES_INVOICES_DEBIT_NOTES],
-      ['/finance/treasury/cash-register', BusinessModule.FINANCE_CASH_REGISTER],
       ['/finance/treasury/receivables', BusinessModule.FINANCE_RECEIVABLES],
       ['/finance/treasury/payables', BusinessModule.FINANCE_PAYABLES],
       ['/finance/treasury/payment-methods', BusinessModule.FINANCE_PAYMENT_METHODS],

@@ -19,7 +19,6 @@ export interface MenuCallbacks {
   openQuotesPdfModal: () => void;
   openAccountsReceivablePdfModal: () => void;
   openAccountsPayablePdfModal: () => void;
-  openCashRegisterModal: () => void;
   openPurchasesPdfModal: () => void;
 }
 
@@ -100,7 +99,6 @@ export function buildMenuItems(callbacks: MenuCallbacks): MenuItem[] {
           Stock: 'REPORT_STOCK',
           Movimientos: 'REPORT_MOVEMENTS',
           'Reporte de Facturas PDF': 'REPORT_INVOICES',
-          'Reportes de Caja': 'REPORT_CASH_REGISTER',
           'Cuentas por Cobrar PDF': 'REPORT_RECEIVABLES',
           'Cuentas por Pagar PDF': 'REPORT_PAYABLES',
         } as Record<
@@ -224,44 +222,22 @@ export function buildMenuItems(callbacks: MenuCallbacks): MenuItem[] {
               '/inventory/warehouses',
               BusinessModule.INVENTORY_WAREHOUSES,
             ),
-            group('Reportes', 'pi pi-chart-bar', [
-              report(
-                'Stock',
-                'pi pi-chart-bar',
-                callbacks.openStockModal,
-                BusinessModule.INVENTORY_WAREHOUSES,
-              ),
-              report(
-                'Movimientos',
-                'pi pi-arrow-right-arrow-left',
-                callbacks.openMovementsModal,
-                BusinessModule.INVENTORY_WAREHOUSES,
-              ),
-            ]),
+            report(
+              'Stock',
+              'pi pi-chart-bar',
+              callbacks.openStockModal,
+              BusinessModule.INVENTORY_WAREHOUSES,
+            ),
+            report(
+              'Movimientos',
+              'pi pi-arrow-right-arrow-left',
+              callbacks.openMovementsModal,
+              BusinessModule.INVENTORY_WAREHOUSES,
+            ),
           ),
         ]),
         group('Finanzas', 'pi pi-dollar', [
           group('Tesorería', 'pi pi-wallet', [
-            withReports(
-              page(
-                'Caja',
-                'pi pi-calculator',
-                '/finance/treasury/cash-register',
-                BusinessModule.FINANCE_CASH_REGISTER,
-              ),
-              page(
-                'Historial de caja',
-                'pi pi-history',
-                '/finance/treasury/cash-register/history',
-                BusinessModule.FINANCE_CASH_REGISTER,
-              ),
-              report(
-                'Reportes de Caja',
-                'pi pi-chart-bar',
-                callbacks.openCashRegisterModal,
-                BusinessModule.FINANCE_CASH_REGISTER,
-              ),
-            ),
             withReports(
               page(
                 'Cuentas por cobrar',
@@ -289,12 +265,6 @@ export function buildMenuItems(callbacks: MenuCallbacks): MenuItem[] {
                 callbacks.openAccountsPayablePdfModal,
                 BusinessModule.FINANCE_PAYABLES,
               ),
-            ),
-            page(
-              'Gastos',
-              'pi pi-receipt',
-              '/finance/treasury/expenses',
-              BusinessModule.FINANCE_EXPENSES,
             ),
             page(
               'Métodos de pago',

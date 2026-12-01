@@ -72,17 +72,6 @@ export const GLOBAL_DIALOG_HOST_PROVIDERS: Provider[] = [
     provide: GLOBAL_DIALOG_HOSTS,
     multi: true,
     useValue: {
-      key: 'cash-register',
-      load: () =>
-        import(
-          '@features/finance/treasury/cash-register/components/cash-register-action-dialog-host/cash-register-action-dialog-host.component'
-        ).then((module) => module.CashRegisterActionDialogHostComponent),
-    },
-  },
-  {
-    provide: GLOBAL_DIALOG_HOSTS,
-    multi: true,
-    useValue: {
       key: 'supplier-picker',
       load: () =>
         import(

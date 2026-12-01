@@ -137,7 +137,7 @@ describe('ListActionButtonsComponent', () => {
     ]);
     fixture.detectChanges();
     expect(component.orderedActions()).toHaveLength(1);
-    events.next(new NavigationEnd(1, '/finance/expenses', '/finance/expenses'));
+    events.next(new NavigationEnd(1, '/finance/treasury/receivables', '/finance/treasury/receivables'));
     fixture.detectChanges();
     expect(component.orderedActions()).toEqual([]);
   });

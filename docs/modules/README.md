@@ -30,7 +30,6 @@ This directory documents the frontend features of the Cashly application. Featur
 | Sales       | Returns              | `/sales/returns/*`                    | `features/sales/invoices/returns`              | [returns.md](./returns.md)                 |
 | Sales       | Credit Notes         | `/sales/credit-notes/*`               | `features/sales/invoices/credit-notes`         | [credit-notes.md](./credit-notes.md)       |
 | Sales       | Debit Notes          | `/sales/debit-notes/*`                | `features/sales/invoices/debit-notes`          | [debit-notes.md](./debit-notes.md)         |
-| Finance     | Cash Register        | `/finance/treasury/cash-register/*`   | `features/finance/treasury/cash-register`      | [cash-register.md](./cash-register.md)     |
 | Finance     | Receivables          | `/finance/treasury/receivables`       | `features/finance/treasury/receivables`        | [receivables.md](./receivables.md)         |
 | Finance     | Payables _(planned)_ | `/finance/treasury/payables`          | `features/finance/treasury/payables`           | [payables.md](./payables.md)               |
 | Finance     | Payment Methods      | `/finance/treasury/payment-methods/*` | `features/finance/treasury/payment-methods`    | [payment-methods.md](./payment-methods.md) |
@@ -46,7 +45,7 @@ All entries except Payables (planned) are implemented. The old `/customers`, `/p
 | ------------------ | --------------------------------------------------------------------------- |
 | `analytics`        | dashboard, reporting composition                                            |
 | `catalog`          | products, categories, price-types                                           |
-| `finance/treasury` | cash-register, payment-methods, receivables, payables (planned), reporting  |
+| `finance/treasury` | payment-methods, receivables, payables (planned), reporting              |
 | `inventory`        | warehouses                                                                  |
 | `partners`         | customers, suppliers                                                        |
 | `platform`         | auth (login, user, role, department, authorization), company, notifications |

@@ -20,7 +20,6 @@ function createCallbacks(): MenuCallbacks {
     openQuotesPdfModal: vi.fn(),
     openAccountsReceivablePdfModal: vi.fn(),
     openAccountsPayablePdfModal: vi.fn(),
-    openCashRegisterModal: vi.fn(),
     openPurchasesPdfModal: vi.fn(),
     openCompanyAuditHistory: vi.fn(),
   };
@@ -124,21 +123,7 @@ describe('ERP navigation', () => {
     }
   });
 
-  it('keeps cash history inside Caja before its reports', () => {
-    const all = flatten(buildMenuItems(createCallbacks()));
-    const treasury = all.find((item) => item.label === 'Tesorería');
-    expect(treasury?.children?.some((item) => item.label === 'Historial de caja')).toBe(false);
-    const cash = treasury?.children?.find((item) => item.label === 'Caja');
-    const children = cash?.children ?? [];
-    const historyIndex = children.findIndex((item) => item.label === 'Historial de caja');
-    expect(historyIndex).toBeGreaterThan(0);
-    expect(children[historyIndex].routerLink).toBe('/finance/treasury/cash-register/history');
-    expect(historyIndex).toBeLessThan(
-      children.findIndex((item) => item.label === 'Reportes de Caja'),
-    );
-  });
-
-  it('should preserve every destination exactly once and expose existing cash history', () => {
+  it('should preserve every destination exactly once', () => {
     const routes = flatten(buildMenuItems(createCallbacks())).flatMap((item) =>
       item.routerLink ? [item.routerLink] : [],
     );
@@ -157,9 +142,6 @@ describe('ERP navigation', () => {
         '/inventory/warehouses',
         '/inventory/warehouses/stock',
         '/inventory/warehouses/movements',
-        '/finance/treasury/cash-register',
-        '/finance/treasury/cash-register/history',
-        '/finance/treasury/expenses',
         '/finance/treasury/receivables',
         '/finance/treasury/payables',
         '/sales/credit-notes',
@@ -190,22 +172,19 @@ describe('ERP navigation', () => {
   it('places reports directly inside their owning module without report groups', () => {
     const menu = buildMenuItems(createCallbacks());
     const all = flatten(menu);
-    expect(all.filter((item) => item.label === 'Reportes')).toHaveLength(1);
+    expect(all.filter((item) => item.label === 'Reportes')).toHaveLength(0);
     const warehouseReports = all
       .find((item) => item.label === 'Almacenes')
-      ?.children?.find((item) => item.label === 'Reportes');
-    expect(warehouseReports?.children?.map((item) => item.label)).toEqual(['Stock', 'Movimientos']);
-    expect(warehouseReports?.children?.every((item) => !!item.command && !item.routerLink)).toBe(
-      true,
-    );
+      ?.children?.filter((item) => ['Stock', 'Movimientos'].includes(item.label));
+    expect(warehouseReports?.map((item) => item.label)).toEqual(['Stock', 'Movimientos']);
+    expect(warehouseReports?.every((item) => !!item.command && !item.routerLink)).toBe(true);
     expect(all.some((item) => item.routerLink === '/analytics/reports/inventory')).toBe(false);
     for (const [owner, reports] of [
       ['Presupuestos', ['Reporte de Presupuestos PDF']],
       ['Pedidos', ['Reporte de Pedidos PDF']],
       ['Compras', ['Reporte de Compras PDF']],
       ['Productos', ['Reporte de Productos PDF', 'Catálogo Comercial PDF']],
-      ['Almacenes', ['Reportes']],
-      ['Caja', ['Reportes de Caja']],
+      ['Almacenes', ['Stock', 'Movimientos']],
       ['Cuentas por cobrar', ['Cuentas por Cobrar PDF']],
       ['Cuentas por pagar', ['Cuentas por Pagar PDF']],
     ] as const) {
@@ -232,7 +211,7 @@ describe('ERP navigation', () => {
     const actions = flatten(buildMenuItems(callbacks)).filter((item) =>
       Object.values(reports).some((callback) => callback === item.command),
     );
-    expect(actions).toHaveLength(10);
+    expect(actions).toHaveLength(9);
     actions.forEach((item) => item.command?.());
     Object.values(reports).forEach((callback) => expect(callback).toHaveBeenCalledOnce());
   });
@@ -256,10 +235,10 @@ describe('ERP navigation', () => {
       'Cancelar presupuesto',
       'Pagar con validación',
       'Editar cuenta por cobrar',
-      'Eliminar cuenta por cobrar',
     ]) {
       expect(items.some((item) => item.label === label)).toBe(true);
     }
+    expect(items.some((item) => item.label === 'Eliminar cuenta por cobrar')).toBe(false);
     expect(items.some((item) => item.label === 'Pagar directamente')).toBe(false);
   });
 

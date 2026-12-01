@@ -31,7 +31,6 @@ const AUDIT_ENTITY_BY_ROUTE: Record<string, AuditEntityType> = {
   '/sales/credit-notes': 'CREDIT_NOTE',
   '/sales/debit-notes': 'DEBIT_NOTE',
   '/finance/treasury/payment-methods': 'PAYMENT_METHOD',
-  '/finance/treasury/expenses': 'CASH_MOVEMENT',
   '/partners/customers': 'CUSTOMER',
   '/partners/suppliers': 'SUPPLIER',
   '/platform/users': 'USER',

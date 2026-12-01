@@ -21,7 +21,6 @@ import { InvoicePdfApiService } from '@features/sales/invoices/invoices/reportin
 import { QuotePdfApiService } from '@features/sales/quotes/reporting/services/api/quote-pdf-api.service';
 import { PurchasePdfApiService } from '@features/procurement/purchases/reporting/services/api/purchase-pdf-api.service';
 import { ReceivablesPdfApiService } from '@features/finance/treasury/receivables/reporting/services/api/receivables-pdf-api.service';
-import { CashRegisterApiService } from '@features/finance/treasury/cash-register/services/api/cash-register-api.service';
 import { NotificationApiService } from '@features/platform/notifications/services/api/notification-api.service';
 import { NotificationWebSocketService } from '@features/platform/notifications/services/websocket/notification-websocket.service';
 import { NotificationPreferencesService } from '@features/platform/notifications/services/state/notification-preferences.service';
@@ -158,7 +157,6 @@ describe('MainLayoutComponent', () => {
         { provide: QuotePdfApiService, useValue: pdfApiMock },
         { provide: PurchasePdfApiService, useValue: pdfApiMock },
         { provide: ReceivablesPdfApiService, useValue: pdfApiMock },
-        { provide: CashRegisterApiService, useValue: pdfApiMock },
         { provide: NotificationApiService, useValue: notificationApiMock },
         { provide: NotificationWebSocketService, useValue: notificationWebSocketMock },
         { provide: NotificationPreferencesService, useValue: notificationPreferencesMock },
@@ -244,12 +242,11 @@ describe('MainLayoutComponent', () => {
             'Reporte de Presupuestos PDF',
             'Reporte de Compras PDF',
             'Cuentas por Cobrar PDF',
-            'Reportes de Caja',
           ].includes(item.label ?? '') &&
           !!item.command &&
           !item.routerLink,
       );
-      expect(reports).toHaveLength(9);
+      expect(reports).toHaveLength(8);
       for (const report of reports) {
         reportActionsMock.open.mockClear();
         report.command?.({});
@@ -276,7 +273,6 @@ describe('MainLayoutComponent', () => {
         openQuotesPdfModal: vi.fn(),
         openAccountsReceivablePdfModal: vi.fn(),
         openAccountsPayablePdfModal: vi.fn(),
-        openCashRegisterModal: vi.fn(),
         openPurchasesPdfModal: vi.fn(),
         openCompanyAuditHistory: vi.fn(),
       };
