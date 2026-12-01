@@ -229,11 +229,13 @@
   </main>
 </div>
 
-<app-module-navigator [items]="navigationMenuItems()" />
+@defer (on idle) {
+  <app-module-navigator [items]="navigationMenuItems()" />
 
-<app-list-navigation-picker />
-<app-action-dialog-host />
-<app-global-dialog-host />
-<app-delete-dialog />
-<app-cancel-dialog />
-<app-audit-trail-dialog-host />
+  <app-list-navigation-picker />
+  <app-action-dialog-host />
+  <app-global-dialog-host />
+  <app-delete-dialog />
+  <app-cancel-dialog />
+  <app-audit-trail-dialog-host />
+}

@@ -21,7 +21,9 @@ import { NotificationPreferencesService } from '@features/platform/notifications
       styleClass="cashly-toast"
     ></p-toast>
     <router-outlet></router-outlet>
-    <app-pdf-viewer-dialog />
+    @defer (on idle) {
+      <app-pdf-viewer-dialog />
+    }
   `,
 })
 export class App {
