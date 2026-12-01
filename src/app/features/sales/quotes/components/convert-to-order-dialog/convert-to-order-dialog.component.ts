@@ -187,9 +187,7 @@ export class ConvertToOrderDialogComponent implements OnChanges {
     ).subscribe((results) => {
       const map = new Map<string, number>();
       results.forEach((rows, index) => {
-        rows.forEach((row) =>
-          map.set(`${ids[index]}:${row.warehouseId}`, row.minimumStock),
-        );
+        rows.forEach((row) => map.set(`${ids[index]}:${row.warehouseId}`, row.minimumStock));
       });
       this.minimums.set(map);
     });

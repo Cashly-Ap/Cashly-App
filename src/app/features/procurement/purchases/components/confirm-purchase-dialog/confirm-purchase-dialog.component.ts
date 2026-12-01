@@ -101,9 +101,7 @@ export class ConfirmPurchaseDialogComponent implements OnChanges {
             quantity: allocation.allocatedQuantity,
             available,
             availableAfter: available + allocation.allocatedQuantity,
-            minimumStock: this.minimums().get(
-              `${line.productId}:${allocation.warehouseId}`,
-            ),
+            minimumStock: this.minimums().get(`${line.productId}:${allocation.warehouseId}`),
             sufficient: true,
           };
         }),

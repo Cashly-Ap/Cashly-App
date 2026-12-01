@@ -228,7 +228,7 @@ export class MainLayoutComponent implements OnInit, OnDestroy {
       openPurchasesPdfModal: () => this.reportActions.open('purchases'),
       openAccountsReceivablePdfModal: () => this.reportActions.open('accountsReceivable'),
       openAccountsPayablePdfModal: () => this.reportActions.open('accountsPayable'),
-        };
+    };
     return this.filterMenuByRole(buildMenuItems(callbacks), role);
   }
 
