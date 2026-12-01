@@ -6,11 +6,7 @@ import {
 } from '@features/sales/invoices/invoices/models/invoice-status.presentation';
 import { TranslateOptionsPipe } from '@core/i18n/translate-options.pipe';
 import { provideTranslatedConfirmation } from '@core/i18n/translated-feedback.service';
-import {
-  LocalizedCurrencyPipe,
-  LocalizedDatePipe,
-  LocalizedNumberPipe,
-} from '@core/i18n/localized-format.pipe';
+import { LocalizedCurrencyPipe, LocalizedDatePipe } from '@core/i18n/localized-format.pipe';
 import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { DestroyRef } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -101,7 +97,6 @@ import { PaginatorComponent } from '@shared/components/ui/paginator/paginator.co
     TranslatePipe,
     LocalizedDatePipe,
     LocalizedCurrencyPipe,
-    LocalizedNumberPipe,
     CommonModule,
     FormsModule,
     ButtonModule,

@@ -46,8 +46,6 @@ import { CustomerBalanceApiService } from '@features/partners/customers/services
 import { BalanceTransactionResponse } from '@features/partners/customers/models/interfaces/balance-transaction.interface';
 import { PagedResponse } from '@shared/models/interfaces/paged-response.interface';
 import { MessageService } from 'primeng/api';
-import { ReturnFormDialogComponent } from '@features/sales/invoices/returns/components/return-form-dialog/return-form-dialog.component';
-import { NoteFormDialogComponent } from '@shared/ui/note-form-dialog/note-form-dialog.component';
 import { InvoiceApiService } from '@features/sales/invoices/invoices/services/api/invoice-api.service';
 import { InvoiceDetails } from '@features/sales/invoices/invoices/models/interfaces/invoice-details.interface';
 import { PaymentMethodApiService } from '@features/finance/treasury/payment-methods/services/api/payment-method-api.service';
@@ -77,7 +75,6 @@ interface BalanceFilterOption {
 
 import { PanelCardComponent } from '@shared/components/ui/panel-card/panel-card.component';
 import { listAction } from '@shared/components/list/list-action-builders';
-import { CancelButtonComponent } from '@shared/components/ui/cancel-button/cancel-button.component';
 import { PaginatorComponent } from '@shared/components/ui/paginator/paginator.component';
 import {
   BalanceMovementDialogComponent,
@@ -88,7 +85,6 @@ import {
   standalone: true,
   imports: [
     PaginatorComponent,
-    CancelButtonComponent,
     PanelCardComponent,
     TranslateOptionsPipe,
     TranslatePipe,
@@ -108,8 +104,6 @@ import {
     FormsModule,
     ReactiveFormsModule,
     BalanceMovementDialogComponent,
-    ReturnFormDialogComponent,
-    NoteFormDialogComponent,
   ],
   templateUrl: './customer-debt-dialog.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

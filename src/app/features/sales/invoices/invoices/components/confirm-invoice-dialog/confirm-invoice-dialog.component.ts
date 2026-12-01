@@ -1,5 +1,5 @@
 import { TranslatePipe } from '@core/i18n/translate.pipe';
-import { LocalizedCurrencyPipe, LocalizedNumberPipe } from '@core/i18n/localized-format.pipe';
+import { LocalizedCurrencyPipe } from '@core/i18n/localized-format.pipe';
 import { PermissionDirective } from '@features/platform/auth/authorization/directives/permission.directive';
 import {
   ChangeDetectionStrategy,
@@ -62,7 +62,6 @@ import { CancelButtonComponent } from '@shared/components/ui/cancel-button/cance
     CancelButtonComponent,
     TranslatePipe,
     LocalizedCurrencyPipe,
-    LocalizedNumberPipe,
     PermissionDirective,
     FormsModule,
     ModalComponent,

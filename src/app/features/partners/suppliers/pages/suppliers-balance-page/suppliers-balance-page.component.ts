@@ -1,4 +1,3 @@
-import { LocalizedCurrencyPipe } from '@core/i18n/localized-format.pipe';
 import { TranslateOptionsPipe } from '@core/i18n/translate-options.pipe';
 import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { NavigationHistoryService } from '@core/navigation/navigation-history.service';
@@ -63,7 +62,6 @@ const EMPTY_FILTERS: BalanceTransactionFilters = {
     FormsModule,
     TranslatePipe,
     TranslateOptionsPipe,
-    LocalizedCurrencyPipe,
     PageHeaderComponent,
     ButtonModule,
     DatePickerModule,

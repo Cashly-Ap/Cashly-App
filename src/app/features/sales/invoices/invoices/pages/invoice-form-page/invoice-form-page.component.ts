@@ -3,11 +3,7 @@ import { TranslationService } from '@core/i18n/translation.service';
 import { requiredFieldsMessage } from '@core/forms/utils/required-fields';
 import { deepEqual } from '@shared/utils/value-comparison';
 import { TranslateOptionsPipe } from '@core/i18n/translate-options.pipe';
-import {
-  LocalizedCurrencyPipe,
-  LocalizedDatePipe,
-  LocalizedNumberPipe,
-} from '@core/i18n/localized-format.pipe';
+import { LocalizedCurrencyPipe, LocalizedDatePipe } from '@core/i18n/localized-format.pipe';
 import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { NavigationHistoryService } from '@core/navigation/navigation-history.service';
 import {
@@ -74,7 +70,6 @@ import { PickerTriggerComponent } from '@shared/components/ui/picker-trigger/pic
     TranslatePipe,
     LocalizedDatePipe,
     LocalizedCurrencyPipe,
-    LocalizedNumberPipe,
     ReactiveFormsModule,
     ButtonModule,
     TextareaModule,
@@ -161,10 +156,7 @@ export class InvoiceFormPageComponent implements OnInit, OnDestroy {
     const total = this.total();
     if (!this.isCreditPayment() || total <= 0) return null;
     const status = this.creditStatusByCustomer()[customerId];
-    if (
-      !status ||
-      status.availableCredit >= total
-    ) {
+    if (!status || status.availableCredit >= total) {
       return null;
     }
     return this.buildCreditWarning(status, total);

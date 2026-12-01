@@ -51,7 +51,6 @@ import { SupplierPurchaseDebt } from '@features/finance/treasury/payables/models
 import { PanelCardComponent } from '@shared/components/ui/panel-card/panel-card.component';
 import { listAction } from '@shared/components/list/list-action-builders';
 import { PaginatorComponent } from '@shared/components/ui/paginator/paginator.component';
-import { CancelButtonComponent } from '@shared/components/ui/cancel-button/cancel-button.component';
 import {
   BalanceMovementDialogComponent,
   BalanceMovementSubmit,
@@ -91,7 +90,6 @@ interface StatusFilterOption {
     TextareaModule,
     FormsModule,
     ReactiveFormsModule,
-    CancelButtonComponent,
     BalanceMovementDialogComponent,
   ],
   templateUrl: './supplier-debt-dialog.component.html',
