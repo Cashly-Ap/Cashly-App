@@ -15,6 +15,7 @@ import { FormsModule } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { SelectModule } from 'primeng/select';
+import { MultiSelectModule } from 'primeng/multiselect';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import { CategoryApplicationService } from '@features/catalog/categories/services/application/category-application.service';
 import { WarehouseApplicationService } from '@features/inventory/warehouses/services/application/warehouse-application.service';
@@ -36,6 +37,7 @@ import { ReportPdfModalComponent } from '@shared/components/ui/report-pdf-modal/
     ButtonModule,
     InputTextModule,
     SelectModule,
+    MultiSelectModule,
     ProgressSpinnerModule,
     SearchFieldComponent,
   ],
@@ -48,11 +50,14 @@ export class CatalogPdfModalComponent {
   readonly visible = input(false);
   readonly visibleChange = output<boolean>();
   readonly onGeneratePdf = output<CatalogPdfFilters>();
+  readonly onGenerateExcel = output<CatalogPdfFilters>();
 
   readonly search = signal('');
-  readonly categoryId = signal<string | null>(null);
-  readonly warehouseId = signal<string | null>(null);
+  readonly categoryIds = signal<string[]>([]);
+  readonly warehouseIds = signal<string[]>([]);
+  readonly showStock = signal<boolean>(true);
   readonly withStock = signal<boolean | null>(null);
+  readonly lowStock = signal<boolean | null>(null);
   readonly loading = signal(false);
 
   readonly stockOptions = [
@@ -61,17 +66,25 @@ export class CatalogPdfModalComponent {
     { value: false, label: 'Sin Stock' },
   ];
 
-  readonly categoryOptions = computed(() => [
-    { value: null, label: 'Todas las categorías' },
-    ...this.categoryService.categories().map((c) => ({ value: c.id, label: c.name })),
-  ]);
+  readonly lowStockOptions = [
+    { value: null, label: 'Todos' },
+    { value: true, label: 'Solo existencia mínima' },
+  ];
 
-  readonly warehouseOptions = computed(() => [
-    { value: null, label: 'Todos los almacenes' },
-    ...this.warehouseService
+  readonly showStockOptions = [
+    { value: true, label: 'Mostrar stock' },
+    { value: false, label: 'No mostrar stock' },
+  ];
+
+  readonly categoryOptions = computed(() =>
+    this.categoryService.categories().map((c) => ({ value: c.id, label: c.name })),
+  );
+
+  readonly warehouseOptions = computed(() =>
+    this.warehouseService
       .simpleWarehouses()
       .map((w) => ({ value: w.id, label: `${w.name} (${w.state})` })),
-  ]);
+  );
 
   loadFilters(): void {
     const needsCategories = this.categoryService.categories().length === 0;
@@ -95,12 +108,25 @@ export class CatalogPdfModalComponent {
     this.visibleChange.emit(false);
   }
 
+  generateExcel(): void {
+    this.onGenerateExcel.emit({
+      search: this.search() || undefined,
+      categoryIds: this.categoryIds().length ? this.categoryIds() : undefined,
+      warehouseIds: this.warehouseIds().length ? this.warehouseIds() : undefined,
+      withStock: this.withStock() ?? undefined,
+      lowStock: this.lowStock() ?? undefined,
+      showStock: this.showStock(),
+    });
+  }
+
   generatePdf(): void {
     this.onGeneratePdf.emit({
       search: this.search() || undefined,
-      categoryId: this.categoryId() ?? undefined,
-      warehouseId: this.warehouseId() ?? undefined,
+      categoryIds: this.categoryIds().length ? this.categoryIds() : undefined,
+      warehouseIds: this.warehouseIds().length ? this.warehouseIds() : undefined,
+      showStock: this.showStock(),
       withStock: this.withStock() ?? undefined,
+      lowStock: this.lowStock() ?? undefined,
     });
   }
 }

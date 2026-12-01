@@ -8,6 +8,7 @@ import { CatalogPdfFilters } from '@features/catalog/products/reporting/models/i
 import { CommercialCatalogPdfFilters } from '@features/catalog/products/reporting/models/interfaces/commercial-catalog-pdf-filters.interface';
 import { PdfBlobViewerService } from '@shared/services/pdf-blob-viewer.service';
 import { ReportActionService } from '@shared/services/report-action.service';
+import { FileDownloadHelper } from '@shared/utils/file-download.helper';
 
 @Component({
   selector: 'app-catalog-report-action',
@@ -29,6 +30,12 @@ export class CatalogReportActionComponent {
       .downloadPdf(filters)
       .pipe(finalize(() => this.viewer.loading.set(false)))
       .subscribe({ next: (blob) => this.viewer.open(blob, 'Reporte de Productos') });
+  }
+
+  catalogExcel(filters: CatalogPdfFilters): void {
+    this.catalogApi.downloadExcel(filters).subscribe({
+      next: (blob) => FileDownloadHelper.downloadFromBlob(blob, 'reporte-productos.xlsx'),
+    });
   }
 
   commercial(filters: CommercialCatalogPdfFilters): void {

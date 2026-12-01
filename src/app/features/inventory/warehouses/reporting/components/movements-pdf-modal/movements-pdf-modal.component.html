@@ -15,13 +15,30 @@
         <label class="text-sm font-medium text-surface-700 dark:text-surface-300">{{
           'inventory.warehouses.warehouse' | translate
         }}</label>
-        <p-select
+        <p-multiSelect
           [options]="warehouseOptions() | translateOptions: true"
-          [(ngModel)]="warehouseId"
+          [(ngModel)]="warehouseIds"
           optionLabel="label"
           optionValue="value"
           appendTo="body"
+          display="chip"
           [placeholder]="'inventory.warehouses.allWarehouses' | translate"
+          styleClass="w-full"
+        />
+      </div>
+
+      <div class="flex flex-col gap-1">
+        <label class="text-sm font-medium text-surface-700 dark:text-surface-300">{{
+          'finance.billing.invoices.category' | translate
+        }}</label>
+        <p-multiSelect
+          [options]="categoryOptions() | translateOptions: true"
+          [(ngModel)]="categoryIds"
+          optionLabel="label"
+          optionValue="value"
+          appendTo="body"
+          display="chip"
+          [placeholder]="'finance.billing.invoices.allCategories' | translate"
           styleClass="w-full"
         />
       </div>
@@ -74,7 +91,7 @@
       <p-button
         [appPermissionModule]="'INVENTORY_WAREHOUSES'"
         [appPermission]="'EXPORT'"
-        [label]="'finance.treasury.cashregister.excel' | translate"
+        [label]="'inventory.warehouses.viewExcel' | translate"
         icon="pi pi-file-excel"
         (onClick)="generateExcel()"
         severity="success"

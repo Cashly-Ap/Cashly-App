@@ -26,12 +26,13 @@
         <label class="text-sm font-medium text-surface-700 dark:text-surface-300">{{
           'finance.billing.invoices.category' | translate
         }}</label>
-        <p-select
+        <p-multiSelect
           [options]="categoryOptions() | translateOptions: true"
-          [(ngModel)]="categoryId"
+          [(ngModel)]="categoryIds"
           optionLabel="label"
           optionValue="value"
           appendTo="body"
+          display="chip"
           [placeholder]="'finance.billing.invoices.allCategories' | translate"
           styleClass="w-full"
         />
@@ -53,6 +54,36 @@
         <small class="text-surface-500 dark:text-surface-400">
           {{ 'catalog.products.optionalIfNoneIsSelectedTheCatalogWillNotShowPrices' | translate }}
         </small>
+      </div>
+
+      <div class="flex flex-col gap-1">
+        <label class="text-sm font-medium text-surface-700 dark:text-surface-300">{{
+          'inventory.warehouses.warehouse' | translate
+        }}</label>
+        <p-multiSelect
+          [options]="warehouseOptions() | translateOptions: true"
+          [(ngModel)]="warehouseIds"
+          optionLabel="label"
+          optionValue="value"
+          appendTo="body"
+          display="chip"
+          [placeholder]="'inventory.warehouses.allWarehouses' | translate"
+          styleClass="w-full"
+        />
+      </div>
+
+      <div class="flex flex-col gap-1">
+        <label class="text-sm font-medium text-surface-700 dark:text-surface-300">
+          {{ 'inventory.warehouses.stock' | translate }}
+        </label>
+        <p-select
+          [options]="showStockOptions | translateOptions"
+          [(ngModel)]="showStock"
+          optionLabel="label"
+          optionValue="value"
+          appendTo="body"
+          styleClass="w-full"
+        />
       </div>
 
       <div class="flex flex-col gap-1">

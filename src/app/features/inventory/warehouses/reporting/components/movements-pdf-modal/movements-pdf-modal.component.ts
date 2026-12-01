@@ -14,6 +14,8 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
 import { SelectModule } from 'primeng/select';
+import { MultiSelectModule } from 'primeng/multiselect';
+import { CategoryApplicationService } from '@features/catalog/categories/services/application/category-application.service';
 import { DatePickerModule } from 'primeng/datepicker';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import { WarehouseApplicationService } from '@features/inventory/warehouses/services/application/warehouse-application.service';
@@ -33,6 +35,7 @@ import { ReportPdfModalComponent } from '@shared/components/ui/report-pdf-modal/
     FormsModule,
     ButtonModule,
     SelectModule,
+    MultiSelectModule,
     DatePickerModule,
     ProgressSpinnerModule,
   ],
@@ -40,13 +43,15 @@ import { ReportPdfModalComponent } from '@shared/components/ui/report-pdf-modal/
 })
 export class MovementsPdfModalComponent {
   private readonly warehouseService = inject(WarehouseApplicationService);
+  private readonly categoryService = inject(CategoryApplicationService);
 
   readonly visible = input(false);
   readonly visibleChange = output<boolean>();
   readonly onGeneratePdf = output<MovementsPdfFilters>();
   readonly onGenerateExcel = output<MovementsPdfFilters>();
 
-  readonly warehouseId = signal<string | null>(null);
+  readonly warehouseIds = signal<string[]>([]);
+  readonly categoryIds = signal<string[]>([]);
   readonly movementType = signal<string | null>(null);
   readonly from = signal<Date | null>(null);
   readonly to = signal<Date | null>(null);
@@ -62,22 +67,39 @@ export class MovementsPdfModalComponent {
     { value: 'COMPONENT_EXIT', label: 'Salida Componente' },
   ];
 
-  readonly warehouseOptions = computed(() => [
-    { value: null, label: 'Todos los almacenes' },
-    ...this.warehouseService
-      .simpleWarehouses()
-      .map((w) => ({ value: w.id, label: `${w.name} (${w.state})` })),
-  ]);
+  readonly warehouseOptions = computed(() =>
+    this.warehouseService.simpleWarehouses().map((w) => ({
+      value: w.id,
+      label: `${w.name} (${w.state})`,
+    })),
+  );
+
+  readonly categoryOptions = computed(() =>
+    this.categoryService.categories().map((c) => ({ value: c.id, label: c.name })),
+  );
 
   loadFilters(): void {
-    if (this.warehouseService.simpleWarehouses().length > 0) return;
+    const needsWarehouses = this.warehouseService.simpleWarehouses().length === 0;
+    const needsCategories = this.categoryService.categories().length === 0;
+    if (!needsWarehouses && !needsCategories) return;
     this.loading.set(true);
-    this.warehouseService.loadSimpleWarehouses().subscribe(() => this.loading.set(false));
+    let completed = 0;
+    const done = () => {
+      completed++;
+      if (completed >= Number(needsWarehouses) + Number(needsCategories)) {
+        this.loading.set(false);
+      }
+    };
+    if (needsWarehouses) this.warehouseService.loadSimpleWarehouses().subscribe({ next: done, error: done });
+    else completed++;
+    if (needsCategories) this.categoryService.loadAll({ size: 1000 }).subscribe({ next: done, error: done });
+    else completed++;
   }
 
   private buildFilters(): MovementsPdfFilters {
     return {
-      warehouseId: this.warehouseId() ?? undefined,
+      warehouseIds: this.warehouseIds().length ? this.warehouseIds() : undefined,
+      categoryIds: this.categoryIds().length ? this.categoryIds() : undefined,
       movementType: this.movementType() ?? undefined,
       from: this.from() ? formatDate(this.from()!) : undefined,
       to: this.to() ? formatDate(this.to()!) : undefined,

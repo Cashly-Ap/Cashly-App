@@ -14,6 +14,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
 import { SelectModule } from 'primeng/select';
+import { MultiSelectModule } from 'primeng/multiselect';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import { CategoryApplicationService } from '@features/catalog/categories/services/application/category-application.service';
 import { WarehouseApplicationService } from '@features/inventory/warehouses/services/application/warehouse-application.service';
@@ -33,6 +34,7 @@ import { ReportPdfModalComponent } from '@shared/components/ui/report-pdf-modal/
     FormsModule,
     ButtonModule,
     SelectModule,
+    MultiSelectModule,
     ProgressSpinnerModule,
   ],
   templateUrl: './stock-pdf-modal.component.html',
@@ -46,8 +48,8 @@ export class StockPdfModalComponent {
   readonly onGeneratePdf = output<StockPdfFilters>();
   readonly onGenerateExcel = output<StockPdfFilters>();
 
-  readonly warehouseId = signal<string | null>(null);
-  readonly categoryId = signal<string | null>(null);
+  readonly warehouseIds = signal<string[]>([]);
+  readonly categoryIds = signal<string[]>([]);
   readonly withStock = signal<boolean | null>(null);
   readonly lowStock = signal<boolean | null>(null);
   readonly loading = signal(false);
@@ -63,17 +65,16 @@ export class StockPdfModalComponent {
     { value: true, label: 'Stock Bajo' },
   ];
 
-  readonly categoryOptions = computed(() => [
-    { value: null, label: 'Todas las categorías' },
-    ...this.categoryService.categories().map((c) => ({ value: c.id, label: c.name })),
-  ]);
+  readonly categoryOptions = computed(() =>
+    this.categoryService.categories().map((c) => ({ value: c.id, label: c.name })),
+  );
 
-  readonly warehouseOptions = computed(() => [
-    { value: null, label: 'Todos los almacenes' },
-    ...this.warehouseService
-      .simpleWarehouses()
-      .map((w) => ({ value: w.id, label: `${w.name} (${w.state})` })),
-  ]);
+  readonly warehouseOptions = computed(() =>
+    this.warehouseService.simpleWarehouses().map((w) => ({
+      value: w.id,
+      label: `${w.name} (${w.state})`,
+    })),
+  );
 
   loadFilters(): void {
     const needsCategories = this.categoryService.categories().length === 0;
@@ -91,8 +92,8 @@ export class StockPdfModalComponent {
 
   private buildFilters(): StockPdfFilters {
     return {
-      warehouseId: this.warehouseId() ?? undefined,
-      categoryId: this.categoryId() ?? undefined,
+      warehouseIds: this.warehouseIds().length ? this.warehouseIds() : undefined,
+      categoryIds: this.categoryIds().length ? this.categoryIds() : undefined,
       withStock: this.withStock() ?? undefined,
       lowStock: this.lowStock() ?? undefined,
     };

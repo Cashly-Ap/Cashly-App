@@ -1,5 +1,5 @@
 <app-report-pdf-modal
-  titleKey="catalog.products.productCatalog"
+  titleKey="catalog.products.productsReport"
   width="500px"
   [visible]="visible()"
   (visibleChange)="visibleChange.emit($event)"
@@ -26,12 +26,13 @@
         <label class="text-sm font-medium text-surface-700 dark:text-surface-300">{{
           'finance.billing.invoices.category' | translate
         }}</label>
-        <p-select
+        <p-multiSelect
           [options]="categoryOptions() | translateOptions: true"
-          [(ngModel)]="categoryId"
+          [(ngModel)]="categoryIds"
           optionLabel="label"
           optionValue="value"
           appendTo="body"
+          display="chip"
           [placeholder]="'finance.billing.invoices.allCategories' | translate"
           styleClass="w-full"
         />
@@ -41,13 +42,14 @@
         <label class="text-sm font-medium text-surface-700 dark:text-surface-300">{{
           'inventory.warehouses.warehouse' | translate
         }}</label>
-        <p-select
+        <p-multiSelect
           [options]="warehouseOptions() | translateOptions: true"
-          [(ngModel)]="warehouseId"
+          [(ngModel)]="warehouseIds"
           optionLabel="label"
           optionValue="value"
           appendTo="body"
           [placeholder]="'inventory.warehouses.allWarehouses' | translate"
+          display="chip"
           styleClass="w-full"
         />
       </div>
@@ -65,10 +67,47 @@
           styleClass="w-full"
         />
       </div>
+
+      <div class="flex flex-col gap-1">
+        <label class="text-sm font-medium text-surface-700 dark:text-surface-300">{{
+          'catalog.products.minimumStock' | translate
+        }}</label>
+        <p-select
+          [options]="lowStockOptions | translateOptions"
+          [(ngModel)]="lowStock"
+          optionLabel="label"
+          optionValue="value"
+          appendTo="body"
+          styleClass="w-full"
+        />
+      </div>
+
+      <div class="flex flex-col gap-1">
+        <label class="text-sm font-medium text-surface-700 dark:text-surface-300">
+          {{ 'inventory.warehouses.stock' | translate }}
+        </label>
+        <p-select
+          [options]="showStockOptions | translateOptions"
+          [(ngModel)]="showStock"
+          optionLabel="label"
+          optionValue="value"
+          appendTo="body"
+          styleClass="w-full"
+        />
+      </div>
     </div>
   }
 
   <ng-container reportFooter>
+    <p-button
+      [appPermissionModule]="'CATALOG_PRODUCTS'"
+      [appPermission]="'EXPORT'"
+      [label]="'inventory.warehouses.viewExcel' | translate"
+      icon="pi pi-file-excel"
+      (onClick)="generateExcel()"
+      severity="success"
+      styleClass="p-button-outlined"
+    />
     <p-button
       [appPermissionModule]="'CATALOG_PRODUCTS'"
       [appPermission]="'EXPORT'"
