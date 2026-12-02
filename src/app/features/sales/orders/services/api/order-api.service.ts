@@ -40,6 +40,7 @@ export interface OrderFilters {
   action?: DocumentListAction;
   search?: string;
   status?: string;
+  statuses?: string[];
   dateFrom?: string;
   dateTo?: string;
   customerId?: string;
@@ -120,6 +121,9 @@ export class OrderApiService {
     if (filters?.action) params = params.set('action', filters.action);
     if (filters?.search) params = params.set('search', filters.search);
     if (filters?.status) params = params.set('status', filters.status);
+    if (filters?.statuses?.length) {
+      filters.statuses.forEach((status) => (params = params.append('status', status)));
+    }
     if (filters?.dateFrom) params = params.set('fromDate', filters.dateFrom);
     if (filters?.dateTo) params = params.set('toDate', filters.dateTo);
     if (filters?.customerId) params = params.set('customerId', filters.customerId);

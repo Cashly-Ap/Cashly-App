@@ -19,28 +19,24 @@
               <label for="balance-filter-from" class="text-xs font-medium text-surface-500">{{
                 'finance.billing.invoices.from' | translate
               }}</label>
-              <p-datepicker
+              <app-date-input
                 inputId="balance-filter-from"
                 [ngModel]="filterDateFrom()"
                 (ngModelChange)="filterDateFrom.set($event)"
-                [showIcon]="true"
                 dateFormat="dd/mm/yy"
                 [placeholder]="'finance.billing.invoices.startDate' | translate"
-                styleClass="w-full"
               />
             </div>
             <div class="flex flex-col gap-1">
               <label for="balance-filter-to" class="text-xs font-medium text-surface-500">{{
                 'finance.billing.invoices.to' | translate
               }}</label>
-              <p-datepicker
+              <app-date-input
                 inputId="balance-filter-to"
                 [ngModel]="filterDateTo()"
                 (ngModelChange)="filterDateTo.set($event)"
-                [showIcon]="true"
                 dateFormat="dd/mm/yy"
                 [placeholder]="'finance.billing.invoices.endDate' | translate"
-                styleClass="w-full"
               />
             </div>
           </div>

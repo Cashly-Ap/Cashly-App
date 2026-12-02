@@ -11,23 +11,17 @@
     </div>
   } @else {
     <div class="flex flex-col gap-4">
-      <div class="flex flex-col gap-2">
-        <label for="customer" class="text-sm font-medium">{{
-          'shared.customer' | translate
-        }}</label>
-        <p-select
-          id="customer"
-          [options]="customerOptions() | translateOptions: true"
-          [(ngModel)]="customerId"
-          optionLabel="label"
-          optionValue="value"
-          [placeholder]="'finance.treasury.cashregister.allCustomers' | translate"
-          [filter]="true"
-          [filterPlaceholder]="'partners.customers.searchCustomers' | translate"
-          styleClass="w-full"
-          appendTo="body"
-        />
-      </div>
+      <app-select
+        inputId="customer"
+        label="shared.customer"
+        [options]="customerOptions()"
+        [(ngModel)]="customerId"
+        optionLabel="label"
+        optionValue="value"
+        placeholder="finance.treasury.cashregister.allCustomers"
+        [filter]="true"
+        filterPlaceholder="partners.customers.searchCustomers"
+      />
 
       <div class="flex items-center gap-2">
         <p-checkbox

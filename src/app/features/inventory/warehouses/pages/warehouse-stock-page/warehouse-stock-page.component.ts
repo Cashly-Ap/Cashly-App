@@ -27,7 +27,6 @@ import {
   tap,
 } from 'rxjs';
 import { ButtonModule } from 'primeng/button';
-import { SelectModule } from 'primeng/select';
 import { PopoverModule } from 'primeng/popover';
 import { TooltipModule } from 'primeng/tooltip';
 import { ListFilterComponent, ListContainerComponent } from '@shared/components/list';
@@ -54,6 +53,7 @@ import { PanelCardComponent } from '@shared/components/ui/panel-card/panel-card.
 import { BackButtonComponent } from '@shared/components/ui/back-button/back-button.component';
 import { StatCardComponent } from '@shared/components/ui/stat-card/stat-card.component';
 import { PaginatorComponent } from '@shared/components/ui/paginator/paginator.component';
+import { SelectComponent } from '@shared/components/ui/selection/select/select.component';
 import { DataTableComponent } from '@shared/components/ui/data-table/data-table.component';
 
 @Component({
@@ -71,7 +71,7 @@ import { DataTableComponent } from '@shared/components/ui/data-table/data-table.
     LocalizedNumberPipe,
     FormsModule,
     ButtonModule,
-    SelectModule,
+    SelectComponent,
     PaginatorModule,
     PopoverModule,
     TooltipModule,

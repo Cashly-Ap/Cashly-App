@@ -229,12 +229,10 @@
               class="block text-sm font-semibold text-surface-700 dark:text-surface-300 mb-2"
               >{{ 'finance.billing.invoices.issueDate2' | translate }}</label
             >
-            <p-datepicker
+            <app-date-input
               inputId="issueDate"
               formControlName="issueDate"
               [dateFormat]="locale() === 'en-US' ? 'mm/dd/yy' : 'dd/mm/yy'"
-              [showIcon]="true"
-              styleClass="w-full"
             />
             @if (isCreditPayment() && !bulkMode()) {
               @if (dueDate(); as calculatedDueDate) {

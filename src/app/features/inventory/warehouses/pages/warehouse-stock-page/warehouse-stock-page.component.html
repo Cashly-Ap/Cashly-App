@@ -18,62 +18,46 @@
               (search)="onSearchChange($event)"
             />
             <app-list-filter [activeCount]="activeFilterCount()" (cleared)="clearFilters()">
-              <div class="flex flex-col gap-1.5">
-                <label for="stock-warehouse" class="text-xs font-medium text-surface-500">{{
-                  'inventory.warehouses.warehouse' | translate
-                }}</label>
-                <p-select
-                  inputId="stock-warehouse"
-                  [options]="warehouses()"
-                  optionLabel="name"
-                  optionValue="id"
-                  [ngModel]="warehouseId()"
-                  (ngModelChange)="onWarehouseChange($event)"
-                  [placeholder]="'inventory.warehouses.allWarehouses' | translate"
-                  [showClear]="true"
-                  [filter]="true"
-                  filterBy="name"
-                  styleClass="w-full"
-                  appendTo="body"
-                />
-              </div>
-              <div class="flex flex-col gap-1.5">
-                <label for="stock-category" class="text-xs font-medium text-surface-500">{{
-                  'finance.billing.invoices.category' | translate
-                }}</label>
-                <p-select
-                  inputId="stock-category"
-                  [options]="categories()"
-                  optionLabel="name"
-                  optionValue="id"
-                  [ngModel]="categoryId()"
-                  (ngModelChange)="onCategoryChange($event)"
-                  [placeholder]="'finance.billing.invoices.allCategories' | translate"
-                  [showClear]="true"
-                  [filter]="true"
-                  filterBy="name"
-                  styleClass="w-full"
-                  appendTo="body"
-                />
-              </div>
+              <app-select
+                inputId="stock-warehouse"
+                label="inventory.warehouses.warehouse"
+                [options]="warehouses()"
+                optionLabel="name"
+                optionValue="id"
+                [ngModel]="warehouseId()"
+                (ngModelChange)="onWarehouseChange($event)"
+                placeholder="inventory.warehouses.allWarehouses"
+                [showClear]="true"
+                [filter]="true"
+                filterBy="name"
+              />
+              <app-select
+                inputId="stock-category"
+                label="finance.billing.invoices.category"
+                [options]="categories()"
+                optionLabel="name"
+                optionValue="id"
+                [ngModel]="categoryId()"
+                (ngModelChange)="onCategoryChange($event)"
+                placeholder="finance.billing.invoices.allCategories"
+                [showClear]="true"
+                [filter]="true"
+                filterBy="name"
+              />
               <div
                 class="flex flex-col gap-2 border-t border-surface-200 pt-3 dark:border-surface-700"
               >
                 <span class="text-sm font-semibold">{{
                   'inventory.warehouses.view' | translate
                 }}</span>
-                <label for="stock-group-by" class="text-xs font-medium text-surface-500">{{
-                  'inventory.warehouses.groupBy' | translate
-                }}</label>
-                <p-select
+                <app-select
                   inputId="stock-group-by"
+                  label="inventory.warehouses.groupBy"
                   [options]="groupOptions | translateOptions"
                   optionLabel="label"
                   optionValue="value"
                   [ngModel]="groupBy()"
                   (ngModelChange)="onGroupByChange($event)"
-                  styleClass="w-full"
-                  appendTo="body"
                 />
               </div>
             </app-list-filter>
@@ -421,12 +405,12 @@
                     </td>
                     <td class="px-4 py-3 text-right font-mono">
                       {{ item.quantity | localizedNumber: '1.0-3' }}
-                            @if (isAtMinimum(item)) {
-                              <i
-                                class="pi pi-exclamation-triangle ml-1 text-xs text-red-500"
-                                title="Stock en mínimo"
-                              ></i>
-                            }
+                      @if (isAtMinimum(item)) {
+                        <i
+                          class="pi pi-exclamation-triangle ml-1 text-xs text-red-500"
+                          title="Stock en mínimo"
+                        ></i>
+                      }
                     </td>
                     <td class="px-4 py-3 text-right font-mono">
                       {{ item.minimumStock | localizedNumber: '1.0-3' }}
@@ -470,12 +454,12 @@
                     </dt>
                     <dd class="mt-1 font-mono text-sm">
                       {{ item.quantity | localizedNumber: '1.0-3' }}
-                            @if (isAtMinimum(item)) {
-                              <i
-                                class="pi pi-exclamation-triangle ml-1 text-xs text-red-500"
-                                title="Stock en mínimo"
-                              ></i>
-                            }
+                      @if (isAtMinimum(item)) {
+                        <i
+                          class="pi pi-exclamation-triangle ml-1 text-xs text-red-500"
+                          title="Stock en mínimo"
+                        ></i>
+                      }
                     </dd>
                   </div>
                   <div>

@@ -11,102 +11,74 @@
     </div>
   } @else {
     <div class="flex flex-col gap-4">
-      <div class="flex flex-col gap-2">
-        <label for="mode" class="text-sm font-medium">{{
-          'finance.billing.invoices.reportMode' | translate
-        }}</label>
-        <p-select
-          id="mode"
-          [options]="modeOptions | translateOptions"
-          [(ngModel)]="mode"
-          optionLabel="label"
-          optionValue="value"
-          styleClass="w-full"
-          appendTo="body"
-        />
-      </div>
+      <app-select
+        inputId="mode"
+        label="finance.billing.invoices.reportMode"
+        [options]="modeOptions | translateOptions"
+        [(ngModel)]="mode"
+        optionLabel="label"
+        optionValue="value"
+      />
 
       <div class="grid grid-cols-2 gap-4">
-        <div class="flex flex-col gap-2">
-          <label for="dateFrom" class="text-sm font-medium">{{
-            'finance.billing.invoices.from' | translate
-          }}</label>
-          <p-datepicker
-            id="dateFrom"
+        <div class="flex flex-col gap-1.5">
+          <label for="dateFrom" class="cashly-selection-label">
+            {{ 'finance.billing.invoices.from' | translate }}
+          </label>
+          <app-date-input
+            inputId="dateFrom"
             [(ngModel)]="dateFrom"
             [dateFormat]="locale() === 'en-US' ? 'mm/dd/yy' : 'dd/mm/yy'"
             [placeholder]="'finance.billing.invoices.startDate' | translate"
-            styleClass="w-full"
-            appendTo="body"
           />
         </div>
 
-        <div class="flex flex-col gap-2">
-          <label for="dateTo" class="text-sm font-medium">{{
-            'finance.billing.invoices.to' | translate
-          }}</label>
-          <p-datepicker
-            id="dateTo"
+        <div class="flex flex-col gap-1.5">
+          <label for="dateTo" class="cashly-selection-label">
+            {{ 'finance.billing.invoices.to' | translate }}
+          </label>
+          <app-date-input
+            inputId="dateTo"
             [(ngModel)]="dateTo"
             [dateFormat]="locale() === 'en-US' ? 'mm/dd/yy' : 'dd/mm/yy'"
             [placeholder]="'finance.billing.invoices.endDate' | translate"
-            styleClass="w-full"
-            appendTo="body"
           />
         </div>
       </div>
 
-      <div class="flex flex-col gap-2">
-        <label for="status" class="text-sm font-medium">{{
-          'sales.quotes.quoteStatus' | translate
-        }}</label>
-        <p-select
-          id="status"
-          [options]="statusOptions | translateOptions"
-          [(ngModel)]="status"
-          optionLabel="label"
-          optionValue="value"
-          [placeholder]="'finance.billing.invoices.allStatuses' | translate"
-          styleClass="w-full"
-          appendTo="body"
-        />
-      </div>
+      <app-select
+        inputId="status"
+        label="sales.quotes.quoteStatus"
+        [options]="statusOptions | translateOptions"
+        [(ngModel)]="status"
+        optionLabel="label"
+        optionValue="value"
+        placeholder="finance.billing.invoices.allStatuses"
+      />
 
-      <div class="flex flex-col gap-2">
-        <label for="product" class="text-sm font-medium">{{
-          'finance.billing.returns.product' | translate
-        }}</label>
-        <p-select
-          id="product"
-          [options]="productOptions() | translateOptions: true"
-          [(ngModel)]="productId"
-          optionLabel="label"
-          optionValue="value"
-          [placeholder]="'finance.billing.invoices.allProducts' | translate"
-          [filter]="true"
-          [filterPlaceholder]="'finance.billing.invoices.searchProducts' | translate"
-          styleClass="w-full"
-          appendTo="body"
-        />
-      </div>
+      <app-select
+        inputId="product"
+        label="finance.billing.returns.product"
+        [options]="productOptions()"
+        [(ngModel)]="productId"
+        optionLabel="label"
+        optionValue="value"
+        placeholder="finance.billing.invoices.allProducts"
+        [filter]="true"
+        filterPlaceholder="finance.billing.invoices.searchProducts"
+      />
 
-      <div class="flex flex-col gap-2">
-        <label for="category" class="text-sm font-medium">{{
-          'finance.billing.invoices.category' | translate
-        }}</label>
-        <p-select
-          id="category"
-          [options]="categoryOptions() | translateOptions: true"
-          [(ngModel)]="categoryId"
-          optionLabel="label"
-          optionValue="value"
-          [placeholder]="'finance.billing.invoices.allCategories' | translate"
-          [filter]="true"
-          [filterPlaceholder]="'finance.billing.invoices.searchCategories' | translate"
-          styleClass="w-full"
-          appendTo="body"
-        />
-      </div>
+      <app-select
+        inputId="category"
+        label="finance.billing.invoices.category"
+        [options]="categoryOptions()"
+        [(ngModel)]="categoryId"
+        optionLabel="label"
+        optionValue="value"
+        placeholder="finance.billing.invoices.allCategories"
+        [filter]="true"
+        filterPlaceholder="finance.billing.invoices.searchCategories"
+      />
     </div>
   }
 

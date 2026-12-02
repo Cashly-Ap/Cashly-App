@@ -19,7 +19,6 @@ import { InputIconModule } from 'primeng/inputicon';
 import { InputTextModule } from 'primeng/inputtext';
 import { PaginatorModule } from 'primeng/paginator';
 import { PopoverModule } from 'primeng/popover';
-import { SelectModule } from 'primeng/select';
 import { TableModule } from 'primeng/table';
 import { TooltipModule } from 'primeng/tooltip';
 import { ConfirmationService, MessageService, SortEvent } from 'primeng/api';
@@ -56,6 +55,7 @@ import { SubmitButtonComponent } from '@shared/components/ui/submit-button/submi
 import { PageHeaderComponent } from '@shared/components/ui/page-header/page-header.component';
 import { FilterFieldComponent } from '@shared/components/ui/filter-field/filter-field.component';
 import { PaginatorComponent } from '@shared/components/ui/paginator/paginator.component';
+import { SelectComponent } from '@shared/components/ui/selection/select/select.component';
 @Component({
   selector: 'app-warehouses-list-page',
   standalone: true,
@@ -77,7 +77,7 @@ import { PaginatorComponent } from '@shared/components/ui/paginator/paginator.co
     InputTextModule,
     PaginatorModule,
     PopoverModule,
-    SelectModule,
+    SelectComponent,
     TableModule,
     TooltipModule,
     ListActionButtonsComponent,

@@ -21,48 +21,44 @@
             />
             <app-list-filter [activeCount]="activeFilterCount()" (cleared)="clearFilters()">
               <app-filter-field labelKey="finance.billing.invoices.category">
-                <p-select
-                  [options]="categoryOptions() | translateOptions: true"
-                  [ngModel]="filterCategoryId()"
-                  (onChange)="onCategoryFilterChange($event.value)"
+                <app-multi-select
+                  [options]="categoryOptions()"
+                  [ngModel]="filterCategoryIds()"
+                  (ngModelChange)="onCategoryFilterChange($event)"
                   optionLabel="label"
                   optionValue="value"
-                  [placeholder]="'finance.billing.invoices.allCategories' | translate"
-                  styleClass="w-full"
+                  placeholder="finance.billing.invoices.allCategories"
+                  [maxSelectedLabels]="2"
                 />
               </app-filter-field>
               <app-filter-field labelKey="shared.type">
-                <p-select
+                <app-select
                   [options]="compositeFilterOptions | translateOptions"
                   [ngModel]="filterComposite()"
-                  (onChange)="onCompositeFilterChange($event.value)"
+                  (ngModelChange)="onCompositeFilterChange($event)"
                   optionLabel="label"
                   optionValue="value"
-                  [placeholder]="'finance.treasury.paymentmethods.all' | translate"
-                  styleClass="w-full"
+                  placeholder="finance.treasury.paymentmethods.all"
                 />
               </app-filter-field>
               <app-filter-field labelKey="catalog.products.minimumStock">
-                <p-select
+                <app-select
                   [options]="lowStockFilterOptions | translateOptions"
                   [ngModel]="filterLowStock()"
                   (ngModelChange)="onLowStockFilterChange($event)"
                   optionLabel="label"
                   optionValue="value"
-                  [placeholder]="'finance.treasury.paymentmethods.all' | translate"
-                  appendTo="body"
-                  styleClass="w-full"
+                  placeholder="finance.treasury.paymentmethods.all"
                 />
               </app-filter-field>
               <app-filter-field labelKey="finance.billing.invoices.status">
-                <p-select
+                <app-select
                   [options]="activeFilterOptions | translateOptions"
                   [ngModel]="filterActive()"
-                  (onChange)="onActiveFilterChange($event.value)"
+                  (ngModelChange)="onActiveFilterChange($event)"
                   optionLabel="label"
                   optionValue="value"
-                  [placeholder]="'finance.treasury.paymentmethods.all' | translate"
-                  styleClass="w-full"
+                  placeholder="finance.treasury.paymentmethods.all"
                 />
               </app-filter-field>
             </app-list-filter>
@@ -144,13 +140,12 @@
                       <div class="flex items-center justify-end gap-2">
                         <span class="font-semibold">{{ 'catalog.products.pve' | translate }}</span>
                         <div class="w-28">
-                          <p-select
+                          <app-select
                             [options]="priceTypeOptions() | translateOptions: true"
                             [ngModel]="selectedPriceTypeId()"
-                            (onChange)="selectedPriceTypeId.set($event.value)"
+                            (ngModelChange)="selectedPriceTypeId.set($event)"
                             optionLabel="label"
                             optionValue="value"
-                            styleClass="w-full text-sm font-semibold"
                           />
                         </div>
                       </div>
@@ -212,8 +207,7 @@
                     <td class="text-right">
                       <div class="font-medium">
                         {{
-                          getPvpForProduct(product)
-                            | localizedCurrency: 'USD' : 'symbol' : '1.2-2'
+                          getPvpForProduct(product) | localizedCurrency: 'USD' : 'symbol' : '1.2-2'
                         }}
                       </div>
                     </td>
@@ -266,13 +260,12 @@
               'catalog.products.showPriceBy' | translate
             }}</span>
             <div class="w-40">
-              <p-select
+              <app-select
                 [options]="priceTypeOptions() | translateOptions: true"
                 [ngModel]="selectedPriceTypeId()"
-                (onChange)="selectedPriceTypeId.set($event.value)"
+                (ngModelChange)="selectedPriceTypeId.set($event)"
                 optionLabel="label"
                 optionValue="value"
-                styleClass="w-full text-sm"
               />
             </div>
           </div>

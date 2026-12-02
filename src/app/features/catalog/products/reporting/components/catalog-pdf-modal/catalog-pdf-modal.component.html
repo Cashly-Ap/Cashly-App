@@ -11,10 +11,8 @@
     </div>
   } @else {
     <div class="flex flex-col gap-4 pt-2">
-      <div class="flex flex-col gap-1">
-        <label class="text-sm font-medium text-surface-700 dark:text-surface-300">{{
-          'catalog.products.search' | translate
-        }}</label>
+      <div class="flex flex-col gap-1.5">
+        <label class="cashly-selection-label">{{ 'catalog.products.search' | translate }}</label>
         <app-search-field
           [value]="search()"
           [placeholder]="'catalog.products.searchProducts' | translate"
@@ -22,65 +20,39 @@
         />
       </div>
 
-      <div class="flex flex-col gap-1">
-        <label class="text-sm font-medium text-surface-700 dark:text-surface-300">{{
-          'finance.billing.invoices.category' | translate
-        }}</label>
-        <p-multiSelect
-          [options]="categoryOptions() | translateOptions: true"
-          [(ngModel)]="categoryIds"
-          optionLabel="label"
-          optionValue="value"
-          appendTo="body"
-          display="chip"
-          [placeholder]="'finance.billing.invoices.allCategories' | translate"
-          styleClass="w-full"
-        />
-      </div>
+      <app-multi-select
+        label="finance.billing.invoices.category"
+        [options]="categoryOptions()"
+        [(ngModel)]="categoryIds"
+        optionLabel="label"
+        optionValue="value"
+        placeholder="finance.billing.invoices.allCategories"
+      />
 
-      <div class="flex flex-col gap-1">
-        <label class="text-sm font-medium text-surface-700 dark:text-surface-300">{{
-          'inventory.warehouses.warehouse' | translate
-        }}</label>
-        <p-multiSelect
-          [options]="warehouseOptions() | translateOptions: true"
-          [(ngModel)]="warehouseIds"
-          optionLabel="label"
-          optionValue="value"
-          appendTo="body"
-          [placeholder]="'inventory.warehouses.allWarehouses' | translate"
-          display="chip"
-          styleClass="w-full"
-        />
-      </div>
+      <app-multi-select
+        label="inventory.warehouses.warehouse"
+        [options]="warehouseOptions()"
+        [(ngModel)]="warehouseIds"
+        optionLabel="label"
+        optionValue="value"
+        placeholder="inventory.warehouses.allWarehouses"
+      />
 
-      <div class="flex flex-col gap-1">
-        <label class="text-sm font-medium text-surface-700 dark:text-surface-300">{{
-          'inventory.warehouses.availability' | translate
-        }}</label>
-        <p-select
-          [options]="stockOptions | translateOptions"
-          [(ngModel)]="withStock"
-          optionLabel="label"
-          optionValue="value"
-          appendTo="body"
-          styleClass="w-full"
-        />
-      </div>
+      <app-select
+        label="inventory.warehouses.availability"
+        [options]="stockOptions"
+        [(ngModel)]="withStock"
+        optionLabel="label"
+        optionValue="value"
+      />
 
-      <div class="flex flex-col gap-1">
-        <label class="text-sm font-medium text-surface-700 dark:text-surface-300">{{
-          'catalog.products.minimumStock' | translate
-        }}</label>
-        <p-select
-          [options]="lowStockOptions | translateOptions"
-          [(ngModel)]="lowStock"
-          optionLabel="label"
-          optionValue="value"
-          appendTo="body"
-          styleClass="w-full"
-        />
-      </div>
+      <app-select
+        label="catalog.products.minimumStock"
+        [options]="lowStockOptions"
+        [(ngModel)]="lowStock"
+        optionLabel="label"
+        optionValue="value"
+      />
     </div>
   }
 

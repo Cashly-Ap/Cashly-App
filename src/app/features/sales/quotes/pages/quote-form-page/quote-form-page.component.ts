@@ -15,7 +15,6 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
 import { TextareaModule } from 'primeng/textarea';
-import { DatePickerModule } from 'primeng/datepicker';
 import { MessageService } from 'primeng/api';
 import { FormContainerComponent } from '@core/forms/components/cards/form-container/form-container.component';
 import { FormHeaderComponent } from '@core/forms/components/headers/form-header/form-header.component';
@@ -45,7 +44,6 @@ import { PickerTriggerComponent } from '@shared/components/ui/picker-trigger/pic
     ReactiveFormsModule,
     ButtonModule,
     TextareaModule,
-    DatePickerModule,
     FormContainerComponent,
     FormHeaderComponent,
     FormActionsComponent,

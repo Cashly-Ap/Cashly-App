@@ -11,77 +11,57 @@
     </div>
   } @else {
     <div class="flex flex-col gap-4 pt-2">
-      <div class="flex flex-col gap-1">
-        <label class="text-sm font-medium text-surface-700 dark:text-surface-300">{{
-          'inventory.warehouses.warehouse' | translate
-        }}</label>
-        <p-multiSelect
-          [options]="warehouseOptions() | translateOptions: true"
-          [(ngModel)]="warehouseIds"
-          optionLabel="label"
-          optionValue="value"
-          appendTo="body"
-          display="chip"
-          [placeholder]="'inventory.warehouses.allWarehouses' | translate"
-          styleClass="w-full"
-        />
-      </div>
+      <app-multi-select
+        label="inventory.warehouses.warehouse"
+        [options]="warehouseOptions()"
+        [(ngModel)]="warehouseIds"
+        optionLabel="label"
+        optionValue="value"
+        placeholder="inventory.warehouses.allWarehouses"
+      />
 
-      <div class="flex flex-col gap-1">
-        <label class="text-sm font-medium text-surface-700 dark:text-surface-300">{{
-          'finance.billing.invoices.category' | translate
-        }}</label>
-        <p-multiSelect
-          [options]="categoryOptions() | translateOptions: true"
-          [(ngModel)]="categoryIds"
-          optionLabel="label"
-          optionValue="value"
-          appendTo="body"
-          display="chip"
-          [placeholder]="'finance.billing.invoices.allCategories' | translate"
-          styleClass="w-full"
-        />
-      </div>
+      <app-multi-select
+        label="finance.billing.invoices.category"
+        [options]="categoryOptions()"
+        [(ngModel)]="categoryIds"
+        optionLabel="label"
+        optionValue="value"
+        placeholder="finance.billing.invoices.allCategories"
+      />
 
-      <div class="flex flex-col gap-1">
-        <label class="text-sm font-medium text-surface-700 dark:text-surface-300">{{
-          'inventory.warehouses.movementType' | translate
-        }}</label>
-        <p-select
-          [options]="movementTypeOptions | translateOptions"
-          [(ngModel)]="movementType"
-          optionLabel="label"
-          optionValue="value"
-          appendTo="body"
-          [placeholder]="'finance.billing.invoices.allTypes' | translate"
-          styleClass="w-full"
-        />
-      </div>
+      <app-select
+        label="inventory.warehouses.movementType"
+        [options]="movementTypeOptions"
+        [(ngModel)]="movementType"
+        optionLabel="label"
+        optionValue="value"
+        placeholder="finance.billing.invoices.allTypes"
+      />
 
-      <div class="flex flex-col gap-1">
-        <label class="text-sm font-medium text-surface-700 dark:text-surface-300">{{
-          'finance.billing.invoices.from' | translate
-        }}</label>
-        <p-datepicker
-          [(ngModel)]="from"
-          dateFormat="dd/mm/yy"
-          [placeholder]="'finance.treasury.cashregister.selectStartDate' | translate"
-          styleClass="w-full"
-          appendTo="body"
-        />
-      </div>
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div class="flex flex-col gap-1.5">
+          <label for="movement-from" class="cashly-selection-label">
+            {{ 'finance.billing.invoices.from' | translate }}
+          </label>
+          <app-date-input
+            inputId="movement-from"
+            [(ngModel)]="from"
+            dateFormat="dd/mm/yy"
+            [placeholder]="'finance.treasury.cashregister.selectStartDate' | translate"
+          />
+        </div>
 
-      <div class="flex flex-col gap-1">
-        <label class="text-sm font-medium text-surface-700 dark:text-surface-300">{{
-          'finance.billing.invoices.to' | translate
-        }}</label>
-        <p-datepicker
-          [(ngModel)]="to"
-          dateFormat="dd/mm/yy"
-          [placeholder]="'finance.treasury.cashregister.selectEndDate' | translate"
-          styleClass="w-full"
-          appendTo="body"
-        />
+        <div class="flex flex-col gap-1.5">
+          <label for="movement-to" class="cashly-selection-label">
+            {{ 'finance.billing.invoices.to' | translate }}
+          </label>
+          <app-date-input
+            inputId="movement-to"
+            [(ngModel)]="to"
+            dateFormat="dd/mm/yy"
+            [placeholder]="'finance.treasury.cashregister.selectEndDate' | translate"
+          />
+        </div>
       </div>
     </div>
   }

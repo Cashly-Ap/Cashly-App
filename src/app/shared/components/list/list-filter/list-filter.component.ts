@@ -8,14 +8,14 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
-import { DatePickerModule } from 'primeng/datepicker';
 import { InputTextModule } from 'primeng/inputtext';
 import { Popover, PopoverModule } from 'primeng/popover';
-import { SelectModule } from 'primeng/select';
 import { TooltipModule } from 'primeng/tooltip';
 import { TranslateOptionsPipe } from '@core/i18n/translate-options.pipe';
 import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { ShortcutDirective } from '@core/shortcuts/shortcut.directive';
+import { DateInputComponent } from '@shared/components/ui/selection/date-input/date-input.component';
+import { SelectComponent } from '@shared/components/ui/selection/select/select.component';
 
 export type ListFilterFieldType = 'select' | 'text' | 'number' | 'date';
 
@@ -46,10 +46,10 @@ export interface ListFilterChange {
   imports: [
     FormsModule,
     ButtonModule,
-    DatePickerModule,
+    DateInputComponent,
     InputTextModule,
     PopoverModule,
-    SelectModule,
+    SelectComponent,
     TooltipModule,
     TranslateOptionsPipe,
     TranslatePipe,

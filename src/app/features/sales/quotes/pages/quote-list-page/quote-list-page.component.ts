@@ -21,12 +21,11 @@ import {
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { DatePickerModule } from 'primeng/datepicker';
 import { LanguageService } from '@core/i18n/language.service';
 import { ButtonModule } from 'primeng/button';
 import { TableModule } from 'primeng/table';
 import { InputTextModule } from 'primeng/inputtext';
-import { SelectModule } from 'primeng/select';
+import { MultiSelectComponent } from '@shared/components/ui/selection/multi-select/multi-select.component';
 import { PaginatorModule } from 'primeng/paginator';
 import { IconFieldModule } from 'primeng/iconfield';
 import { InputIconModule } from 'primeng/inputicon';
@@ -75,11 +74,13 @@ import { SubmitButtonComponent } from '@shared/components/ui/submit-button/submi
 import { PageHeaderComponent } from '@shared/components/ui/page-header/page-header.component';
 import { FilterFieldComponent } from '@shared/components/ui/filter-field/filter-field.component';
 import { PaginatorComponent } from '@shared/components/ui/paginator/paginator.component';
+import { DateInputComponent } from '@shared/components/ui/selection/date-input/date-input.component';
 @Component({
   selector: 'app-quote-list-page',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    DateInputComponent,
     PaginatorComponent,
     FilterFieldComponent,
     PageHeaderComponent,
@@ -92,11 +93,10 @@ import { PaginatorComponent } from '@shared/components/ui/paginator/paginator.co
     LocalizedCurrencyPipe,
     CommonModule,
     FormsModule,
-    DatePickerModule,
     ButtonModule,
     TableModule,
     InputTextModule,
-    SelectModule,
+    MultiSelectComponent,
     PaginatorModule,
     IconFieldModule,
     InputIconModule,
@@ -132,7 +132,7 @@ export class QuoteListPageComponent implements OnInit {
   readonly searchTerm = signal('');
   readonly first = signal(0);
   readonly rows = signal(10);
-  readonly filterStatus = signal('DRAFT');
+  readonly filterStatuses = signal<string[]>(['DRAFT']);
   readonly dateFrom = signal<Date | null>(null);
   readonly dateTo = signal<Date | null>(null);
 
@@ -154,7 +154,7 @@ export class QuoteListPageComponent implements OnInit {
 
   readonly activeFilterCount = computed(() => {
     let count = 0;
-    if (this.filterStatus() && this.filterStatus() !== 'DRAFT') count++;
+    if (this.filterStatuses().length > 0 && this.filterStatuses().join(',') !== 'DRAFT') count++;
     if (this.dateFrom()) count++;
     if (this.dateTo()) count++;
     return count;
@@ -205,10 +205,10 @@ export class QuoteListPageComponent implements OnInit {
     this.loadWithFilters();
   }
 
-  onStatusFilterChange(value: string | null): void {
-    const normalized = value ?? 'DRAFT';
-    if (normalized === this.filterStatus()) return;
-    this.filterStatus.set(normalized);
+  onStatusFilterChange(value: string[] | null): void {
+    const normalized = value ?? [];
+    if (normalized.join(',') === this.filterStatuses().join(',')) return;
+    this.filterStatuses.set(normalized);
     this.first.set(0);
     this.loadWithFilters();
   }
@@ -226,7 +226,7 @@ export class QuoteListPageComponent implements OnInit {
   }
 
   clearFilters(): void {
-    this.filterStatus.set('DRAFT');
+    this.filterStatuses.set(['DRAFT']);
     this.dateFrom.set(null);
     this.dateTo.set(null);
     this.first.set(0);
@@ -388,7 +388,9 @@ export class QuoteListPageComponent implements OnInit {
     const filters: QuoteFilters = {};
     if (this.navigationAction()) filters.action = this.navigationAction();
     if (this.searchTerm()) filters.search = this.searchTerm();
-    if (!this.navigationAction() && this.filterStatus()) filters.status = this.filterStatus();
+    if (!this.navigationAction() && this.filterStatuses().length > 0) {
+      filters.statuses = this.filterStatuses();
+    }
     const dateFrom = this.toDateParameter(this.dateFrom());
     const dateTo = this.toDateParameter(this.dateTo());
     if (dateFrom) filters.dateFrom = dateFrom;

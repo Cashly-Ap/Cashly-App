@@ -80,24 +80,21 @@
 
           @switch (field.type) {
             @case ('select') {
-              <p-select
+              <app-select
                 [options]="fieldOptions(field) | translateOptions"
                 [ngModel]="fieldValue(field)"
                 optionLabel="label"
                 optionValue="value"
                 [placeholder]="field.placeholderKey ? (field.placeholderKey | translate) : ''"
-                styleClass="w-full"
-                (onChange)="changeField(field, $event.value)"
+                (ngModelChange)="changeField(field, $event)"
               />
             }
             @case ('date') {
-              <p-datePicker
+              <app-date-input
                 [ngModel]="fieldDate(field)"
-                [showIcon]="true"
                 [dateFormat]="dateFormat()"
-                [placeholder]="field.placeholderKey ? (field.placeholderKey | translate) : ''"
-                styleClass="w-full"
-                (onSelect)="changeDate(field, $event)"
+                [placeholder]="field.placeholderKey ?? ''"
+                (ngModelChange)="changeDate(field, $event)"
               />
             }
             @case ('number') {

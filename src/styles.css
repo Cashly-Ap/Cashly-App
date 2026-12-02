@@ -942,3 +942,356 @@ app-user-avatar .p-avatar img {
     transform: none !important;
   }
 }
+
+.cashly-selection-label {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--cashly-muted);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.cashly-selection-label .pi {
+  font-size: 0.75rem;
+  color: var(--cashly-muted);
+}
+
+.cashly-selection-hint {
+  color: var(--cashly-muted);
+  font-size: 0.75rem;
+  line-height: 1.35;
+}
+
+.cashly-selection-error {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: #dc2626;
+  font-size: 0.75rem;
+  line-height: 1.35;
+}
+
+.my-app-dark .cashly-selection-error {
+  color: #f87171;
+}
+
+.cashly-select.p-select,
+.cashly-select.p-inputwrapper,
+.cashly-multi-select.p-multiselect,
+.cashly-multi-select.p-inputwrapper {
+  width: 100%;
+  min-height: 2.75rem;
+  background: var(--cashly-panel);
+  border: 1px solid var(--cashly-line);
+  border-radius: 14px;
+  box-shadow: none;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.cashly-select.p-select:not(.p-disabled):hover,
+.cashly-multi-select.p-multiselect:not(.p-disabled):hover {
+  border-color: color-mix(in srgb, var(--cashly-ink) 28%, var(--cashly-line));
+}
+
+.cashly-select.p-select:focus-within,
+.cashly-multi-select.p-multiselect:focus-within,
+.cashly-select.p-select.p-focus,
+.cashly-multi-select.p-multiselect.p-focus {
+  border-color: var(--cashly-ink);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--cashly-ink) 10%, transparent);
+}
+
+.cashly-select.p-select .p-select-label,
+.cashly-multi-select.p-multiselect .p-multiselect-label {
+  padding: 0.6rem 0.75rem;
+  color: var(--cashly-ink);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.cashly-select.p-select .p-select-label.p-placeholder,
+.cashly-multi-select.p-multiselect .p-multiselect-label.p-placeholder,
+.cashly-multi-select.p-multiselect .p-multiselect-label-empty {
+  color: var(--cashly-muted);
+  opacity: 1;
+}
+
+.cashly-multi-select.p-multiselect .p-multiselect-label {
+  display: flex;
+  min-height: 2.75rem;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.35rem 0.5rem;
+}
+
+.cashly-select.p-select .p-select-dropdown,
+.cashly-multi-select.p-multiselect .p-multiselect-dropdown {
+  width: 2.6rem !important;
+  min-width: 2.6rem !important;
+  color: var(--cashly-muted);
+  background: transparent;
+}
+
+.cashly-select.p-select .p-select-dropdown svg,
+.cashly-multi-select.p-multiselect .p-multiselect-dropdown svg {
+  width: 0.95rem !important;
+  height: 0.95rem !important;
+}
+
+.cashly-select.p-select .p-select-dropdown .pi,
+.cashly-multi-select.p-multiselect .p-multiselect-dropdown .pi {
+  font-size: 0.75rem;
+}
+
+.cashly-select.p-select .p-select-clear-icon,
+.cashly-multi-select.p-multiselect .p-multiselect-clear-icon {
+  color: var(--cashly-muted);
+  font-size: 0.75rem;
+}
+
+.cashly-multi-select.p-multiselect .p-multiselect-label .p-chip {
+  gap: 0.3rem;
+  padding: 0.15rem 0.5rem;
+  background: var(--p-surface-100);
+  border: 1px solid var(--cashly-line);
+  border-radius: 999px;
+  color: var(--cashly-ink);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  line-height: 1.5;
+}
+
+.my-app-dark .cashly-multi-select.p-multiselect .p-multiselect-label .p-chip {
+  background: var(--p-surface-800);
+}
+
+.cashly-multi-select.p-multiselect .p-multiselect-label .p-chip .p-chip-remove-icon {
+  width: 0.7rem;
+  height: 0.7rem;
+  margin-left: 0.1rem;
+  color: var(--cashly-muted);
+  transition: color 120ms ease;
+}
+
+.cashly-multi-select.p-multiselect .p-multiselect-label .p-chip .p-chip-remove-icon:hover {
+  color: var(--cashly-ink);
+}
+
+.cashly-selection-panel.p-select-overlay,
+.cashly-selection-panel.p-multiselect-overlay {
+  padding: 0.35rem;
+  background: var(--cashly-panel);
+  border: 1px solid var(--cashly-line);
+  border-radius: 18px;
+  box-shadow: 0 24px 48px -16px rgba(0, 0, 0, 0.28);
+}
+
+.my-app-dark .cashly-selection-panel.p-select-overlay,
+.my-app-dark .cashly-selection-panel.p-multiselect-overlay {
+  box-shadow: 0 24px 48px -16px rgba(0, 0, 0, 0.65);
+}
+
+.cashly-selection-panel .p-select-list,
+.cashly-selection-panel .p-multiselect-list {
+  padding: 0.1rem;
+}
+
+.cashly-selection-panel .p-select-option,
+.cashly-selection-panel .p-multiselect-option {
+  margin: 0.1rem 0;
+  padding: 0.55rem 0.65rem;
+  border-radius: 11px;
+  color: var(--cashly-ink);
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  transition: background 120ms ease;
+}
+
+.cashly-selection-panel .p-select-option:hover,
+.cashly-selection-panel .p-select-option.p-focus,
+.cashly-selection-panel .p-multiselect-option:hover,
+.cashly-selection-panel .p-multiselect-option.p-focus {
+  background: var(--p-surface-100);
+  color: var(--cashly-ink);
+}
+
+.my-app-dark .cashly-selection-panel .p-select-option:hover,
+.my-app-dark .cashly-selection-panel .p-select-option.p-focus,
+.my-app-dark .cashly-selection-panel .p-multiselect-option:hover,
+.my-app-dark .cashly-selection-panel .p-multiselect-option.p-focus {
+  background: var(--p-surface-800);
+}
+
+.cashly-selection-panel .p-select-option.p-select-option-selected,
+.cashly-selection-panel .p-multiselect-option.p-multiselect-option-selected {
+  background: var(--p-surface-100);
+  color: var(--cashly-ink);
+  font-weight: 600;
+}
+
+.my-app-dark .cashly-selection-panel .p-select-option.p-select-option-selected,
+.my-app-dark .cashly-selection-panel .p-multiselect-option.p-multiselect-option-selected {
+  background: var(--p-surface-800);
+}
+
+.cashly-selection-panel .p-select-header,
+.cashly-selection-panel .p-multiselect-header {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.25rem;
+  padding: 0.4rem 0.5rem 0.65rem;
+  border-bottom: 1px solid var(--cashly-line);
+}
+
+.cashly-selection-panel .p-select-filter,
+.cashly-selection-panel .p-multiselect-filter {
+  width: 100%;
+  padding: 0.5rem 0.65rem !important;
+  background: transparent !important;
+  border: 1px solid var(--cashly-line) !important;
+  border-radius: 10px !important;
+  color: var(--cashly-ink) !important;
+  font-size: 0.8125rem;
+}
+
+.cashly-selection-panel .p-checkbox-box {
+  width: 1.05rem;
+  height: 1.05rem;
+  border: 1px solid color-mix(in srgb, var(--cashly-ink) 30%, var(--cashly-line));
+  border-radius: 5px;
+  background: transparent;
+}
+
+.cashly-selection-panel .p-checkbox-checked .p-checkbox-box {
+  background: var(--cashly-ink);
+  border-color: var(--cashly-ink);
+  color: var(--cashly-panel);
+}
+
+.cashly-selection-panel .p-checkbox-icon {
+  width: 0.7rem;
+  height: 0.7rem;
+}
+
+.cashly-selection-panel .p-select-empty-message,
+.cashly-selection-panel .p-multiselect-empty-message {
+  padding: 0.75rem;
+  color: var(--cashly-muted);
+  font-size: 0.8125rem;
+  text-align: center;
+}
+
+.cashly-date.p-datepicker {
+  width: 100%;
+}
+
+.cashly-date .p-datepicker-input {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.6rem 0.75rem;
+  background: var(--cashly-panel);
+  border: 1px solid var(--cashly-line);
+  border-radius: 14px;
+  color: var(--cashly-ink);
+  font-size: 0.8125rem;
+  box-shadow: none;
+}
+
+.cashly-date .p-datepicker-input:enabled:hover {
+  border-color: color-mix(in srgb, var(--cashly-ink) 28%, var(--cashly-line));
+}
+
+.cashly-date .p-datepicker-input:enabled:focus {
+  border-color: var(--cashly-ink);
+  box-shadow: none;
+}
+
+.cashly-date .p-datepicker-dropdown {
+  width: 2.75rem;
+  min-width: 2.75rem;
+  padding: 0 0.75rem;
+  background: var(--cashly-panel);
+  border: 1px solid var(--cashly-line);
+  border-left: 0;
+  border-radius: 0 14px 14px 0;
+  color: var(--cashly-muted);
+}
+
+.cashly-date .p-datepicker-dropdown:hover {
+  color: var(--cashly-ink);
+  background: var(--p-surface-100);
+}
+
+.my-app-dark .cashly-date .p-datepicker-dropdown:hover {
+  background: var(--p-surface-800);
+}
+
+.cashly-date .p-datepicker-dropdown svg {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+.cashly-date:focus-within .p-datepicker-input {
+  border-color: var(--cashly-ink);
+}
+
+.cashly-date-panel.p-datepicker-panel {
+  padding: 0.5rem;
+  background: var(--cashly-panel);
+  border: 1px solid var(--cashly-line);
+  border-radius: 18px;
+  box-shadow: 0 24px 48px -16px rgba(0, 0, 0, 0.28);
+}
+
+.my-app-dark .cashly-date-panel.p-datepicker-panel {
+  box-shadow: 0 24px 48px -16px rgba(0, 0, 0, 0.65);
+}
+
+.p-select:not(.cashly-select),
+.p-multiselect:not(.cashly-multi-select) {
+  min-height: 2.75rem;
+  background: var(--cashly-panel);
+  border: 1px solid var(--cashly-line);
+  border-radius: 14px;
+  box-shadow: none;
+}
+
+.p-select:not(.cashly-select):not(.p-disabled):hover,
+.p-multiselect:not(.cashly-multi-select):not(.p-disabled):hover {
+  border-color: color-mix(in srgb, var(--cashly-ink) 28%, var(--cashly-line));
+}
+
+.p-select:not(.cashly-select):focus-within,
+.p-multiselect:not(.cashly-multi-select):focus-within {
+  border-color: var(--cashly-ink);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--cashly-ink) 10%, transparent);
+}
+
+.p-select-overlay:not(.cashly-selection-panel),
+.p-multiselect-overlay:not(.cashly-selection-panel) {
+  padding: 0.35rem;
+  background: var(--cashly-panel);
+  border: 1px solid var(--cashly-line);
+  border-radius: 18px;
+  box-shadow: 0 24px 48px -16px rgba(0, 0, 0, 0.28);
+}
+
+.p-paginator .p-select {
+  min-height: 2rem;
+  height: 2rem;
+  border-radius: 10px;
+}
+
+.p-paginator .p-select .p-select-label {
+  padding: 0.2rem 0.5rem;
+  font-size: 0.8125rem;
+}

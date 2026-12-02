@@ -18,7 +18,6 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MessageService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
-import { DatePickerModule } from 'primeng/datepicker';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { InputTextModule } from 'primeng/inputtext';
 import { PopoverModule } from 'primeng/popover';
@@ -62,10 +61,12 @@ const EMPTY_FILTERS: BalanceTransactionFilters = {
 import { ListFilterComponent } from '@shared/components/list/list-filter/list-filter.component';
 import { PanelCardComponent } from '@shared/components/ui/panel-card/panel-card.component';
 import { BackButtonComponent } from '@shared/components/ui/back-button/back-button.component';
+import { DateInputComponent } from '@shared/components/ui/selection/date-input/date-input.component';
 @Component({
   selector: 'app-customer-balance-page',
   standalone: true,
   imports: [
+    DateInputComponent,
     BackButtonComponent,
     PanelCardComponent,
     ListFilterComponent,
@@ -76,7 +77,6 @@ import { BackButtonComponent } from '@shared/components/ui/back-button/back-butt
     FormsModule,
     PageHeaderComponent,
     ButtonModule,
-    DatePickerModule,
     InputNumberModule,
     InputTextModule,
     PopoverModule,

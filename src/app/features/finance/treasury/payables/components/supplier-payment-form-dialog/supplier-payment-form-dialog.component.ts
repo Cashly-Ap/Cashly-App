@@ -24,7 +24,6 @@ import {
 import { ModalComponent } from '@shared/components/ui/modal/modal.component';
 import { ButtonModule } from 'primeng/button';
 import { InputNumberModule } from 'primeng/inputnumber';
-import { DatePickerModule } from 'primeng/datepicker';
 import { SelectModule } from 'primeng/select';
 import { InputTextModule } from 'primeng/inputtext';
 import { of } from 'rxjs';
@@ -34,6 +33,7 @@ import { SupplierPurchaseDebt } from '@features/finance/treasury/payables/models
 import { PayPurchaseRequest } from '@features/finance/treasury/payables/models/interfaces/payment-request.interface';
 import { CancelButtonComponent } from '@shared/components/ui/cancel-button/cancel-button.component';
 import { SubmitButtonComponent } from '@shared/components/ui/submit-button/submit-button.component';
+import { DateInputComponent } from '@shared/components/ui/selection/date-input/date-input.component';
 
 export type PaymentFormMode = 'single' | 'all' | 'partial' | 'validation';
 
@@ -51,6 +51,7 @@ export interface PaymentMethodOption {
   selector: 'app-supplier-payment-form-dialog',
   standalone: true,
   imports: [
+    DateInputComponent,
     SubmitButtonComponent,
     CancelButtonComponent,
     TranslatePipe,
@@ -58,7 +59,6 @@ export interface PaymentMethodOption {
     ModalComponent,
     ButtonModule,
     InputNumberModule,
-    DatePickerModule,
     SelectModule,
     InputTextModule,
     FormsModule,

@@ -1,4 +1,3 @@
-import { TranslateOptionsPipe } from '@core/i18n/translate-options.pipe';
 import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { PermissionDirective } from '@features/platform/auth/authorization/directives/permission.directive';
 import {
@@ -14,32 +13,31 @@ import {
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
-import { SelectModule } from 'primeng/select';
-import { MultiSelectModule } from 'primeng/multiselect';
 import { CategoryApplicationService } from '@features/catalog/categories/services/application/category-application.service';
-import { DatePickerModule } from 'primeng/datepicker';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import { WarehouseApplicationService } from '@features/inventory/warehouses/services/application/warehouse-application.service';
 import { MovementsPdfFilters } from '@features/inventory/warehouses/reporting/models/interfaces/movements-pdf-filters.interface';
 
 import { LoadingSpinnerComponent } from '@shared/components/ui/loading-spinner/loading-spinner.component';
 import { ReportPdfModalComponent } from '@shared/components/ui/report-pdf-modal/report-pdf-modal.component';
+import { MultiSelectComponent } from '@shared/components/ui/selection/multi-select/multi-select.component';
+import { SelectComponent } from '@shared/components/ui/selection/select/select.component';
+import { DateInputComponent } from '@shared/components/ui/selection/date-input/date-input.component';
 @Component({
   selector: 'app-movements-pdf-modal',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    DateInputComponent,
     ReportPdfModalComponent,
     LoadingSpinnerComponent,
-    TranslateOptionsPipe,
+    MultiSelectComponent,
+    SelectComponent,
     TranslatePipe,
     PermissionDirective,
     CommonModule,
     FormsModule,
     ButtonModule,
-    SelectModule,
-    MultiSelectModule,
-    DatePickerModule,
     ProgressSpinnerModule,
   ],
   templateUrl: './movements-pdf-modal.component.html',

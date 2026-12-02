@@ -12,9 +12,6 @@ import { Subject, debounceTime } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { ModalComponent } from '@shared/components/ui/modal/modal.component';
 import { ButtonModule } from 'primeng/button';
-import { SelectModule } from 'primeng/select';
-import { MultiSelectModule } from 'primeng/multiselect';
-import { DatePickerModule } from 'primeng/datepicker';
 import { TooltipModule } from 'primeng/tooltip';
 import { PaginatorState } from 'primeng/paginator';
 import { TranslatePipe } from '@core/i18n/translate.pipe';
@@ -25,10 +22,12 @@ import { EmptyStateComponent } from '@shared/components/ui/empty-state/empty-sta
 import { PaginatorComponent } from '@shared/components/ui/paginator/paginator.component';
 import { FilterFieldComponent } from '@shared/components/ui/filter-field/filter-field.component';
 import { ListFilterComponent } from '@shared/components/list/list-filter/list-filter.component';
+import { MultiSelectComponent } from '@shared/components/ui/selection/multi-select/multi-select.component';
 import { AuditTrailDialogService } from '@shared/services/audit-trail-dialog.service';
 import { AuditAction, AuditFilters, AuditTrailRequest } from '@features/platform/audit/models';
 import { AuditTrailService } from '@features/platform/audit/services/application';
 import { AuditTrailListComponent } from '@features/platform/audit/components/audit-trail-list/audit-trail-list.component';
+import { DateInputComponent } from '@shared/components/ui/selection/date-input/date-input.component';
 
 interface AuditOption<T> {
   label: string;
@@ -39,12 +38,10 @@ interface AuditOption<T> {
   selector: 'app-audit-trail-dialog',
   standalone: true,
   imports: [
+    DateInputComponent,
     FormsModule,
     ModalComponent,
     ButtonModule,
-    SelectModule,
-    MultiSelectModule,
-    DatePickerModule,
     TooltipModule,
     TranslatePipe,
     LoadingSpinnerComponent,
@@ -52,6 +49,7 @@ interface AuditOption<T> {
     PaginatorComponent,
     FilterFieldComponent,
     ListFilterComponent,
+    MultiSelectComponent,
     AuditTrailListComponent,
   ],
   templateUrl: './audit-trail-dialog.component.html',
@@ -68,7 +66,7 @@ export class AuditTrailDialogComponent implements OnInit {
 
   readonly visible = signal(true);
   readonly selectedActions = signal<AuditAction[]>([]);
-  readonly selectedActorId = signal<string | null>(null);
+  readonly selectedActorIds = signal<string[]>([]);
   readonly fromDate = signal<Date | null>(null);
   readonly toDate = signal<Date | null>(null);
 
@@ -76,7 +74,7 @@ export class AuditTrailDialogComponent implements OnInit {
     const filters = this.trail.filters();
     return (
       (filters.action?.length ? 1 : 0) +
-      (filters.actorId ? 1 : 0) +
+      (filters.actorIds?.length ? 1 : 0) +
       (filters.from ? 1 : 0) +
       (filters.to ? 1 : 0)
     );
@@ -127,9 +125,10 @@ export class AuditTrailDialogComponent implements OnInit {
     this.trail.applyFilters({ action: actions.length > 0 ? actions : undefined });
   }
 
-  onActorChange(value: string | null): void {
-    this.selectedActorId.set(value);
-    this.trail.applyFilters({ actorId: value ?? undefined });
+  onActorsChange(value: string[] | null): void {
+    const actorIds = value ?? [];
+    this.selectedActorIds.set(actorIds);
+    this.trail.applyFilters({ actorIds: actorIds.length > 0 ? actorIds : undefined });
   }
 
   onFromChange(value: Date | null): void {
@@ -144,7 +143,7 @@ export class AuditTrailDialogComponent implements OnInit {
 
   clearFilters(): void {
     this.selectedActions.set([]);
-    this.selectedActorId.set(null);
+    this.selectedActorIds.set([]);
     this.fromDate.set(null);
     this.toDate.set(null);
     this.trail.clearFilters();

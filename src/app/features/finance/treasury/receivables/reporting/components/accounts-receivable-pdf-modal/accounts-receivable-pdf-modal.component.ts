@@ -1,4 +1,3 @@
-import { TranslateOptionsPipe } from '@core/i18n/translate-options.pipe';
 import { LanguageService } from '@core/i18n/language.service';
 import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { PermissionDirective } from '@features/platform/auth/authorization/directives/permission.directive';
@@ -14,7 +13,6 @@ import {
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
-import { SelectModule } from 'primeng/select';
 import { CheckboxModule } from 'primeng/checkbox';
 import { AccountsReceivableFilters } from '@features/finance/treasury/receivables/reporting/models/interfaces';
 import { CustomerApiService } from '@features/partners/customers/services/api/customer-api.service';
@@ -27,6 +25,7 @@ interface SelectOption {
 import { CancelButtonComponent } from '@shared/components/ui/cancel-button/cancel-button.component';
 import { LoadingSpinnerComponent } from '@shared/components/ui/loading-spinner/loading-spinner.component';
 import { ReportPdfModalComponent } from '@shared/components/ui/report-pdf-modal/report-pdf-modal.component';
+import { SelectComponent } from '@shared/components/ui/selection/select/select.component';
 @Component({
   selector: 'app-accounts-receivable-pdf-modal',
   standalone: true,
@@ -35,13 +34,12 @@ import { ReportPdfModalComponent } from '@shared/components/ui/report-pdf-modal/
     ReportPdfModalComponent,
     LoadingSpinnerComponent,
     CancelButtonComponent,
-    TranslateOptionsPipe,
     TranslatePipe,
     PermissionDirective,
     CommonModule,
     FormsModule,
     ButtonModule,
-    SelectModule,
+    SelectComponent,
     CheckboxModule,
   ],
   templateUrl: './accounts-receivable-pdf-modal.component.html',

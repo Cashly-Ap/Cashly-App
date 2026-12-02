@@ -14,7 +14,6 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
-import { DatePickerModule } from 'primeng/datepicker';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { InputTextModule } from 'primeng/inputtext';
 import { PopoverModule } from 'primeng/popover';
@@ -35,6 +34,7 @@ import { PanelCardComponent } from '@shared/components/ui/panel-card/panel-card.
 import { BackButtonComponent } from '@shared/components/ui/back-button/back-button.component';
 import { PageHeaderComponent } from '@shared/components/ui/page-header/page-header.component';
 import { PagedResponse } from '@shared/models/interfaces/paged-response.interface';
+import { DateInputComponent } from '@shared/components/ui/selection/date-input/date-input.component';
 
 interface BalanceTransactionFilters {
   dateFrom: Date | null;
@@ -58,13 +58,13 @@ const EMPTY_FILTERS: BalanceTransactionFilters = {
   selector: 'app-suppliers-balance-page',
   standalone: true,
   imports: [
+    DateInputComponent,
     CommonModule,
     FormsModule,
     TranslatePipe,
     TranslateOptionsPipe,
     PageHeaderComponent,
     ButtonModule,
-    DatePickerModule,
     InputNumberModule,
     InputTextModule,
     PopoverModule,

@@ -22,7 +22,6 @@ import { ButtonModule } from 'primeng/button';
 import { TextareaModule } from 'primeng/textarea';
 import { SelectModule } from 'primeng/select';
 import { InputTextModule } from 'primeng/inputtext';
-import { DatePickerModule } from 'primeng/datepicker';
 import { MessageService } from 'primeng/api';
 import { FormContainerComponent } from '@core/forms/components/cards/form-container/form-container.component';
 import { FormHeaderComponent } from '@core/forms/components/headers/form-header/form-header.component';
@@ -60,10 +59,12 @@ import { InvoiceCreate } from '@features/sales/invoices/invoices/models/interfac
 
 import { PanelCardComponent } from '@shared/components/ui/panel-card/panel-card.component';
 import { PickerTriggerComponent } from '@shared/components/ui/picker-trigger/picker-trigger.component';
+import { DateInputComponent } from '@shared/components/ui/selection/date-input/date-input.component';
 @Component({
   selector: 'app-invoice-form-page',
   standalone: true,
   imports: [
+    DateInputComponent,
     PickerTriggerComponent,
     PanelCardComponent,
     TranslateOptionsPipe,
@@ -75,7 +76,6 @@ import { PickerTriggerComponent } from '@shared/components/ui/picker-trigger/pic
     TextareaModule,
     SelectModule,
     InputTextModule,
-    DatePickerModule,
     FormContainerComponent,
     FormHeaderComponent,
     FormActionsComponent,

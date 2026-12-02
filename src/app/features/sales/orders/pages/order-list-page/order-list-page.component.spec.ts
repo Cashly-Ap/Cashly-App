@@ -160,7 +160,7 @@ describe('OrderListPageComponent', () => {
     expect(component.searchTerm()).toBe('');
     expect(component.first()).toBe(0);
     expect(component.rows()).toBe(10);
-    expect(component.filterStatus()).toBe('DRAFT');
+    expect(component.filterStatuses()).toEqual(['DRAFT']);
     expect(component.orderBy()).toBe('createdAt');
     expect(component.orderDir()).toBe('desc');
   });
@@ -192,12 +192,12 @@ describe('OrderListPageComponent', () => {
     });
 
     it('should not count the default DRAFT status as an active filter', () => {
-      component.filterStatus.set('DRAFT');
+      component.filterStatuses.set(['DRAFT']);
       expect(component.activeFilterCount()).toBe(0);
     });
 
     it('should compute zero active filter count when no filters', () => {
-      component.filterStatus.set('');
+      component.filterStatuses.set([]);
       expect(component.activeFilterCount()).toBe(0);
     });
   });
@@ -263,29 +263,29 @@ describe('OrderListPageComponent', () => {
 
     it('should clear filters', () => {
       fixture.detectChanges();
-      component.filterStatus.set('CONFIRMED');
+      component.filterStatuses.set(['CONFIRMED']);
       component.clearFilters();
-      expect(component.filterStatus()).toBe('DRAFT');
+      expect(component.filterStatuses()).toEqual(['DRAFT']);
       expect(component.first()).toBe(0);
     });
 
     it('should update status filter', () => {
       fixture.detectChanges();
-      component.onStatusFilterChange('DRAFT');
-      expect(component.filterStatus()).toBe('DRAFT');
+      component.onStatusFilterChange(['DRAFT']);
+      expect(component.filterStatuses()).toEqual(['DRAFT']);
     });
 
     it('should not reload if same status', () => {
       fixture.detectChanges();
       const callCount = (mockService.loadAll as ReturnType<typeof vi.fn>).mock.calls.length;
-      component.onStatusFilterChange('DRAFT');
+      component.onStatusFilterChange(['DRAFT']);
       expect((mockService.loadAll as ReturnType<typeof vi.fn>).mock.calls.length).toBe(callCount);
     });
 
-    it('should normalize null status to DRAFT', () => {
+    it('should normalize null status to all statuses', () => {
       fixture.detectChanges();
       component.onStatusFilterChange(null);
-      expect(component.filterStatus()).toBe('DRAFT');
+      expect(component.filterStatuses()).toEqual([]);
     });
   });
 

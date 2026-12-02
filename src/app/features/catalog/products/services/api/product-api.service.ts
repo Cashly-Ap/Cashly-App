@@ -16,6 +16,7 @@ export interface ProductFilters {
   action?: DocumentListAction;
   search?: string;
   categoryId?: string;
+  categoryIds?: string[];
   composite?: boolean;
   active?: boolean;
   page?: number;
@@ -41,6 +42,11 @@ export class ProductApiService {
     if (filters?.search) params = params.set('search', filters.search);
     if (filters?.categoryId !== undefined)
       params = params.set('categoryId', String(filters.categoryId));
+    if (filters?.categoryIds?.length) {
+      filters.categoryIds.forEach(
+        (categoryId) => (params = params.append('categoryId', categoryId)),
+      );
+    }
     if (filters?.composite !== undefined)
       params = params.set('composite', String(filters.composite));
     if (filters?.active !== undefined) params = params.set('active', String(filters.active));

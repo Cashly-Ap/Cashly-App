@@ -23,62 +23,44 @@
               [testId]="'movement-filters-trigger'"
             >
               <div data-testid="movement-filters-panel" class="contents">
-                <div class="flex flex-col gap-1.5">
-                  <label for="movement-product" class="text-xs font-medium text-surface-500">
-                    {{ 'finance.billing.returns.product' | translate }}
-                  </label>
-                  <p-select
-                    inputId="movement-product"
-                    [options]="products()"
-                    optionLabel="name"
-                    optionValue="id"
-                    [ngModel]="productId()"
-                    (ngModelChange)="onProductChange($event)"
-                    [placeholder]="'inventory.warehouses.allProducts' | translate"
-                    [showClear]="true"
-                    [filter]="true"
-                    filterBy="name,code"
-                    styleClass="w-full"
-                    appendTo="body"
-                  />
-                </div>
+                <app-select
+                  inputId="movement-product"
+                  label="finance.billing.returns.product"
+                  [options]="products()"
+                  optionLabel="name"
+                  optionValue="id"
+                  [ngModel]="productId()"
+                  (ngModelChange)="onProductChange($event)"
+                  placeholder="inventory.warehouses.allProducts"
+                  [showClear]="true"
+                  [filter]="true"
+                  filterBy="name,code"
+                />
 
-                <div class="flex flex-col gap-1.5">
-                  <label for="movement-warehouse" class="text-xs font-medium text-surface-500">
-                    {{ 'inventory.warehouses.warehouse' | translate }}
-                  </label>
-                  <p-select
-                    inputId="movement-warehouse"
-                    [options]="warehouses()"
-                    optionLabel="name"
-                    optionValue="id"
-                    [ngModel]="warehouseId()"
-                    (ngModelChange)="onWarehouseChange($event)"
-                    [placeholder]="'inventory.warehouses.allWarehouses' | translate"
-                    [showClear]="true"
-                    [filter]="true"
-                    filterBy="name"
-                    styleClass="w-full"
-                    appendTo="body"
-                  />
-                </div>
+                <app-select
+                  inputId="movement-warehouse"
+                  label="inventory.warehouses.warehouse"
+                  [options]="warehouses()"
+                  optionLabel="name"
+                  optionValue="id"
+                  [ngModel]="warehouseId()"
+                  (ngModelChange)="onWarehouseChange($event)"
+                  placeholder="inventory.warehouses.allWarehouses"
+                  [showClear]="true"
+                  [filter]="true"
+                  filterBy="name"
+                />
 
-                <div class="flex flex-col gap-1.5">
-                  <label for="movement-type" class="text-xs font-medium text-surface-500">
-                    {{ 'inventory.warehouses.movementType' | translate }}
-                  </label>
-                  <p-select
-                    inputId="movement-type"
-                    [options]="movementTypeOptions | translateOptions"
-                    optionLabel="label"
-                    optionValue="value"
-                    [ngModel]="movementType()"
-                    (ngModelChange)="onMovementTypeChange($event)"
-                    [placeholder]="'inventory.warehouses.allMovementTypes' | translate"
-                    styleClass="w-full"
-                    appendTo="body"
-                  />
-                </div>
+                <app-select
+                  inputId="movement-type"
+                  label="inventory.warehouses.movementType"
+                  [options]="movementTypeOptions | translateOptions"
+                  optionLabel="label"
+                  optionValue="value"
+                  [ngModel]="movementType()"
+                  (ngModelChange)="onMovementTypeChange($event)"
+                  placeholder="inventory.warehouses.allMovementTypes"
+                />
 
                 <div
                   class="flex flex-col gap-2 border-t border-surface-200 pt-3 dark:border-surface-700"
@@ -86,18 +68,14 @@
                   <span class="text-sm font-semibold">{{
                     'inventory.warehouses.view' | translate
                   }}</span>
-                  <label for="movement-group-by" class="text-xs font-medium text-surface-500">
-                    {{ 'inventory.warehouses.groupBy' | translate }}
-                  </label>
-                  <p-select
+                  <app-select
                     inputId="movement-group-by"
+                    label="inventory.warehouses.groupBy"
                     [options]="groupOptions | translateOptions"
                     optionLabel="label"
                     optionValue="value"
                     [ngModel]="groupBy()"
                     (ngModelChange)="onGroupByChange($event)"
-                    styleClass="w-full"
-                    appendTo="body"
                   />
                 </div>
               </div>

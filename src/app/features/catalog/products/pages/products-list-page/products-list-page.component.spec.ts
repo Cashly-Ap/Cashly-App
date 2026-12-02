@@ -130,7 +130,7 @@ describe('ProductsListPageComponent', () => {
     expect(component.orderDir()).toBe('asc');
     expect(component.filterActive()).toBe('true');
     expect(component.filterComposite()).toBe('');
-    expect(component.filterCategoryId()).toBeNull();
+    expect(component.filterCategoryIds()).toEqual([]);
   });
 
   it('should load categories and price types on init', () => {
@@ -162,7 +162,7 @@ describe('ProductsListPageComponent', () => {
     component.totalElements.set(0);
     component.filterActive.set('true');
     component.filterComposite.set('');
-    component.filterCategoryId.set(null);
+    component.filterCategoryIds.set([]);
     component.searchTerm.set('');
     expect(component.isEmptyDatabase()).toBe(true);
   });
@@ -177,13 +177,12 @@ describe('ProductsListPageComponent', () => {
   it('should count active filters', () => {
     component.filterActive.set('false');
     component.filterComposite.set('true');
-    component.filterCategoryId.set('cat-001');
+    component.filterCategoryIds.set(['cat-001']);
     expect(component.activeFilterCount()).toBe(3);
   });
 
   it('should generate category options', () => {
     const options = component.categoryOptions();
-    expect(options).toContainEqual({ label: 'Todas las categorías', value: null });
     expect(options).toContainEqual({ label: 'Test Category', value: 'cat-001' });
   });
 
@@ -255,8 +254,8 @@ describe('ProductsListPageComponent', () => {
   });
 
   it('should call loadWithFilters on category filter change', () => {
-    component.onCategoryFilterChange('cat-001');
-    expect(component.filterCategoryId()).toBe('cat-001');
+    component.onCategoryFilterChange(['cat-001']);
+    expect(component.filterCategoryIds()).toEqual(['cat-001']);
     expect(component.first()).toBe(0);
     expect(mockService.loadAll).toHaveBeenCalled();
   });
@@ -264,11 +263,11 @@ describe('ProductsListPageComponent', () => {
   it('should clear filters and reload', () => {
     component.filterActive.set('false');
     component.filterComposite.set('true');
-    component.filterCategoryId.set('cat-001');
+    component.filterCategoryIds.set(['cat-001']);
     component.clearFilters();
     expect(component.filterActive()).toBe('true');
     expect(component.filterComposite()).toBe('');
-    expect(component.filterCategoryId()).toBeNull();
+    expect(component.filterCategoryIds()).toEqual([]);
     expect(component.first()).toBe(0);
     expect(mockService.loadAll).toHaveBeenCalled();
   });

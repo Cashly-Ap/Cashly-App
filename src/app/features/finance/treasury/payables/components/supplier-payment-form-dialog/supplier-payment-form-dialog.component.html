@@ -109,17 +109,12 @@
         >
           {{ 'finance.treasury.payables.paymentDate' | translate }}
         </label>
-        <p-datepicker
+        <app-date-input
           inputId="paymentDate"
           formControlName="paymentDate"
-          [showIcon]="true"
-          [showButtonBar]="true"
           [dateFormat]="locale() === 'en-US' ? 'mm/dd/yy' : 'dd/mm/yy'"
           [defaultDate]="maxDate"
           [maxDate]="maxDate"
-          [autofocus]="false"
-          appendTo="body"
-          styleClass="w-full"
           [class.ng-invalid]="form.get('paymentDate')?.invalid && form.get('paymentDate')?.touched"
         />
         @if (form.get('paymentDate')?.invalid && form.get('paymentDate')?.touched) {

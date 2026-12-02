@@ -19,7 +19,6 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { TextareaModule } from 'primeng/textarea';
-import { DatePickerModule } from 'primeng/datepicker';
 import { SelectModule } from 'primeng/select';
 import { MessageService } from 'primeng/api';
 import { FormContainerComponent } from '@core/forms/components/cards/form-container/form-container.component';
@@ -44,10 +43,12 @@ import { PURCHASE_SUCCESS_MESSAGES } from '@features/procurement/purchases/messa
 
 import { PanelCardComponent } from '@shared/components/ui/panel-card/panel-card.component';
 import { PickerTriggerComponent } from '@shared/components/ui/picker-trigger/picker-trigger.component';
+import { DateInputComponent } from '@shared/components/ui/selection/date-input/date-input.component';
 @Component({
   selector: 'app-purchase-form-page',
   standalone: true,
   imports: [
+    DateInputComponent,
     PickerTriggerComponent,
     PanelCardComponent,
     TranslatePipe,
@@ -58,7 +59,6 @@ import { PickerTriggerComponent } from '@shared/components/ui/picker-trigger/pic
     ButtonModule,
     InputTextModule,
     TextareaModule,
-    DatePickerModule,
     SelectModule,
     FormContainerComponent,
     FormHeaderComponent,

@@ -1,4 +1,3 @@
-import { TranslateOptionsPipe } from '@core/i18n/translate-options.pipe';
 import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { PermissionDirective } from '@features/platform/auth/authorization/directives/permission.directive';
 import {
@@ -14,9 +13,6 @@ import {
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
-import { InputTextModule } from 'primeng/inputtext';
-import { SelectModule } from 'primeng/select';
-import { MultiSelectModule } from 'primeng/multiselect';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import { CategoryApplicationService } from '@features/catalog/categories/services/application/category-application.service';
 import { WarehouseApplicationService } from '@features/inventory/warehouses/services/application/warehouse-application.service';
@@ -25,6 +21,8 @@ import { SearchFieldComponent } from '@shared/components/ui/search-field/search-
 
 import { LoadingSpinnerComponent } from '@shared/components/ui/loading-spinner/loading-spinner.component';
 import { ReportPdfModalComponent } from '@shared/components/ui/report-pdf-modal/report-pdf-modal.component';
+import { MultiSelectComponent } from '@shared/components/ui/selection/multi-select/multi-select.component';
+import { SelectComponent } from '@shared/components/ui/selection/select/select.component';
 @Component({
   selector: 'app-catalog-pdf-modal',
   standalone: true,
@@ -32,15 +30,13 @@ import { ReportPdfModalComponent } from '@shared/components/ui/report-pdf-modal/
   imports: [
     ReportPdfModalComponent,
     LoadingSpinnerComponent,
-    TranslateOptionsPipe,
     TranslatePipe,
     PermissionDirective,
     CommonModule,
     FormsModule,
     ButtonModule,
-    InputTextModule,
-    SelectModule,
-    MultiSelectModule,
+    MultiSelectComponent,
+    SelectComponent,
     ProgressSpinnerModule,
     SearchFieldComponent,
   ],

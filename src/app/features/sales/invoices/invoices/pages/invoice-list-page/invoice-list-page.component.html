@@ -21,14 +21,14 @@
             />
             <app-list-filter [activeCount]="activeFilterCount()" (cleared)="clearFilters()">
               <app-filter-field labelKey="finance.billing.invoices.status">
-                <p-select
+                <app-multi-select
                   [options]="statusOptions | translateOptions"
-                  [ngModel]="selectedStatus()"
-                  (onChange)="onStatusFilterChange($event.value)"
+                  [ngModel]="selectedStatuses()"
+                  (ngModelChange)="onStatusFilterChange($event)"
                   optionLabel="label"
                   optionValue="value"
-                  [placeholder]="'finance.billing.invoices.activeInvoices' | translate"
-                  fluid
+                  placeholder="finance.billing.invoices.allStatuses"
+                  [maxSelectedLabels]="2"
                 />
               </app-filter-field>
               <app-filter-field labelKey="finance.billing.invoices.paymentType">
@@ -54,34 +54,32 @@
                 />
               </app-filter-field>
               <app-filter-field labelKey="finance.billing.invoices.startDate2">
-                <p-datepicker
+                <app-date-input
                   [ngModel]="filterDateFrom()"
-                  (onSelect)="onDateFromChange($event)"
-                  [showIcon]="true"
+                  (ngModelChange)="onDateFromChange($event)"
                   [dateFormat]="locale() === 'en-US' ? 'mm/dd/yy' : 'dd/mm/yy'"
                   [placeholder]="'finance.billing.invoices.from' | translate"
                   fluid
                 />
               </app-filter-field>
               <app-filter-field labelKey="finance.billing.invoices.endDate2">
-                <p-datepicker
+                <app-date-input
                   [ngModel]="filterDateTo()"
-                  (onSelect)="onDateToChange($event)"
-                  [showIcon]="true"
+                  (ngModelChange)="onDateToChange($event)"
                   [dateFormat]="locale() === 'en-US' ? 'mm/dd/yy' : 'dd/mm/yy'"
                   [placeholder]="'finance.billing.invoices.to' | translate"
                   fluid
                 />
               </app-filter-field>
               <app-filter-field labelKey="finance.billing.invoices.return">
-                <p-select
+                <app-multi-select
                   [options]="returnStatusOptions | translateOptions"
-                  [ngModel]="selectedReturnStatus()"
-                  (onChange)="onReturnStatusFilterChange($event.value)"
+                  [ngModel]="selectedReturnStatuses()"
+                  (ngModelChange)="onReturnStatusFilterChange($event)"
                   optionLabel="label"
                   optionValue="value"
-                  [placeholder]="'finance.billing.invoices.all' | translate"
-                  fluid
+                  placeholder="finance.billing.invoices.all"
+                  [maxSelectedLabels]="2"
                 />
               </app-filter-field>
             </app-list-filter>
@@ -130,52 +128,54 @@
               <p-table
                 [value]="invoices()"
                 styleClass="p-datatable-striped"
+                [tableStyle]="{ 'min-width': '1100px' }"
                 [customSort]="true"
                 (sortFunction)="onSort($event)"
               >
                 <ng-template pTemplate="header">
                   <tr>
                     <th pSortableColumn="invoiceNumber" class="w-32">
-                      <div class="font-semibold">
+                      <div class="font-semibold whitespace-nowrap">
                         {{ 'analytics.dashboard.number' | translate }}
                         <p-sortIcon field="invoiceNumber" />
                       </div>
                     </th>
                     <th pSortableColumn="customerName" class="w-auto">
-                      <div class="font-semibold">
+                      <div class="font-semibold whitespace-nowrap">
                         {{ 'shared.customer' | translate }} <p-sortIcon field="customerName" />
                       </div>
                     </th>
                     <th pSortableColumn="paymentType" class="w-28">
-                      <div class="font-semibold">
+                      <div class="font-semibold whitespace-nowrap">
                         {{ 'finance.billing.invoices.paymentType' | translate }}
                         <p-sortIcon field="paymentType" />
                       </div>
                     </th>
                     <th pSortableColumn="status" class="w-28">
-                      <div class="font-semibold">
+                      <div class="font-semibold whitespace-nowrap">
                         {{ 'finance.billing.invoices.status' | translate }}
                         <p-sortIcon field="status" />
                       </div>
                     </th>
                     <th pSortableColumn="total" class="w-32 text-right">
-                      <div class="font-semibold">
+                      <div class="font-semibold whitespace-nowrap">
                         {{ 'shared.total' | translate }} <p-sortIcon field="total" />
                       </div>
                     </th>
                     <th pSortableColumn="createdAt" class="w-32">
-                      <div class="font-semibold">
+                      <div class="font-semibold whitespace-nowrap">
                         {{ 'finance.billing.invoices.date' | translate }}
                         <p-sortIcon field="createdAt" />
                       </div>
                     </th>
-                    <th class="w-32">
-                      <div class="font-semibold">
+                    <th pSortableColumn="dueDate" class="w-32">
+                      <div class="font-semibold whitespace-nowrap">
                         {{ 'finance.billing.invoices.due2' | translate }}
+                        <p-sortIcon field="dueDate" />
                       </div>
                     </th>
                     <th class="w-28">
-                      <div class="font-semibold text-center">
+                      <div class="font-semibold text-center whitespace-nowrap">
                         {{ 'shared.actions' | translate }}
                       </div>
                     </th>
@@ -183,7 +183,7 @@
                 </ng-template>
                 <ng-template pTemplate="body" let-invoice>
                   <tr class="transition-colors duration-150">
-                    <td>
+                    <td class="whitespace-nowrap">
                       <span class="text-sm font-mono text-surface-500"
                         >#{{ invoice.invoiceNumber }}</span
                       >
@@ -217,17 +217,17 @@
                         }
                       </div>
                     </td>
-                    <td class="text-right">
+                    <td class="text-right whitespace-nowrap">
                       <span class="text-sm font-medium">{{
                         invoice.total | localizedCurrency: 'USD' : 'symbol' : '1.2-2'
                       }}</span>
                     </td>
-                    <td>
+                    <td class="whitespace-nowrap">
                       <span class="text-sm text-surface-500">
                         {{ invoice.issueDate || invoice.createdAt | localizedDate: 'dd/MM/yyyy' }}
                       </span>
                     </td>
-                    <td>
+                    <td class="whitespace-nowrap">
                       @if (invoice.overdue) {
                         <app-text-badge
                           [label]="'finance.billing.invoices.overdue' | translate"

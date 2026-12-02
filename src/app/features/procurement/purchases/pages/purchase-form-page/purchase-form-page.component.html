@@ -96,13 +96,10 @@
               class="block text-sm font-semibold text-surface-700 dark:text-surface-300 mb-2"
               >{{ 'finance.billing.invoices.issueDate2' | translate }}</label
             >
-            <p-datepicker
+            <app-date-input
               inputId="issueDate"
               formControlName="issueDate"
               [dateFormat]="'dd/mm/yy'"
-              [showIcon]="true"
-              appendTo="body"
-              styleClass="w-full"
             />
             @if (paymentType() === 'CREDIT') {
               <div

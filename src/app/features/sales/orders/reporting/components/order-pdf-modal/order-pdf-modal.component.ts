@@ -14,8 +14,6 @@ import {
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
-import { SelectModule } from 'primeng/select';
-import { DatePickerModule } from 'primeng/datepicker';
 import { ProgressSpinnerModule } from 'primeng/progressspinner';
 import {
   OrderPdfApiService,
@@ -32,11 +30,14 @@ interface SelectOption {
 import { CancelButtonComponent } from '@shared/components/ui/cancel-button/cancel-button.component';
 import { LoadingSpinnerComponent } from '@shared/components/ui/loading-spinner/loading-spinner.component';
 import { ReportPdfModalComponent } from '@shared/components/ui/report-pdf-modal/report-pdf-modal.component';
+import { SelectComponent } from '@shared/components/ui/selection/select/select.component';
+import { DateInputComponent } from '@shared/components/ui/selection/date-input/date-input.component';
 @Component({
   selector: 'app-order-pdf-modal',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    DateInputComponent,
     ReportPdfModalComponent,
     LoadingSpinnerComponent,
     CancelButtonComponent,
@@ -46,8 +47,7 @@ import { ReportPdfModalComponent } from '@shared/components/ui/report-pdf-modal/
     CommonModule,
     FormsModule,
     ButtonModule,
-    SelectModule,
-    DatePickerModule,
+    SelectComponent,
     ProgressSpinnerModule,
   ],
   templateUrl: './order-pdf-modal.component.html',
