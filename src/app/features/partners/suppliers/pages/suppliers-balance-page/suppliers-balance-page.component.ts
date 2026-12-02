@@ -1,6 +1,7 @@
 import { TranslateOptionsPipe } from '@core/i18n/translate-options.pipe';
 import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { NavigationHistoryService } from '@core/navigation/navigation-history.service';
+import { RecordSelectionService } from '@core/layouts/services/record-selection.service';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -17,7 +18,7 @@ import { ButtonModule } from 'primeng/button';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { InputTextModule } from 'primeng/inputtext';
 import { PopoverModule } from 'primeng/popover';
-import { SelectModule } from 'primeng/select';
+import { MultiSelectComponent } from '@shared/components/ui/selection/multi-select/multi-select.component';
 import { TooltipModule } from 'primeng/tooltip';
 import { Subscription, catchError, distinctUntilChanged, forkJoin, map, of } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -26,7 +27,6 @@ import { PayablesApiService } from '@features/finance/treasury/payables/services
 import { SupplierBalanceResponse } from '@features/partners/suppliers/models/interfaces/supplier-balance.interface';
 import { SupplierBalanceTransactionResponse } from '@features/partners/suppliers/models/interfaces/supplier-balance-transaction.interface';
 import { SupplierList } from '@features/partners/suppliers/models/interfaces/supplier-list.interface';
-import { SupplierPickerDialogComponent } from '@features/partners/suppliers/components/supplier-picker-dialog/supplier-picker-dialog.component';
 import { SupplierBalanceSummaryCardComponent } from '@features/partners/suppliers/components/supplier-balance-summary-card/supplier-balance-summary-card.component';
 import { SupplierBalanceTransactionsTableComponent } from '@features/partners/suppliers/components/supplier-balance-transactions-table/supplier-balance-transactions-table.component';
 import { ListFilterComponent } from '@shared/components/list/list-filter/list-filter.component';
@@ -39,7 +39,7 @@ import { DateInputComponent } from '@shared/components/ui/selection/date-input/d
 interface BalanceTransactionFilters {
   dateFrom: Date | null;
   dateTo: Date | null;
-  type: string | null;
+  types: string[];
   number: string;
   reference: string;
   amount: number | null;
@@ -48,7 +48,7 @@ interface BalanceTransactionFilters {
 const EMPTY_FILTERS: BalanceTransactionFilters = {
   dateFrom: null,
   dateTo: null,
-  type: null,
+  types: [],
   number: '',
   reference: '',
   amount: null,
@@ -68,12 +68,11 @@ const EMPTY_FILTERS: BalanceTransactionFilters = {
     InputNumberModule,
     InputTextModule,
     PopoverModule,
-    SelectModule,
+    MultiSelectComponent,
     TooltipModule,
     ListFilterComponent,
     PanelCardComponent,
     BackButtonComponent,
-    SupplierPickerDialogComponent,
     SupplierBalanceSummaryCardComponent,
     SupplierBalanceTransactionsTableComponent,
   ],
@@ -82,6 +81,7 @@ const EMPTY_FILTERS: BalanceTransactionFilters = {
 })
 export class SuppliersBalancePageComponent implements OnInit {
   private readonly navigationHistory = inject(NavigationHistoryService);
+  private readonly selection = inject(RecordSelectionService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
@@ -90,7 +90,6 @@ export class SuppliersBalancePageComponent implements OnInit {
 
   private supplierRequests = new Subscription();
   private readonly supplierId = signal<string | null>(null);
-  readonly supplierPickerVisible = signal(false);
 
   readonly supplierName = signal('');
   readonly supplierAlias = signal('');
@@ -103,7 +102,7 @@ export class SuppliersBalancePageComponent implements OnInit {
 
   readonly filterDateFrom = signal<Date | null>(null);
   readonly filterDateTo = signal<Date | null>(null);
-  readonly filterType = signal<string | null>(null);
+  readonly filterTypes = signal<string[]>([]);
   readonly filterNumber = signal('');
   readonly filterReference = signal('');
   readonly filterAmount = signal<number | null>(null);
@@ -121,14 +120,14 @@ export class SuppliersBalancePageComponent implements OnInit {
 
   readonly activeFilterCount = computed(() => {
     const filters = this.appliedFilters();
-    return [
-      filters.dateFrom,
-      filters.dateTo,
-      filters.type,
-      filters.number,
-      filters.reference,
-      filters.amount,
-    ].filter((value) => value !== null && value !== '').length;
+    let count = 0;
+    if (filters.dateFrom) count++;
+    if (filters.dateTo) count++;
+    if (filters.types.length > 0) count++;
+    if (filters.number) count++;
+    if (filters.reference) count++;
+    if (filters.amount !== null) count++;
+    return count;
   });
 
   private readonly filteredTransactions = computed(() => {
@@ -142,7 +141,7 @@ export class SuppliersBalancePageComponent implements OnInit {
       const transactionDate = transaction.createdAt ? new Date(transaction.createdAt).getTime() : 0;
       const matchesDateFrom = dateFrom === null || transactionDate >= dateFrom;
       const matchesDateTo = dateTo === null || transactionDate <= dateTo;
-      const matchesType = !filters.type || transaction.type === filters.type;
+      const matchesType = filters.types.length === 0 || filters.types.includes(transaction.type);
       const matchesNumber =
         !number || (transaction.number ?? '').toLocaleLowerCase().includes(number);
       const matchesReference =
@@ -199,8 +198,17 @@ export class SuppliersBalancePageComponent implements OnInit {
     this.navigationHistory.back(['/partners/suppliers']);
   }
 
+  openSupplierPicker(): void {
+    this.selection.open('/partners/suppliers', {
+      title: 'shared.supplier',
+      onConfirm: (items) => {
+        const supplier = items[0]?.data as SupplierList | undefined;
+        if (supplier) this.onSupplierSelected(supplier);
+      },
+    });
+  }
+
   onSupplierSelected(supplier: SupplierList): void {
-    this.supplierPickerVisible.set(false);
     void this.router.navigate(['/partners/suppliers', supplier.id, 'balance']);
   }
 
@@ -214,7 +222,7 @@ export class SuppliersBalancePageComponent implements OnInit {
     this.appliedFilters.set({
       dateFrom: this.filterDateFrom(),
       dateTo: this.filterDateTo(),
-      type: this.filterType(),
+      types: this.filterTypes(),
       number: this.filterNumber(),
       reference: this.filterReference(),
       amount: this.filterAmount(),
@@ -224,7 +232,7 @@ export class SuppliersBalancePageComponent implements OnInit {
   clearFilters(): void {
     this.filterDateFrom.set(null);
     this.filterDateTo.set(null);
-    this.filterType.set(null);
+    this.filterTypes.set([]);
     this.filterNumber.set('');
     this.filterReference.set('');
     this.filterAmount.set(null);

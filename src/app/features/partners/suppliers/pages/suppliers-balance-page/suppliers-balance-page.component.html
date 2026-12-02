@@ -48,16 +48,16 @@
             <label for="balance-filter-type" class="text-xs font-medium text-surface-500">{{
               'shared.type' | translate
             }}</label>
-            <p-select
+            <app-multi-select
               inputId="balance-filter-type"
               [options]="transactionTypeOptions | translateOptions"
-              [ngModel]="filterType()"
-              (ngModelChange)="filterType.set($event)"
+              [ngModel]="filterTypes()"
+              (ngModelChange)="filterTypes.set($event)"
               optionLabel="label"
               optionValue="value"
-              [placeholder]="'finance.billing.invoices.allTypes' | translate"
+              placeholder="finance.billing.invoices.allTypes"
               [showClear]="true"
-              styleClass="w-full"
+              [maxSelectedLabels]="2"
             />
           </div>
 
@@ -131,7 +131,7 @@
             severity="secondary"
             [outlined]="true"
             styleClass="w-full sm:w-auto"
-            (onClick)="supplierPickerVisible.set(true)"
+            (onClick)="openSupplierPicker()"
           />
         </div>
       </app-supplier-balance-summary-card>
@@ -162,11 +162,3 @@
     </div>
   </div>
 </div>
-
-@if (supplierPickerVisible()) {
-  <app-supplier-picker-dialog
-    [visible]="true"
-    (supplierSelected)="onSupplierSelected($event)"
-    (cancelled)="supplierPickerVisible.set(false)"
-  />
-}

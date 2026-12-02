@@ -18,16 +18,6 @@
     }
   </div>
 
-  <app-product-picker-dialog
-    mode="purchase"
-    [visible]="pickerVisible()"
-    [excludedProductIds]="excludedProductIds()"
-    [singleWarehouse]="singleWarehouse()"
-    [loadProducts]="loadProducts"
-    (productsSelected)="onProductsAdded($event)"
-    (cancelled)="onPickerCancelled()"
-  />
-
   @if (items().length > 0) {
     <div class="space-y-2">
       @for (item of items(); track item.productId; let itemIdx = $index) {

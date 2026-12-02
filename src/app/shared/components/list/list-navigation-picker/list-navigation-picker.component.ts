@@ -17,11 +17,15 @@ import { ButtonModule } from 'primeng/button';
 import { PopoverModule } from 'primeng/popover';
 import { PaginatorState } from 'primeng/paginator';
 import { SearchFieldComponent } from '@shared/components/ui/search-field/search-field.component';
+import { DateInputComponent } from '@shared/components/ui/selection/date-input/date-input.component';
+import { MultiSelectComponent } from '@shared/components/ui/selection/multi-select/multi-select.component';
 import {
+  ListNavigationColumn,
   ListNavigationService,
   ListNavigationSession,
   NavigationRecord,
 } from '@shared/components/list/list-navigation.service';
+import { LocalizedDatePipe } from '@core/i18n/localized-format.pipe';
 
 import { ListFilterComponent } from '@shared/components/list/list-filter/list-filter.component';
 import { CancelButtonComponent } from '@shared/components/ui/cancel-button/cancel-button.component';
@@ -63,6 +67,9 @@ const STATUS_LABEL_KEYS: Record<string, string> = {
     ButtonModule,
     PopoverModule,
     SearchFieldComponent,
+    DateInputComponent,
+    MultiSelectComponent,
+    LocalizedDatePipe,
   ],
   templateUrl: './list-navigation-picker.component.html',
 })
@@ -72,6 +79,16 @@ export class ListNavigationPickerComponent {
   private readonly descriptionCache = new Map<string, string>();
   readonly search = signal('');
   readonly accepting = signal(false);
+  readonly columns = computed(() => this.navigation.session()?.columns?.() ?? null);
+  readonly columnCount = computed(() => (this.columns()?.length ?? 2) + 1);
+  readonly selectionMode = computed(() => this.navigation.session()?.selection ?? null);
+  readonly selectedSelectionIds = signal<readonly string[]>([]);
+  readonly selectedSelectionRecords = computed(() => {
+    const ids = new Set(this.selectedSelectionIds());
+    return (this.navigation.session()?.records() ?? []).filter((record) =>
+      ids.has(this.recordId(record)),
+    );
+  });
   private readonly selection = signal<{
     session: ListNavigationSession;
     record: NavigationRecord;
@@ -92,6 +109,10 @@ export class ListNavigationPickerComponent {
 
   constructor() {
     effect(() => {
+      const session = this.navigation.session();
+      this.selectedSelectionIds.set(session?.selection ? [...session.selection.selectedIds] : []);
+    });
+    effect(() => {
       if (this.selection() && !this.selectedRecord()) this.selection.set(null);
     });
   }
@@ -100,11 +121,28 @@ export class ListNavigationPickerComponent {
     const session = this.navigation.session();
     if (!session || !session.records().includes(record) || !this.navigation.available(record))
       return;
+    const selection = session.selection;
+    if (selection) {
+      const id = this.recordId(record);
+      if (selection.multiple) {
+        this.selectedSelectionIds.update((ids) =>
+          ids.includes(id) ? ids.filter((current) => current !== id) : [...ids, id],
+        );
+      } else {
+        this.selectedSelectionIds.set([id]);
+      }
+      return;
+    }
     this.selection.set({ session, record });
   }
 
   isSelected(record: NavigationRecord): boolean {
+    if (this.selectionMode()) return this.selectedSelectionIds().includes(this.recordId(record));
     return this.selectedRecord() === record;
+  }
+
+  private recordId(record: NavigationRecord): string {
+    return record.id ?? record.key ?? record.label;
   }
 
   displayDescription(description: string): string {
@@ -124,7 +162,42 @@ export class ListNavigationPickerComponent {
     return result;
   }
 
+  cell(record: NavigationRecord, key: string): string | undefined {
+    return record.cells?.[key];
+  }
+
+  translateCell(value: string | undefined): string {
+    if (value === undefined || value === '') return '—';
+    return this.displayDescription(value);
+  }
+
+  cellClass(column: ListNavigationColumn): string {
+    const base = 'px-5 py-4 align-middle';
+    const align = column.alignRight ? ' text-right' : '';
+    if (column.emphasis) return `${base}${align} font-medium text-surface-900 dark:text-surface-0`;
+    if (column.mono)
+      return `${base}${align} font-mono text-xs text-surface-500 dark:text-surface-400`;
+    return `${base}${align} text-surface-600 dark:text-surface-300`;
+  }
+
   async acceptSelection(): Promise<void> {
+    const selection = this.selectionMode();
+    if (selection) {
+      if (this.accepting() || this.selectedSelectionIds().length === 0) return;
+      this.accepting.set(true);
+      try {
+        const ids = new Set(this.selectedSelectionIds());
+        const records =
+          this.navigation
+            .session()
+            ?.records()
+            .filter((record) => ids.has(this.recordId(record))) ?? [];
+        this.navigation.confirmSelection(records);
+      } finally {
+        this.accepting.set(false);
+      }
+      return;
+    }
     const record = this.selectedRecord();
     if (!record || this.accepting()) return;
     this.accepting.set(true);
@@ -140,9 +213,28 @@ export class ListNavigationPickerComponent {
     this.selection.set(null);
   }
 
-  changeFilter(change: (value: string) => void, value: string): void {
+  changeFilter(change: (value: string | string[]) => void, value: string | string[]): void {
     this.selection.set(null);
     change(value);
+  }
+
+  dateValue(value: string | readonly string[] | null): Date | null {
+    if (typeof value !== 'string' || value === '') return null;
+    const [year, month, day] = value.split('-').map(Number);
+    if (!year || !month || !day) return null;
+    return new Date(year, month - 1, day);
+  }
+
+  changeDateFilter(change: (value: string | string[]) => void, value: Date | null): void {
+    this.changeFilter(change, this.toDateParameter(value));
+  }
+
+  private toDateParameter(value: Date | null): string {
+    if (!value) return '';
+    const year = value.getFullYear();
+    const month = String(value.getMonth() + 1).padStart(2, '0');
+    const day = String(value.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
   }
   readonly currentPage = computed(() => {
     const session = this.navigation.session();

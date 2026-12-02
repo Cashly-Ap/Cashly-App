@@ -18,31 +18,47 @@
               (search)="onSearchChange($event)"
             />
             <app-list-filter [activeCount]="activeFilterCount()" (cleared)="clearFilters()">
-              <app-select
+              <app-multi-select
                 inputId="stock-warehouse"
                 label="inventory.warehouses.warehouse"
                 [options]="warehouses()"
                 optionLabel="name"
                 optionValue="id"
-                [ngModel]="warehouseId()"
+                [ngModel]="warehouseIds()"
                 (ngModelChange)="onWarehouseChange($event)"
                 placeholder="inventory.warehouses.allWarehouses"
                 [showClear]="true"
                 [filter]="true"
                 filterBy="name"
+                [maxSelectedLabels]="2"
               />
-              <app-select
+              <app-multi-select
+                inputId="stock-product"
+                label="finance.billing.returns.product"
+                [options]="products()"
+                optionLabel="name"
+                optionValue="id"
+                [ngModel]="productIds()"
+                (ngModelChange)="onProductChange($event)"
+                placeholder="inventory.warehouses.allProducts"
+                [showClear]="true"
+                [filter]="true"
+                filterBy="name"
+                [maxSelectedLabels]="2"
+              />
+              <app-multi-select
                 inputId="stock-category"
                 label="finance.billing.invoices.category"
                 [options]="categories()"
                 optionLabel="name"
                 optionValue="id"
-                [ngModel]="categoryId()"
+                [ngModel]="categoryIds()"
                 (ngModelChange)="onCategoryChange($event)"
                 placeholder="finance.billing.invoices.allCategories"
                 [showClear]="true"
                 [filter]="true"
                 filterBy="name"
+                [maxSelectedLabels]="2"
               />
               <div
                 class="flex flex-col gap-2 border-t border-surface-200 pt-3 dark:border-surface-700"

@@ -33,7 +33,7 @@ import { InvoiceApplicationService } from '@features/sales/invoices/invoices/ser
 import { OrderItemsTableComponent } from '@features/sales/orders/components/order-items-table/order-items-table.component';
 import { OrderItemFormData } from '@features/sales/orders/models/interfaces/order-form-data.interface';
 import { CustomerList } from '@features/partners/customers/models/interfaces/customer-list.interface';
-import { CustomerPickerDialogComponent } from '@features/partners/customers/components/customer-picker-dialog/customer-picker-dialog.component';
+import { RecordSelectionService } from '@core/layouts/services/record-selection.service';
 import {
   PaymentType,
   PAYMENT_TYPE_LABELS,
@@ -80,7 +80,6 @@ import { DateInputComponent } from '@shared/components/ui/selection/date-input/d
     FormHeaderComponent,
     FormActionsComponent,
     OrderItemsTableComponent,
-    CustomerPickerDialogComponent,
     InvoiceSourcePickerDialogComponent,
   ],
   templateUrl: './invoice-form-page.component.html',
@@ -101,6 +100,7 @@ export class InvoiceFormPageComponent implements OnInit, OnDestroy {
   private readonly customerApi = inject(CustomerApiService);
   private readonly singleWarehouseResolver = inject(SingleWarehouseResolverService);
   private readonly translations = inject(TranslationService);
+  private readonly selection = inject(RecordSelectionService);
 
   private autoSaveTimer: ReturnType<typeof setTimeout> | null = null;
   private isSubmitted = false;
@@ -111,7 +111,6 @@ export class InvoiceFormPageComponent implements OnInit, OnDestroy {
   readonly isSubmitting = signal<boolean>(false);
   readonly selectedCustomer = signal<CustomerList | null>(null);
   readonly selectedCustomerLabel = signal<{ alias: string; legalName: string } | null>(null);
-  readonly pickerVisible = signal<boolean>(false);
   readonly sourcePickerVisible = signal(false);
   readonly bulkMode = signal(false);
   readonly bulkCreationStarted = signal(false);
@@ -534,14 +533,29 @@ export class InvoiceFormPageComponent implements OnInit, OnDestroy {
   }
 
   openPicker(): void {
-    this.pickerVisible.set(true);
+    this.openCustomerSelection(false);
   }
 
   toggleBulkMode(): void {
     if (this.isEditMode()) return;
     this.resetInvoiceForCustomerChange();
     this.bulkMode.update((value) => !value);
-    this.pickerVisible.set(true);
+    this.openCustomerSelection(this.bulkMode());
+  }
+
+  private openCustomerSelection(multiple: boolean): void {
+    this.selection.open('/partners/customers', {
+      title: 'shared.customer',
+      multiple,
+      selectedIds: multiple ? this.selectedCustomers().map((customer) => customer.id) : [],
+      onConfirm: (items) => {
+        const customers = items
+          .map((item) => item.data)
+          .filter((customer): customer is CustomerList => !!customer);
+        if (multiple) this.onCustomersSelected(customers);
+        else if (customers[0]) this.onCustomerSelected(customers[0]);
+      },
+    });
   }
 
   openSourcePicker(): void {
@@ -556,7 +570,6 @@ export class InvoiceFormPageComponent implements OnInit, OnDestroy {
     this.form.patchValue({ customerId: customer.id });
     this.selectedCustomer.set(customer);
     this.selectedCustomerLabel.set({ alias: customer.alias, legalName: customer.legalName });
-    this.pickerVisible.set(false);
     this.scheduleAutoSave();
     this.loadCreditStatus(customer.id);
     this.loadCustomerBalance(customer.id);
@@ -574,15 +587,10 @@ export class InvoiceFormPageComponent implements OnInit, OnDestroy {
     this.selectedCustomers.set(customers);
     this.selectedCustomer.set(primary);
     this.selectedCustomerLabel.set({ alias: primary.alias, legalName: primary.legalName });
-    this.pickerVisible.set(false);
     this.scheduleAutoSave();
     this.loadCustomerBalance(primary.id);
     this.loadCreditStatusForBulk(customers);
     this.loadCustomerDetailsForBulk(customers);
-  }
-
-  onPickerCancelled(): void {
-    this.pickerVisible.set(false);
   }
 
   private resolveSingleWarehouse(customerId: string): void {

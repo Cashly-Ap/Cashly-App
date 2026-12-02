@@ -30,7 +30,6 @@ import { BusinessModule } from '@features/platform/auth/user/models/enums/busine
 import { ReceivablesApplicationService } from '@features/finance/treasury/receivables/services/application/receivables-application.service';
 import { ReceivablesActionDialogHostComponent } from '@features/finance/treasury/receivables/components/receivables-action-dialog-host/receivables-action-dialog-host.component';
 import { ReportActionService } from '@shared/services/report-action.service';
-import { CustomerPickerActionService } from '@features/partners/customers/services/customer-picker-action.service';
 
 function createPdfApiMock() {
   return {
@@ -72,7 +71,6 @@ describe('MainLayoutComponent', () => {
     open: ReturnType<typeof vi.fn>;
   };
   let sanitizerMock: { bypassSecurityTrustResourceUrl: ReturnType<typeof vi.fn> };
-  let customerPicker: CustomerPickerActionService;
   const reportActionsMock = {
     open: vi.fn().mockReturnValue(true),
     close: vi.fn(),
@@ -186,7 +184,6 @@ describe('MainLayoutComponent', () => {
 
     fixture = TestBed.createComponent(MainLayoutComponent);
     component = fixture.componentInstance;
-    customerPicker = TestBed.inject(CustomerPickerActionService);
     notificationPreferencesMock.bellVisible.set(false);
     fixture.detectChanges();
   });
@@ -211,21 +208,6 @@ describe('MainLayoutComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it.each(['edit', 'balance'] as const)('selects a customer before opening %s', (action) => {
-    const customers = component
-      .primeMenuItems()
-      .find((item) => item.label === 'Contactos')
-      ?.items?.find((item) => item.label === 'Clientes')?.items;
-    customers
-      ?.find(
-        (item) => item.label === (action === 'edit' ? 'Editar cliente' : 'Ver saldo de cliente'),
-      )
-      ?.command?.({});
-    expect(customerPicker.action()).toBe(action);
-    expect(routerMock.navigate).not.toHaveBeenCalled();
-    customerPicker.close();
-    expect(customerPicker.action()).toBeNull();
-  });
 
   it('opens every report modal from desktop and mobile without changing the current route', () => {
     const collect = (items: import('primeng/api').MenuItem[]): import('primeng/api').MenuItem[] =>

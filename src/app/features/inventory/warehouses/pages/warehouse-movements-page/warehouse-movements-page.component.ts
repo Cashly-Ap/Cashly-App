@@ -57,6 +57,7 @@ import {
   MovementProductOption,
 } from '@features/inventory/warehouses/services/api/movement-overview-api.service';
 import { WAREHOUSE_ERROR_MESSAGES } from '@features/inventory/warehouses/messages/error-messages';
+import { CategoryApiService } from '@features/catalog/categories/services/api/category-api.service';
 
 const PAGE_SIZE = 10;
 
@@ -88,6 +89,7 @@ import { PanelCardComponent } from '@shared/components/ui/panel-card/panel-card.
 import { BackButtonComponent } from '@shared/components/ui/back-button/back-button.component';
 import { StatCardComponent } from '@shared/components/ui/stat-card/stat-card.component';
 import { PaginatorComponent } from '@shared/components/ui/paginator/paginator.component';
+import { MultiSelectComponent } from '@shared/components/ui/selection/multi-select/multi-select.component';
 import { SelectComponent } from '@shared/components/ui/selection/select/select.component';
 import { DataTableComponent } from '@shared/components/ui/data-table/data-table.component';
 
@@ -109,6 +111,7 @@ import { DataTableComponent } from '@shared/components/ui/data-table/data-table.
     ButtonModule,
     PaginatorModule,
     PopoverModule,
+    MultiSelectComponent,
     SelectComponent,
     TooltipModule,
     ListContainerComponent,
@@ -123,8 +126,10 @@ import { DataTableComponent } from '@shared/components/ui/data-table/data-table.
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WarehouseMovementsPageComponent implements OnInit {
+  private routeWarehouseId: string | null = null;
   private readonly translations = inject(TranslationService);
   private readonly navigationHistory = inject(NavigationHistoryService);
+  private readonly categoryApi = inject(CategoryApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly api = inject(MovementOverviewApiService);
   private readonly router = inject(Router);
@@ -132,12 +137,14 @@ export class WarehouseMovementsPageComponent implements OnInit {
   private readonly requests = new Subject<MovementOverviewFilters>();
   private routeInitialized = false;
 
-  readonly warehouseId = signal<string | null>(null);
-  readonly productId = signal<string | null>(null);
-  readonly movementType = signal<MovementType | ''>('');
+  readonly warehouseIds = signal<string[]>([]);
+  readonly productIds = signal<string[]>([]);
+  readonly categoryIds = signal<string[]>([]);
+  readonly movementTypes = signal<MovementType[]>([]);
   readonly search = signal('');
   readonly warehouses = signal<MovementOption[]>([]);
   readonly products = signal<MovementProductOption[]>([]);
+  readonly categories = signal<{ id: string; name: string }[]>([]);
   readonly movements = signal<MovementOverviewItem[]>([]);
   readonly groups = signal<MovementOverviewGroup[]>([]);
   readonly groupBy = signal<MovementGroupBy>('PRODUCT');
@@ -157,8 +164,7 @@ export class WarehouseMovementsPageComponent implements OnInit {
     { label: 'inventory.warehouses.ungrouped', value: 'NONE' },
   ];
 
-  readonly movementTypeOptions: { label: string; value: MovementType | '' }[] = [
-    { label: 'inventory.warehouses.allMovementTypes', value: '' },
+  readonly movementTypeOptions: { label: string; value: MovementType }[] = [
     { label: 'inventory.warehouses.entry', value: 'ENTRY' },
     { label: 'inventory.warehouses.exit', value: 'EXIT' },
     { label: 'inventory.warehouses.adjustment', value: 'ADJUSTMENT' },
@@ -171,7 +177,7 @@ export class WarehouseMovementsPageComponent implements OnInit {
   ];
 
   readonly warehouseName = computed(() => {
-    const id = this.warehouseId();
+    const id = this.warehouseIds()[0];
     if (!id) return this.translations.t('inventory.warehouses.allWarehouses');
     return (
       this.warehouses().find((warehouse) => warehouse.id === id)?.name ??
@@ -181,9 +187,10 @@ export class WarehouseMovementsPageComponent implements OnInit {
 
   readonly activeFilterCount = computed(
     () =>
-      Number(!!this.warehouseId()) +
-      Number(!!this.productId()) +
-      Number(!!this.movementType()) +
+      Number(this.warehouseIds().length > 0) +
+      Number(this.productIds().length > 0) +
+      Number(this.categoryIds().length > 0) +
+      Number(this.movementTypes().length > 0) +
       Number(this.groupBy() !== 'PRODUCT'),
   );
 
@@ -253,6 +260,14 @@ export class WarehouseMovementsPageComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.categoryApi.getAll({ size: 1000 }).subscribe((response) =>
+      this.categories.set(
+        (response.content ?? []).map((category) => ({
+          id: category.id,
+          name: category.name,
+        })),
+      ),
+    );
     this.route.queryParamMap
       .pipe(
         map((params) => params.get('warehouseId')),
@@ -260,9 +275,10 @@ export class WarehouseMovementsPageComponent implements OnInit {
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe((id) => {
-        if (this.routeInitialized && this.warehouseId() === id) return;
+        if (this.routeInitialized && this.routeWarehouseId === id) return;
         this.routeInitialized = true;
-        this.warehouseId.set(id);
+        this.routeWarehouseId = id;
+        this.warehouseIds.set(id ? [id] : []);
         this.page.set(0);
         this.load();
       });
@@ -274,21 +290,27 @@ export class WarehouseMovementsPageComponent implements OnInit {
     this.load();
   }
 
-  onProductChange(id: string | null): void {
-    this.productId.set(id);
+  onProductChange(ids: string[] | null): void {
+    this.productIds.set(ids ?? []);
     this.page.set(0);
     this.load();
   }
 
-  onWarehouseChange(id: string | null): void {
-    this.warehouseId.set(id);
+  onWarehouseChange(ids: string[] | null): void {
+    this.warehouseIds.set(ids ?? []);
     this.page.set(0);
     this.load();
     this.syncWarehouseQuery();
   }
 
-  onMovementTypeChange(value: MovementType | '' | null): void {
-    this.movementType.set(value ?? '');
+  onCategoryChange(ids: string[] | null): void {
+    this.categoryIds.set(ids ?? []);
+    this.page.set(0);
+    this.load();
+  }
+
+  onMovementTypeChange(values: MovementType[] | null): void {
+    this.movementTypes.set(values ?? []);
     this.page.set(0);
     this.load();
   }
@@ -310,9 +332,10 @@ export class WarehouseMovementsPageComponent implements OnInit {
   }
 
   clearFilters(): void {
-    this.warehouseId.set(null);
-    this.productId.set(null);
-    this.movementType.set('');
+    this.warehouseIds.set([]);
+    this.productIds.set([]);
+    this.categoryIds.set([]);
+    this.movementTypes.set([]);
     this.search.set('');
     this.groupBy.set('PRODUCT');
     this.page.set(0);
@@ -321,16 +344,17 @@ export class WarehouseMovementsPageComponent implements OnInit {
   }
 
   onBack(): void {
-    const id = this.warehouseId();
+    const id = this.warehouseIds()[0];
     this.navigationHistory.back(id ? ['/inventory/warehouses', id] : ['/inventory/warehouses']);
   }
 
   load(): void {
     this.requests.next({
       groupBy: this.groupBy(),
-      warehouseId: this.warehouseId() ?? undefined,
-      productId: this.productId() ?? undefined,
-      movementType: this.movementType() || undefined,
+      warehouseIds: this.warehouseIds(),
+      productIds: this.productIds(),
+      categoryIds: this.categoryIds(),
+      movementTypes: this.movementTypes(),
       search: this.search() || undefined,
       page: this.page(),
       size: this.rows(),
@@ -370,7 +394,9 @@ export class WarehouseMovementsPageComponent implements OnInit {
   private syncWarehouseQuery(): void {
     void this.router.navigate([], {
       relativeTo: this.route,
-      queryParams: { warehouseId: this.warehouseId() },
+      queryParams: {
+        warehouseId: this.warehouseIds().length === 1 ? this.warehouseIds()[0] : null,
+      },
       queryParamsHandling: 'merge',
       replaceUrl: true,
     });

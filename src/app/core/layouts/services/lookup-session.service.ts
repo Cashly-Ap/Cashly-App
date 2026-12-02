@@ -1,14 +1,19 @@
 import { Injectable, Injector, computed, inject, signal } from '@angular/core';
-import { Subscription } from 'rxjs';
+import { Observable, Subscription } from 'rxjs';
 import {
+  ListNavigationColumn,
   ListNavigationService,
   NavigationRecord,
 } from '@shared/components/list/list-navigation.service';
 import { NavigationActionDefinition } from '@core/layouts/config/list-navigation.config';
 import {
+  LookupColumn,
   LookupDefinition,
   LookupFilterOption,
+  LookupFilterValue,
   LookupItem,
+  LookupQuery,
+  LookupResult,
 } from '@core/layouts/models/lookup-definition.model';
 import { LookupDefinitionRegistry } from '@shared/services/lookup-definition.registry';
 import { BusinessModule } from '@features/platform/auth/user/models/enums/business-module.enum';
@@ -23,6 +28,37 @@ export interface LookupSessionConfig {
   onSelect: (item: LookupItem) => void;
 }
 
+export interface LookupSelectionConfig {
+  route: string;
+  label: string;
+  module: BusinessModule;
+  multiple?: boolean;
+  selectedIds?: readonly string[];
+  confirmLabel?: string;
+  selectedLabel?: string;
+  filters?: Record<string, LookupFilterValue>;
+  loader?: (query: LookupQuery) => Observable<LookupResult>;
+  columns?: readonly LookupColumn[];
+  onConfirm: (items: readonly LookupItem[]) => void;
+  onCancel?: () => void;
+}
+
+interface LookupSessionStart {
+  columns?: () => readonly ListNavigationColumn[];
+  action?: NavigationActionDefinition;
+  selection?: {
+    multiple: boolean;
+    selectedIds: readonly string[];
+    confirmLabel?: string;
+    selectedLabel?: string;
+    filters?: Record<string, LookupFilterValue>;
+    loader?: (query: LookupQuery) => Observable<LookupResult>;
+    columns?: readonly LookupColumn[];
+    onConfirm: (items: readonly LookupItem[]) => void;
+    onCancel?: () => void;
+  };
+}
+
 @Injectable({ providedIn: 'root' })
 export class LookupSessionService {
   private readonly injector = inject(Injector);
@@ -32,6 +68,46 @@ export class LookupSessionService {
 
   open(config: LookupSessionConfig): void {
     const { route, label, module, definitionAction, onSelect } = config;
+    this.start(route, label, module, {
+      action: definitionAction,
+      selection: undefined,
+      onSelect,
+    });
+  }
+
+  openSelection(config: LookupSelectionConfig): void {
+    const {
+      route,
+      label,
+      module,
+      multiple,
+      selectedIds,
+      confirmLabel,
+      selectedLabel,
+      onConfirm,
+      onCancel,
+    } = config;
+    this.start(route, label, module, {
+      selection: {
+        multiple: multiple ?? false,
+        selectedIds: selectedIds ?? [],
+        confirmLabel,
+        selectedLabel,
+        filters: config.filters,
+        loader: config.loader,
+        columns: config.columns,
+        onConfirm,
+        onCancel,
+      },
+    });
+  }
+
+  private start(
+    route: string,
+    label: string,
+    module: BusinessModule,
+    options: LookupSessionStart & { onSelect?: (item: LookupItem) => void },
+  ): void {
     const definition = this.registry.find(route);
     if (!definition) return;
     const items = signal<LookupItem[]>([]);
@@ -39,9 +115,12 @@ export class LookupSessionService {
     const total = signal(0);
     const first = signal(0);
     const rows = signal(10);
-    const filterValues = signal(this.defaultsFor(definition));
+    const filterValues = signal<Record<string, LookupFilterValue>>({
+      ...this.defaultsFor(definition),
+      ...(options.selection?.filters ?? {}),
+    });
     const filterSources: {
-      values: Record<string, string>;
+      values: Record<string, LookupFilterValue>;
       categories: LookupFilterOption[];
       registers: LookupFilterOption[];
       roles: LookupFilterOption[];
@@ -54,10 +133,21 @@ export class LookupSessionService {
     const filters = () =>
       definition.filters({ ...filterSources, values: filterValues() }).map((filter) => ({
         label: filter.label,
+        kind: filter.kind ?? 'select',
         value: filterValues()[filter.key] ?? filter.defaultValue,
-        options: [...filter.options],
-        change: (value: string) => {
-          filterValues.update((values) => ({ ...values, [filter.key]: value }));
+        options: [...(filter.options ?? [])],
+        change: (value: string | string[]) => {
+          filterValues.update((values) => {
+            const next = { ...values, [filter.key]: value };
+            for (const resetKey of filter.resetKeys ?? []) {
+              next[resetKey] = Array.isArray(next[resetKey])
+                ? []
+                : typeof next[resetKey] === 'string'
+                  ? ''
+                  : next[resetKey];
+            }
+            return next;
+          });
           first.set(0);
           load();
         },
@@ -71,40 +161,47 @@ export class LookupSessionService {
         key: item.id,
         label: item.label,
         description: item.description,
-        action: () => ({
-          ...definitionAction,
-          command: () => onSelect(item),
-        }),
+        cells: item.cells,
+        data: item.data,
+        action: options.action
+          ? () => ({
+              ...options.action!,
+              command: () => options.onSelect?.(item),
+            })
+          : () => undefined,
       })),
     );
     const load = () => {
       request?.unsubscribe();
       loading.set(true);
-      request = definition
-        .load(this.injector, {
-          label,
-          search,
-          page: Math.floor(first() / rows()),
-          size: rows(),
-          filters: filterValues(),
-        })
-        .subscribe({
-          next: (result) => {
-            items.set(result.items);
-            total.set(result.total);
-            loading.set(false);
-          },
-          error: () => {
-            items.set([]);
-            total.set(0);
-            loading.set(false);
-            this.messages.add({
-              severity: 'error',
-              summary: label,
-              detail: 'No se pudieron cargar los registros. Intente buscar de nuevo.',
-            });
-          },
-        });
+      const query = {
+        label,
+        search,
+        page: Math.floor(first() / rows()),
+        size: rows(),
+        filters: filterValues(),
+      };
+      request = (
+        options.selection?.loader
+          ? options.selection.loader(query)
+          : definition.load(this.injector, query)
+      ).subscribe({
+        next: (result) => {
+          items.set(result.items);
+          total.set(result.total);
+          loading.set(false);
+        },
+        error: () => {
+          items.set([]);
+          total.set(0);
+          loading.set(false);
+          this.messages.add({
+            severity: 'error',
+            summary: label,
+            detail: 'No se pudieron cargar los registros. Intente buscar de nuevo.',
+          });
+        },
+      });
     };
     definition.loadFilterSources?.(this.injector, filterSources);
     this.navigation.session.set({
@@ -113,6 +210,26 @@ export class LookupSessionService {
       module,
       records,
       filters,
+      columns: options.selection?.columns
+        ? () => options.selection!.columns ?? []
+        : definition.columns
+          ? () => definition.columns ?? []
+          : undefined,
+      selection: options.selection
+        ? {
+            multiple: options.selection.multiple,
+            selectedIds: options.selection.selectedIds,
+            confirmLabel: options.selection.confirmLabel,
+            selectedLabel: options.selection.selectedLabel,
+            onConfirm: (selected) => {
+              const selectedItems = selected
+                .map((record) => items().find((item) => item.id === record.id))
+                .filter((item): item is LookupItem => !!item);
+              options.selection!.onConfirm(selectedItems);
+            },
+            onCancel: options.selection.onCancel,
+          }
+        : undefined,
       loading,
       total,
       first,
@@ -132,15 +249,17 @@ export class LookupSessionService {
     load();
   }
 
-  private defaultsFor(definition: LookupDefinition): Record<string, string> {
-    const defaults: Record<string, string> = {};
+  private defaultsFor(definition: LookupDefinition): Record<string, LookupFilterValue> {
+    const defaults: Record<string, LookupFilterValue> = {};
     for (const filter of definition.filters({
       values: {},
       categories: [],
       registers: [],
       roles: [],
     })) {
-      defaults[filter.key] = filter.defaultValue;
+      defaults[filter.key] = Array.isArray(filter.defaultValue)
+        ? [...filter.defaultValue]
+        : filter.defaultValue;
     }
     return defaults;
   }

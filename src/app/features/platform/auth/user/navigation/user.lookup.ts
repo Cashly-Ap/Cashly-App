@@ -1,6 +1,9 @@
 import { map } from 'rxjs';
-import { LookupDefinition } from '@core/layouts/models/lookup-definition.model';
-import { LookupFilterSources } from '@core/layouts/models/lookup-definition.model';
+import {
+  LookupColumn,
+  LookupDefinition,
+  LookupFilterSources,
+} from '@core/layouts/models/lookup-definition.model';
 import { UserApiService } from '@features/platform/auth/user/services/api/user-api.service';
 import { AccessManagementService } from '@features/platform/auth/authorization/services/access-management.service';
 import { documentListAction } from '@shared/models/document-list-action';
@@ -11,8 +14,18 @@ import {
   textLookupFilter,
 } from '@shared/utils/navigation-lookup';
 
+const ACTIVE_OPTIONS = [lookupOption('Activos', 'true'), lookupOption('Inactivos', 'false')];
+
+const USER_COLUMNS: readonly LookupColumn[] = [
+  { key: 'userName', label: 'finance.treasury.paymentmethods.name', emphasis: true },
+  { key: 'email', label: 'platform.auth.user.email' },
+  { key: 'role', label: 'platform.auth.user.role', width: '9rem' },
+  { key: 'active', label: 'finance.billing.invoices.status', width: '7rem' },
+];
+
 export const USER_LOOKUP: LookupDefinition = {
   route: '/platform/users',
+  columns: USER_COLUMNS,
   load: (injector, query) => {
     const action = documentListAction(query.label);
     return injector
@@ -24,6 +37,8 @@ export const USER_LOOKUP: LookupDefinition = {
         size: query.size,
         role: textLookupFilter(query.filters['role']),
         active: booleanLookupFilter(query.filters['active']),
+        orderBy: 'userName',
+        orderDir: 'asc',
       })
       .pipe(
         map((response) =>
@@ -31,6 +46,12 @@ export const USER_LOOKUP: LookupDefinition = {
             id: item.id,
             label: item.userName,
             description: item.email,
+            cells: {
+              userName: item.userName,
+              email: item.email,
+              role: item.role ?? '',
+              active: item.active ? 'Activo' : 'Inactivo',
+            },
           })),
         ),
       );
@@ -38,17 +59,14 @@ export const USER_LOOKUP: LookupDefinition = {
   filters: (sources: LookupFilterSources) => [
     {
       key: 'active',
-      label: 'navigation.filters.active',
-      options: [
-        lookupOption('navigation.options.active', 'true'),
-        lookupOption('navigation.options.inactive', 'false'),
-      ],
+      label: 'finance.billing.invoices.status',
+      options: ACTIVE_OPTIONS,
       defaultValue: 'true',
     },
     {
       key: 'role',
       label: 'navigation.filters.role',
-      options: [lookupOption('navigation.options.allRoles', ''), ...sources.roles],
+      options: [lookupOption('Todos los roles', ''), ...sources.roles],
       defaultValue: '',
     },
   ],

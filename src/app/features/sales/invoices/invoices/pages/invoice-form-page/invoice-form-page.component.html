@@ -391,16 +391,6 @@
   </form>
 </app-form-container>
 
-<app-customer-picker-dialog
-  [visible]="pickerVisible()"
-  [multiple]="bulkMode()"
-  [initialSelected]="selectedCustomers()"
-  [hasExistingItems]="items().length > 0"
-  (customerSelected)="onCustomerSelected($event)"
-  (customersSelected)="onCustomersSelected($event)"
-  (cancelled)="onPickerCancelled()"
-/>
-
 <app-invoice-source-picker-dialog
   [visible]="sourcePickerVisible()"
   [customerId]="selectedCustomerId()"

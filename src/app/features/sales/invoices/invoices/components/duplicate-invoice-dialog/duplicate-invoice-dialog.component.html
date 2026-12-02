@@ -53,7 +53,7 @@
             icon="pi pi-search"
             severity="contrast"
             size="small"
-            (onClick)="showCustomerPicker.set(true)"
+            (onClick)="openCustomerPicker()"
           />
         </div>
         <div class="mt-2 ml-6">
@@ -184,9 +184,3 @@
     </div>
   </ng-template>
 </app-modal>
-
-<app-customer-picker-dialog
-  [visible]="showCustomerPicker()"
-  (customerSelected)="onCustomerSelected($event)"
-  (cancelled)="onCustomerPickerCancelled()"
-/>

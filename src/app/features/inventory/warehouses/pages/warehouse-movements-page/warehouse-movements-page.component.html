@@ -23,43 +23,61 @@
               [testId]="'movement-filters-trigger'"
             >
               <div data-testid="movement-filters-panel" class="contents">
-                <app-select
+                <app-multi-select
                   inputId="movement-product"
                   label="finance.billing.returns.product"
                   [options]="products()"
                   optionLabel="name"
                   optionValue="id"
-                  [ngModel]="productId()"
+                  [ngModel]="productIds()"
                   (ngModelChange)="onProductChange($event)"
                   placeholder="inventory.warehouses.allProducts"
                   [showClear]="true"
                   [filter]="true"
                   filterBy="name,code"
+                  [maxSelectedLabels]="2"
                 />
 
-                <app-select
+                <app-multi-select
                   inputId="movement-warehouse"
                   label="inventory.warehouses.warehouse"
                   [options]="warehouses()"
                   optionLabel="name"
                   optionValue="id"
-                  [ngModel]="warehouseId()"
+                  [ngModel]="warehouseIds()"
                   (ngModelChange)="onWarehouseChange($event)"
                   placeholder="inventory.warehouses.allWarehouses"
                   [showClear]="true"
                   [filter]="true"
                   filterBy="name"
+                  [maxSelectedLabels]="2"
                 />
 
-                <app-select
+                <app-multi-select
+                  inputId="movement-category"
+                  label="finance.billing.invoices.category"
+                  [options]="categories()"
+                  optionLabel="name"
+                  optionValue="id"
+                  [ngModel]="categoryIds()"
+                  (ngModelChange)="onCategoryChange($event)"
+                  placeholder="finance.billing.invoices.allCategories"
+                  [showClear]="true"
+                  [filter]="true"
+                  filterBy="name"
+                  [maxSelectedLabels]="2"
+                />
+
+                <app-multi-select
                   inputId="movement-type"
                   label="inventory.warehouses.movementType"
                   [options]="movementTypeOptions | translateOptions"
                   optionLabel="label"
                   optionValue="value"
-                  [ngModel]="movementType()"
+                  [ngModel]="movementTypes()"
                   (ngModelChange)="onMovementTypeChange($event)"
                   placeholder="inventory.warehouses.allMovementTypes"
+                  [maxSelectedLabels]="2"
                 />
 
                 <div

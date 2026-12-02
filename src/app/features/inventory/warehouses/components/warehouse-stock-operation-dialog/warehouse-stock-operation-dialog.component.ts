@@ -33,13 +33,17 @@ import {
   StockOverviewItem,
   StockOverviewResponse,
 } from '@features/inventory/warehouses/services/api/stock-overview-api.service';
-import { ProductPickerDialogComponent } from '@shared/components/product-picker-dialog/product-picker-dialog.component';
 import {
   ProductPickerFilters,
   ProductPickerItem,
   ProductPickerPage,
-  ProductPickerSelection,
 } from '@shared/components/product-picker-dialog/product-picker.models';
+import { RecordSelectionService } from '@core/layouts/services/record-selection.service';
+import {
+  LookupItem,
+  LookupQuery,
+  LookupResult,
+} from '@core/layouts/models/lookup-definition.model';
 
 export type WarehouseStockOperation = 'entry' | 'exit';
 
@@ -57,7 +61,6 @@ import { CancelButtonComponent } from '@shared/components/ui/cancel-button/cance
     ModalComponent,
     InputNumberModule,
     InputTextModule,
-    ProductPickerDialogComponent,
   ],
   templateUrl: './warehouse-stock-operation-dialog.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -69,6 +72,7 @@ export class WarehouseStockOperationDialogComponent implements OnChanges {
   private readonly productApi = inject(ProductApiService);
   private readonly stockOverviewApi = inject(StockOverviewApiService);
   private readonly messageService = inject(MessageService);
+  private readonly selection = inject(RecordSelectionService);
   private readonly formBuilder = inject(FormBuilder);
 
   readonly warehouseId = input<string | null>(null);
@@ -79,7 +83,6 @@ export class WarehouseStockOperationDialogComponent implements OnChanges {
 
   readonly submitting = signal(false);
   readonly stockLoading = signal(false);
-  readonly pickerVisible = signal(false);
   readonly pickerLineIndex = signal(0);
   readonly excludedProductIds = signal<Set<string>>(new Set());
   readonly pickedProductLabels = signal<Map<string, string>>(new Map());
@@ -136,28 +139,55 @@ export class WarehouseStockOperationDialogComponent implements OnChanges {
     });
     this.excludedProductIds.set(selected);
     this.pickerLineIndex.set(index);
-    this.pickerVisible.set(true);
+    this.selection.open('/catalog/products', {
+      title: 'shared.products',
+      multiple: true,
+      selectedLabel: 'shared.selectedProducts',
+      loader: (query) => this.loadProductLookup(query),
+      onConfirm: (items) => this.onProductsPicked(items),
+    });
   }
 
-  onProductsPicked(selections: ProductPickerSelection[]): void {
-    if (!selections.length) {
-      this.pickerVisible.set(false);
-      return;
-    }
+  private loadProductLookup(query: LookupQuery): Observable<LookupResult> {
+    return this.loadPickerProducts({
+      search: query.search || undefined,
+      page: query.page,
+      size: query.size,
+      withStock: this.operation() === 'exit',
+    }).pipe(
+      map((page) => ({
+        items: page.content
+          .filter((product) => !this.excludedProductIds().has(product.id))
+          .map((product) => ({
+            id: product.id,
+            label: product.name,
+            description: product.code,
+            cells: {
+              code: product.code,
+              name: product.name,
+              category: product.categoryName,
+              price: `$${product.price.toFixed(2)}`,
+              stock: String(product.totalStock),
+            },
+            data: product,
+          })),
+        total: page.totalElements,
+      })),
+    );
+  }
 
-    selections.forEach((selection, index) => {
+  onProductsPicked(items: readonly LookupItem[]): void {
+    items.forEach((item, index) => {
+      const product = item.data as ProductPickerItem | undefined;
+      if (!product) return;
       const line = index === 0 ? this.targetLine() : this.nextAvailableLine();
-      line.patchValue({ productId: selection.product.id });
+      line.patchValue({ productId: product.id });
       if (this.operation() === 'entry' && !line.get('unitPrice')?.value) {
-        line.patchValue({ unitPrice: selection.unitPrice || null });
+        line.patchValue({ unitPrice: product.price || null });
       }
-      this.pickedProductLabels.update((labels) =>
-        new Map(labels).set(selection.product.id, selection.product.name),
-      );
-      this.onProductSelected(selection.product.id);
+      this.pickedProductLabels.update((labels) => new Map(labels).set(product.id, product.name));
+      this.onProductSelected(product.id);
     });
-
-    this.pickerVisible.set(false);
   }
 
   private targetLine(): FormGroup {
@@ -260,7 +290,6 @@ export class WarehouseStockOperationDialogComponent implements OnChanges {
     this.stock.set([]);
     this.compositeDetails.set(new Map());
     this.pickedProductLabels.set(new Map());
-    this.pickerVisible.set(false);
     const warehouseId = this.warehouseId();
     if (!warehouseId) return;
     this.stockLoading.set(true);
@@ -304,9 +333,10 @@ export class WarehouseStockOperationDialogComponent implements OnChanges {
     return this.stockOverviewApi
       .getOverview({
         groupBy: 'NONE',
-        warehouseId,
+        warehouseIds: [warehouseId],
         search: filters.search,
-        categoryId: filters.categoryId,
+        categoryIds: filters.categoryId ? [filters.categoryId] : [],
+        productIds: [],
         page: filters.page,
         size: filters.size,
       })

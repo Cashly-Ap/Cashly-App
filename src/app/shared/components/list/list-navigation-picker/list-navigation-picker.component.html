@@ -3,7 +3,7 @@
     [visible]="true"
     [loading]="session.loading()"
     [closable]="false"
-    [style]="{ width: '56rem', maxHeight: '92vh' }"
+    [style]="{ width: '64rem', maxHeight: '92vh' }"
     [breakpoints]="{ '960px': '95vw' }"
     (onShow)="onDialogShow()"
     (visibleChange)="$event === false && navigation.dismiss()"
@@ -39,43 +39,94 @@
                 class="text-xs font-medium text-surface-500 dark:text-surface-400 uppercase tracking-wide"
                 >{{ filter.label | translate }}</span
               >
-              <p-select
-                [options]="filter.options | translateOptions"
-                [ngModel]="filter.value"
-                optionLabel="label"
-                optionValue="value"
-                [ariaLabel]="filter.label | translate"
-                styleClass="w-full"
-                (onChange)="changeFilter(filter.change, $event.value)"
-              />
+              @if (filter.kind === 'multiselect') {
+                <app-multi-select
+                  [options]="filter.options ?? [] | translateOptions"
+                  optionLabel="label"
+                  optionValue="value"
+                  [ngModel]="filter.value"
+                  (ngModelChange)="changeFilter(filter.change, $event)"
+                  [placeholder]="filter.label | translate"
+                />
+              } @else if (filter.kind === 'date') {
+                <app-date-input
+                  [ngModel]="dateValue(filter.value)"
+                  (ngModelChange)="changeDateFilter(filter.change, $event)"
+                  [placeholder]="filter.label | translate"
+                />
+              } @else {
+                <p-select
+                  [options]="filter.options ?? [] | translateOptions"
+                  [ngModel]="filter.value"
+                  optionLabel="label"
+                  optionValue="value"
+                  [ariaLabel]="filter.label | translate"
+                  styleClass="w-full"
+                  (onChange)="changeFilter(filter.change, $event.value)"
+                />
+              }
             </div>
           }
         </app-list-filter>
       </div>
 
+      @if (selectionMode()?.multiple && selectedSelectionRecords().length > 0) {
+        <div class="rounded-lg p-3 border border-primary/30 bg-primary/5">
+          <div class="flex items-center gap-2 text-sm font-semibold text-primary mb-2">
+            <i class="pi pi-check-circle"></i>
+            <span>
+              {{
+                selectionMode()?.selectedLabel ?? 'shared.selectedCustomers'
+                  | translate: { count: selectedSelectionRecords().length }
+              }}
+            </span>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            @for (record of selectedSelectionRecords(); track $index) {
+              <span
+                class="inline-flex items-center gap-1.5 px-2 py-1 rounded-md bg-white dark:bg-surface-800 border border-primary/30 text-xs"
+              >
+                <i class="pi pi-check text-primary"></i>
+                {{ record.label }}
+              </span>
+            }
+          </div>
+        </div>
+      }
+
       <app-table-card extraClass="hidden sm:block">
         <app-data-table>
           <thead>
-            <tr
-              class="bg-surface-50 dark:bg-surface-800 border-b border-surface-200 dark:border-surface-700"
-            >
-              <th class="w-10 px-3 py-2.5" aria-hidden="true"></th>
-              <th
-                class="px-4 py-2.5 text-left text-xs font-semibold text-surface-600 dark:text-surface-300 uppercase tracking-wide"
-              >
-                {{ 'shared.record' | translate }}
-              </th>
-              <th
-                class="px-4 py-2.5 text-left text-xs font-semibold text-surface-600 dark:text-surface-300 uppercase tracking-wide"
-              >
-                {{ 'shared.information' | translate }}
-              </th>
+            <tr class="border-b border-surface-200 dark:border-surface-700">
+              <th class="w-12 px-4 py-4" aria-hidden="true"></th>
+              @if (columns(); as visibleColumns) {
+                @for (column of visibleColumns; track column.key) {
+                  <th
+                    class="px-5 py-4 text-left text-[0.7rem] font-semibold text-surface-600 dark:text-surface-300 uppercase tracking-wider whitespace-nowrap"
+                    [class.text-right]="column.alignRight"
+                    [style.width]="column.width"
+                  >
+                    {{ column.label | translate }}
+                  </th>
+                }
+              } @else {
+                <th
+                  class="px-5 py-4 text-left text-[0.7rem] font-semibold text-surface-600 dark:text-surface-300 uppercase tracking-wider"
+                >
+                  {{ 'shared.record' | translate }}
+                </th>
+                <th
+                  class="px-5 py-4 text-left text-[0.7rem] font-semibold text-surface-600 dark:text-surface-300 uppercase tracking-wider"
+                >
+                  {{ 'shared.information' | translate }}
+                </th>
+              }
             </tr>
           </thead>
           <tbody>
             @if (session.loading()) {
               <tr>
-                <td colspan="3" class="px-8 py-10"><app-loading-spinner /></td>
+                <td [attr.colspan]="columnCount()" class="px-8 py-10"><app-loading-spinner /></td>
               </tr>
             } @else {
               @for (record of session.records(); track $index) {
@@ -88,7 +139,7 @@
                   [attr.aria-disabled]="!navigation.available(record)"
                   (click)="selectRecord(record)"
                 >
-                  <td class="px-3 py-3 w-10 text-center">
+                  <td class="px-4 py-4 w-12 text-center">
                     @if (isSelected(record)) {
                       <i
                         class="pi pi-check-circle text-primary text-lg"
@@ -96,24 +147,52 @@
                       ></i>
                     }
                   </td>
-                  <td class="px-4 py-3 font-medium text-surface-900 dark:text-surface-0">
-                    <button
-                      type="button"
-                      class="text-left"
-                      [disabled]="!navigation.available(record)"
-                      (click)="$event.stopPropagation(); selectRecord(record)"
-                    >
-                      {{ record.label }}
-                    </button>
-                  </td>
-                  <td class="px-4 py-3 text-xs text-surface-600 dark:text-surface-300">
-                    {{ displayDescription(record.description) }}
-                  </td>
+                  @if (columns(); as visibleColumns) {
+                    @for (column of visibleColumns; track column.key) {
+                      <td [class]="cellClass(column)">
+                        @if (column.format === 'date') {
+                          {{ cell(record, column.key) | localizedDate: 'dd/MM/yyyy' }}
+                        } @else if (column.translate) {
+                          <button
+                            type="button"
+                            class="text-left"
+                            [disabled]="!navigation.available(record)"
+                            (click)="$event.stopPropagation(); selectRecord(record)"
+                          >
+                            {{ translateCell(cell(record, column.key)) }}
+                          </button>
+                        } @else {
+                          <button
+                            type="button"
+                            class="text-left"
+                            [disabled]="!navigation.available(record)"
+                            (click)="$event.stopPropagation(); selectRecord(record)"
+                          >
+                            {{ cell(record, column.key) || '—' }}
+                          </button>
+                        }
+                      </td>
+                    }
+                  } @else {
+                    <td class="px-5 py-4 font-medium text-surface-900 dark:text-surface-0">
+                      <button
+                        type="button"
+                        class="text-left"
+                        [disabled]="!navigation.available(record)"
+                        (click)="$event.stopPropagation(); selectRecord(record)"
+                      >
+                        {{ record.label }}
+                      </button>
+                    </td>
+                    <td class="px-5 py-4 text-xs text-surface-600 dark:text-surface-300">
+                      {{ displayDescription(record.description) }}
+                    </td>
+                  }
                 </tr>
               } @empty {
                 <tr>
                   <td
-                    colspan="3"
+                    [attr.colspan]="columnCount()"
                     class="px-4 py-10 text-center text-sm text-surface-400 dark:text-surface-500"
                   >
                     <i class="pi pi-search text-2xl block mb-2"></i>
@@ -177,9 +256,13 @@
       <div class="flex justify-between items-center gap-4 pt-1">
         <app-cancel-button (cancelled)="navigation.dismiss()" />
         <p-button
-          [label]="'shared.accept' | translate"
+          [label]="selectionMode()?.confirmLabel ?? 'shared.accept' | translate"
           icon="pi pi-check"
-          [disabled]="!selectedRecord() || accepting()"
+          [disabled]="
+            selectionMode()
+              ? selectedSelectionIds().length === 0 || accepting()
+              : !selectedRecord() || accepting()
+          "
           [loading]="accepting()"
           (onClick)="acceptSelection()"
         />

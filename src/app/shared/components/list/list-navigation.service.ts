@@ -11,9 +11,10 @@ import { AuditTrailDialogService } from '@shared/services/audit-trail-dialog.ser
 
 export interface ListNavigationFilter {
   label: string;
-  value: string;
-  options: { label: string; value: string }[];
-  change: (value: string) => void;
+  kind?: 'select' | 'multiselect' | 'date';
+  value: string | readonly string[] | null;
+  options?: readonly { label: string; value: string }[];
+  change: (value: string | string[]) => void;
 }
 
 export interface ListNavigationOptions<T> {
@@ -35,16 +36,41 @@ export interface ListNavigationOptions<T> {
   refresh?: () => void;
 }
 
+export interface ListNavigationColumn {
+  key: string;
+  label: string;
+  width?: string;
+  format?: 'text' | 'date';
+  translate?: boolean;
+  mono?: boolean;
+  muted?: boolean;
+  emphasis?: boolean;
+  alignRight?: boolean;
+}
+
+export interface ListNavigationSelection {
+  multiple: boolean;
+  selectedIds: readonly string[];
+  confirmLabel?: string;
+  selectedLabel?: string;
+  onConfirm: (records: readonly NavigationRecord[]) => void;
+  onCancel?: () => void;
+}
+
 export interface NavigationRecord {
   id?: string;
   key?: string;
   label: string;
   description: string;
+  cells?: Readonly<Record<string, string>>;
+  data?: unknown;
   action: () => ListAction | undefined;
 }
 
 export interface ListNavigationSession {
   filters?: () => readonly ListNavigationFilter[];
+  columns?: () => readonly ListNavigationColumn[];
+  selection?: ListNavigationSelection;
   owner: object;
   title: string;
   module: BusinessModule | null;
@@ -139,10 +165,18 @@ export class ListNavigationService {
 
   available(record: NavigationRecord): boolean {
     const session = this.session();
+    if (!session || session.loading()) return false;
+    if (session.selection) return true;
     const action = record.action();
-    return (
-      !!session && !session.loading() && !action?.disabled && this.allowed(action, session.module)
-    );
+    return !action?.disabled && this.allowed(action, session.module);
+  }
+
+  confirmSelection(records: readonly NavigationRecord[]): void {
+    const session = this.session();
+    if (!session?.selection) return;
+    this.session.set(null);
+    session.onClose?.();
+    session.selection.onConfirm(records);
   }
 
   async select(record: NavigationRecord): Promise<void> {
@@ -166,6 +200,7 @@ export class ListNavigationService {
     const session = this.session();
     this.session.set(null);
     session?.onClose?.();
+    session?.selection?.onCancel?.();
     if (session?.route) void this.clearRequest(session.route);
   }
 

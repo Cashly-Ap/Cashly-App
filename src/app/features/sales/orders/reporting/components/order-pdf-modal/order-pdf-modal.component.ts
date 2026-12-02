@@ -30,6 +30,7 @@ interface SelectOption {
 import { CancelButtonComponent } from '@shared/components/ui/cancel-button/cancel-button.component';
 import { LoadingSpinnerComponent } from '@shared/components/ui/loading-spinner/loading-spinner.component';
 import { ReportPdfModalComponent } from '@shared/components/ui/report-pdf-modal/report-pdf-modal.component';
+import { MultiSelectComponent } from '@shared/components/ui/selection/multi-select/multi-select.component';
 import { SelectComponent } from '@shared/components/ui/selection/select/select.component';
 import { DateInputComponent } from '@shared/components/ui/selection/date-input/date-input.component';
 @Component({
@@ -47,6 +48,7 @@ import { DateInputComponent } from '@shared/components/ui/selection/date-input/d
     CommonModule,
     FormsModule,
     ButtonModule,
+    MultiSelectComponent,
     SelectComponent,
     ProgressSpinnerModule,
   ],
@@ -64,9 +66,9 @@ export class OrderPdfModalComponent {
 
   readonly dateFrom = signal<Date | null>(null);
   readonly dateTo = signal<Date | null>(null);
-  readonly status = signal<string | null>(null);
-  readonly productId = signal<string | null>(null);
-  readonly categoryId = signal<string | null>(null);
+  readonly statuses = signal<string[]>([]);
+  readonly productIds = signal<string[]>([]);
+  readonly categoryIds = signal<string[]>([]);
   readonly mode = signal<'SIMPLE' | 'DETAILED'>('SIMPLE');
 
   readonly loading = signal(true);
@@ -77,7 +79,6 @@ export class OrderPdfModalComponent {
   });
 
   readonly statusOptions: SelectOption[] = [
-    { value: null, label: 'Todos los estados' },
     { value: 'DRAFT', label: 'Borrador' },
     { value: 'CONFIRMED', label: 'Confirmado' },
     { value: 'INVOICED', label: 'Facturado' },
@@ -89,10 +90,8 @@ export class OrderPdfModalComponent {
     { value: 'DETAILED', label: 'Detallado' },
   ];
 
-  readonly productOptions = signal<SelectOption[]>([{ value: null, label: 'Todos los productos' }]);
-  readonly categoryOptions = signal<SelectOption[]>([
-    { value: null, label: 'Todas las categorías' },
-  ]);
+  readonly productOptions = signal<SelectOption[]>([]);
+  readonly categoryOptions = signal<SelectOption[]>([]);
 
   loadFilters(): void {
     if (this.filtersLoaded) {
@@ -110,10 +109,9 @@ export class OrderPdfModalComponent {
 
     this.productApi.getAllSimple().subscribe({
       next: (products) => {
-        this.productOptions.set([
-          { value: null, label: 'Todos los productos' },
-          ...products.map((p) => ({ value: p.id, label: p.name })),
-        ]);
+        this.productOptions.set(
+          products.map((p) => ({ value: p.id, label: p.name })),
+        );
         done();
       },
       error: done,
@@ -121,10 +119,9 @@ export class OrderPdfModalComponent {
 
     this.categoryApi.getAll({ size: 1000 }).subscribe({
       next: (response) => {
-        this.categoryOptions.set([
-          { value: null, label: 'Todas las categorías' },
-          ...(response.content ?? []).map((c) => ({ value: c.id, label: c.name })),
-        ]);
+        this.categoryOptions.set(
+          (response.content ?? []).map((c) => ({ value: c.id, label: c.name })),
+        );
         done();
       },
       error: done,
@@ -139,9 +136,9 @@ export class OrderPdfModalComponent {
     const filters: OrdersPdfFilters = {
       dateFrom: this.dateFrom() ? this.formatDate(this.dateFrom()!) : undefined,
       dateTo: this.dateTo() ? this.formatDate(this.dateTo()!) : undefined,
-      status: this.status() ?? undefined,
-      productId: this.productId() ?? undefined,
-      categoryId: this.categoryId() ?? undefined,
+      statuses: this.statuses().length > 0 ? this.statuses() : undefined,
+      productIds: this.productIds().length > 0 ? this.productIds() : undefined,
+      categoryIds: this.categoryIds().length > 0 ? this.categoryIds() : undefined,
       mode: this.mode(),
     };
 

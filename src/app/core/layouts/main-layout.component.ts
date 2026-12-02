@@ -38,8 +38,6 @@ import { MenuItem } from '@core/layouts/models';
 import { buildMenuItems } from '@core/layouts/config';
 import { AuthService } from '@features/platform/auth/services/application/auth-application.service';
 import { ReportActionService } from '@shared/services/report-action.service';
-import { CustomerPickerActionService } from '@features/partners/customers/services/customer-picker-action.service';
-import { SupplierPickerActionService } from '@features/partners/suppliers/services/supplier-picker-action.service';
 import { ReportActionHostComponent } from '@core/layouts/components/report-action-host/report-action-host.component';
 import { PdfBlobViewerHostComponent } from '@core/layouts/components/pdf-blob-viewer-host/pdf-blob-viewer-host.component';
 import { UserType } from '@features/platform/auth/models/interfaces/user.interface';
@@ -122,8 +120,6 @@ export class MainLayoutComponent implements OnInit, OnDestroy {
   private router = inject(Router);
   private readonly navigationLookup = inject(NavigationLookupService);
   private readonly reportActions = inject(ReportActionService);
-  private readonly customerPicker = inject(CustomerPickerActionService);
-  private readonly supplierPicker = inject(SupplierPickerActionService);
   private readonly auditTrailDialog = inject(AuditTrailDialogService);
   readonly activeModule = signal(moduleGroupFromUrl(this.router.url));
   private routerSubscription?: Subscription;
@@ -218,9 +214,11 @@ export class MainLayoutComponent implements OnInit, OnDestroy {
           label: this.companyName(),
         });
       },
-      openCustomerEditPicker: () => this.customerPicker.open('edit'),
-      openCustomerBalancePicker: () => this.customerPicker.open('balance'),
-      openSupplierBalancePicker: () => this.supplierPicker.open('balance'),
+      openCustomerEditPicker: () => this.navigationLookup.open('/partners/customers', 'Editar'),
+      openCustomerBalancePicker: () =>
+        this.navigationLookup.open('/partners/customers', 'Ver saldo'),
+      openSupplierBalancePicker: () =>
+        this.navigationLookup.open('/partners/suppliers', 'Ver saldo'),
       openCatalogModal: () => this.reportActions.open('catalog'),
       openCommercialCatalogModal: () => this.reportActions.open('commercialCatalog'),
       openStockModal: () => this.reportActions.open('stock'),

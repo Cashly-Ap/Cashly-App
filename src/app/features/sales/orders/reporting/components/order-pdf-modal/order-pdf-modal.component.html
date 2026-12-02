@@ -46,38 +46,41 @@
         </div>
       </div>
 
-      <app-select
+      <app-multi-select
         inputId="status"
         label="sales.orders.orderStatus"
         [options]="statusOptions | translateOptions"
-        [(ngModel)]="status"
+        [(ngModel)]="statuses"
         optionLabel="label"
         optionValue="value"
         placeholder="finance.billing.invoices.allStatuses"
+        [maxSelectedLabels]="2"
       />
 
-      <app-select
+      <app-multi-select
         inputId="product"
         label="finance.billing.returns.product"
         [options]="productOptions()"
-        [(ngModel)]="productId"
+        [(ngModel)]="productIds"
         optionLabel="label"
         optionValue="value"
         placeholder="finance.billing.invoices.allProducts"
         [filter]="true"
         filterPlaceholder="finance.billing.invoices.searchProducts"
+        [maxSelectedLabels]="2"
       />
 
-      <app-select
+      <app-multi-select
         inputId="category"
         label="finance.billing.invoices.category"
         [options]="categoryOptions()"
-        [(ngModel)]="categoryId"
+        [(ngModel)]="categoryIds"
         optionLabel="label"
         optionValue="value"
         placeholder="finance.billing.invoices.allCategories"
         [filter]="true"
         filterPlaceholder="finance.billing.invoices.searchCategories"
+        [maxSelectedLabels]="2"
       />
     </div>
   }

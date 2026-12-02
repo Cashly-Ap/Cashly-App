@@ -57,10 +57,6 @@ export class PdfViewerDialogComponent implements OnInit, OnDestroy {
     this.pdfService.download();
   }
 
-  onFullscreen(): void {
-    this.pdfService.openFullscreen();
-  }
-
   getDialogStyle(): Record<string, string> {
     if (this.isMobile() || this.pdfService.fullscreen()) {
       return {

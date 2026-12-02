@@ -190,7 +190,8 @@ export class PurchaseListPageComponent implements OnInit {
               label: 'Estado',
               value: this.filterStatuses()[0] ?? '',
               options: this.statusOptions,
-              change: (value) => this.onStatusFilterChange(value ? [value] : []),
+              change: (value) =>
+                this.onStatusFilterChange(Array.isArray(value) ? value : value ? [value] : []),
             },
           ],
     label: (record) => record.purchaseNumber,

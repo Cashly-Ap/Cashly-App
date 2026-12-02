@@ -38,7 +38,7 @@ import {
 import { SupplierList } from '@features/partners/suppliers/models/interfaces/supplier-list.interface';
 import { PayablesApiService } from '@features/finance/treasury/payables/services/api/payables-api.service';
 import { SupplierDebtSummary } from '@features/finance/treasury/payables/models/interfaces/supplier-debt-summary.interface';
-import { SupplierPickerDialogComponent } from '@features/partners/suppliers/components/supplier-picker-dialog/supplier-picker-dialog.component';
+import { RecordSelectionService } from '@core/layouts/services/record-selection.service';
 import { PURCHASE_SUCCESS_MESSAGES } from '@features/procurement/purchases/messages/success-messages';
 
 import { PanelCardComponent } from '@shared/components/ui/panel-card/panel-card.component';
@@ -64,7 +64,6 @@ import { DateInputComponent } from '@shared/components/ui/selection/date-input/d
     FormHeaderComponent,
     FormActionsComponent,
     PurchaseItemsTableComponent,
-    SupplierPickerDialogComponent,
   ],
   templateUrl: './purchase-form-page.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -80,6 +79,7 @@ export class PurchaseFormPageComponent implements OnInit, OnDestroy {
   private readonly messageService = inject(MessageService);
   private readonly pendingTabsService = inject(PendingTabsService);
   private readonly payablesApi = inject(PayablesApiService);
+  private readonly selection = inject(RecordSelectionService);
 
   private autoSaveTimer: ReturnType<typeof setTimeout> | null = null;
   private isSubmitted = false;
@@ -91,7 +91,6 @@ export class PurchaseFormPageComponent implements OnInit, OnDestroy {
   readonly isSubmitting = signal<boolean>(false);
   readonly selectedSupplier = signal<SupplierList | null>(null);
   readonly selectedSupplierLabel = signal<{ name: string; rif: string } | null>(null);
-  readonly pickerVisible = signal<boolean>(false);
 
   readonly selectedSupplierId = computed(() => this.selectedSupplier()?.id ?? null);
   readonly singleWarehouse = signal<SingleWarehouseContext | null>(null);
@@ -295,7 +294,13 @@ export class PurchaseFormPageComponent implements OnInit, OnDestroy {
   }
 
   openPicker(): void {
-    this.pickerVisible.set(true);
+    this.selection.open('/partners/suppliers', {
+      title: 'shared.supplier',
+      onConfirm: (items) => {
+        const supplier = items[0]?.data as SupplierList | undefined;
+        if (supplier) this.onSupplierSelected(supplier);
+      },
+    });
   }
 
   onSupplierSelected(supplier: SupplierList): void {
@@ -305,12 +310,7 @@ export class PurchaseFormPageComponent implements OnInit, OnDestroy {
     this.loadSupplierCredit(supplier.id);
     this.syncPaymentTypeAvailability();
     this.recalculateDueDate();
-    this.pickerVisible.set(false);
     this.scheduleAutoSave();
-  }
-
-  onPickerCancelled(): void {
-    this.pickerVisible.set(false);
   }
 
   onItemsChange(updated: PurchaseLineFormData[]): void {

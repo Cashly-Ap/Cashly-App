@@ -7,8 +7,9 @@ export type StockGroupBy = 'NONE' | 'PRODUCT' | 'WAREHOUSE';
 
 export interface StockOverviewFilters {
   groupBy?: StockGroupBy;
-  warehouseId?: string;
-  categoryId?: string;
+  warehouseIds?: string[];
+  categoryIds?: string[];
+  productIds?: string[];
   search?: string;
   page: number;
   size: number;
@@ -71,8 +72,15 @@ export class StockOverviewApiService {
   getOverview(filters: StockOverviewFilters): Observable<StockOverviewResponse> {
     let params = new HttpParams().set('page', filters.page).set('size', filters.size);
     if (filters.groupBy) params = params.set('groupBy', filters.groupBy);
-    if (filters.warehouseId) params = params.set('warehouseId', filters.warehouseId);
-    if (filters.categoryId) params = params.set('categoryId', filters.categoryId);
+    for (const warehouseId of filters.warehouseIds ?? []) {
+      params = params.append('warehouseId', warehouseId);
+    }
+    for (const categoryId of filters.categoryIds ?? []) {
+      params = params.append('categoryId', categoryId);
+    }
+    for (const productId of filters.productIds ?? []) {
+      params = params.append('productId', productId);
+    }
     if (filters.search?.trim()) params = params.set('search', filters.search.trim());
     return this.http.get<StockOverviewResponse>('/api/warehouses/stock', { params });
   }

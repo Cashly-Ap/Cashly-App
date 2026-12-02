@@ -44,16 +44,6 @@
             [pTooltip]="'finance.treasury.payments.download' | translate"
             tooltipPosition="bottom"
           />
-          <p-button
-            icon="pi pi-expand"
-            [rounded]="true"
-            [outlined]="true"
-            size="small"
-            [disabled]="pdfService.loading() || !!pdfService.error()"
-            (onClick)="onFullscreen()"
-            [pTooltip]="'core.pdfviewer.fullScreen' | translate"
-            tooltipPosition="bottom"
-          />
         } @else {
           <p-button
             icon="pi pi-download"
@@ -62,14 +52,6 @@
             size="small"
             [disabled]="pdfService.loading() || !!pdfService.error()"
             (onClick)="onDownload()"
-          />
-          <p-button
-            icon="pi pi-expand"
-            [label]="'core.pdfviewer.fullScreen2' | translate"
-            [outlined]="true"
-            size="small"
-            [disabled]="pdfService.loading() || !!pdfService.error()"
-            (onClick)="onFullscreen()"
           />
         }
       </div>

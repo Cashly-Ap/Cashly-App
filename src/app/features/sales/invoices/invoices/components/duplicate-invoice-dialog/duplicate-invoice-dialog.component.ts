@@ -21,7 +21,7 @@ import {
   InvoiceLineDetail,
 } from '@features/sales/invoices/invoices/models/interfaces/invoice-details.interface';
 import { CustomerList } from '@features/partners/customers/models/interfaces/customer-list.interface';
-import { CustomerPickerDialogComponent } from '@features/partners/customers/components/customer-picker-dialog/customer-picker-dialog.component';
+import { RecordSelectionService } from '@core/layouts/services/record-selection.service';
 
 interface AllocationWithStock {
   warehouseName: string;
@@ -60,12 +60,12 @@ import { CancelButtonComponent } from '@shared/components/ui/cancel-button/cance
     ButtonModule,
     TableModule,
     TooltipModule,
-    CustomerPickerDialogComponent,
   ],
   templateUrl: './duplicate-invoice-dialog.component.html',
 })
 export class DuplicateInvoiceDialogComponent implements OnChanges {
   private readonly api = inject(InvoiceApiService);
+  private readonly selection = inject(RecordSelectionService);
 
   readonly visible = input<boolean>(false);
   readonly invoiceId = input<string | null>(null);
@@ -83,7 +83,6 @@ export class DuplicateInvoiceDialogComponent implements OnChanges {
   } | null>(null);
   readonly hasAnyNegativeStock = signal(false);
   readonly selectedCustomer = signal<CustomerList | null>(null);
-  readonly showCustomerPicker = signal(false);
 
   ngOnChanges(): void {
     if (this.visible() && this.invoiceId()) {
@@ -95,7 +94,6 @@ export class DuplicateInvoiceDialogComponent implements OnChanges {
       this.error.set(null);
       this.hasAnyNegativeStock.set(false);
       this.selectedCustomer.set(null);
-      this.showCustomerPicker.set(false);
     }
   }
 
@@ -157,13 +155,14 @@ export class DuplicateInvoiceDialogComponent implements OnChanges {
     };
   }
 
-  onCustomerSelected(customer: CustomerList): void {
-    this.selectedCustomer.set(customer);
-    this.showCustomerPicker.set(false);
-  }
-
-  onCustomerPickerCancelled(): void {
-    this.showCustomerPicker.set(false);
+  openCustomerPicker(): void {
+    this.selection.open('/partners/customers', {
+      title: 'shared.customer',
+      onConfirm: (items) => {
+        const customer = items[0]?.data as CustomerList | undefined;
+        if (customer) this.selectedCustomer.set(customer);
+      },
+    });
   }
 
   onClearCustomer(): void {

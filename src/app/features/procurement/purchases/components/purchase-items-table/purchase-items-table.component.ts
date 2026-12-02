@@ -19,7 +19,12 @@ import { PurchaseLineFormData } from '@features/procurement/purchases/models/int
 import { PurchaseProduct } from '@features/procurement/purchases/models/interfaces/purchase-product.interface';
 import { PurchaseApiService } from '@features/procurement/purchases/services/api/purchase-api.service';
 import { ProductList } from '@features/catalog/products/models/interfaces/product-list.interface';
-import { ProductPickerDialogComponent } from '@shared/components/product-picker-dialog/product-picker-dialog.component';
+import { RecordSelectionService } from '@core/layouts/services/record-selection.service';
+import {
+  LookupItem,
+  LookupQuery,
+  LookupResult,
+} from '@core/layouts/models/lookup-definition.model';
 import {
   ProductPickerFilters,
   ProductPickerItem,
@@ -41,7 +46,6 @@ import { SingleWarehouseContext } from '@features/inventory/warehouses/models/in
     ButtonModule,
     TooltipModule,
     EmptyStateComponent,
-    ProductPickerDialogComponent,
     StockAllocationButtonComponent,
   ],
   templateUrl: './purchase-items-table.component.html',
@@ -49,14 +53,13 @@ import { SingleWarehouseContext } from '@features/inventory/warehouses/models/in
 })
 export class PurchaseItemsTableComponent {
   private readonly purchaseApi = inject(PurchaseApiService);
+  private readonly selection = inject(RecordSelectionService);
 
   readonly items = input<PurchaseLineFormData[]>([]);
   readonly products = input<ProductList[]>([]);
   readonly readonly = input<boolean>(false);
   readonly singleWarehouse = input<SingleWarehouseContext | null>(null);
   readonly itemsChange = output<PurchaseLineFormData[]>();
-
-  readonly pickerVisible = signal<boolean>(false);
 
   readonly excludedProductIds = computed(() => new Set(this.items().map((i) => i.productId)));
 
@@ -83,7 +86,53 @@ export class PurchaseItemsTableComponent {
   );
 
   openPicker(): void {
-    this.pickerVisible.set(true);
+    this.selection.open('/catalog/products', {
+      title: 'shared.products',
+      multiple: true,
+      selectedLabel: 'shared.selectedProducts',
+      loader: (query) => this.loadProductLookup(query),
+      onConfirm: (items) => this.onProductsPicked(items),
+    });
+  }
+
+  private loadProductLookup(query: LookupQuery): Observable<LookupResult> {
+    return this.loadProducts({
+      search: query.search || undefined,
+      page: query.page,
+      size: query.size,
+    }).pipe(
+      map((page) => ({
+        items: page.content
+          .filter((product) => !this.excludedProductIds().has(product.id))
+          .map((product) => ({
+            id: product.id,
+            label: product.name,
+            description: product.code,
+            cells: {
+              code: product.code,
+              name: product.name,
+              category: product.categoryName,
+              price: `$${product.price.toFixed(2)}`,
+              stock: String(product.totalStock),
+            },
+            data: product,
+          })),
+        total: page.totalElements,
+      })),
+    );
+  }
+
+  private onProductsPicked(items: readonly LookupItem[]): void {
+    const selections = items
+      .map((item) => item.data as ProductPickerItem | undefined)
+      .filter((product): product is ProductPickerItem => !!product)
+      .map((product) => ({
+        product,
+        quantity: 1,
+        unitPrice: product.price,
+        allocations: [],
+      }));
+    this.onProductsAdded(selections);
   }
 
   onProductsAdded(selections: ProductPickerSelection[]): void {
@@ -101,7 +150,6 @@ export class PurchaseItemsTableComponent {
     }
 
     this.itemsChange.emit(merged);
-    this.pickerVisible.set(false);
   }
 
   private toPurchaseLine(selection: ProductPickerSelection): PurchaseLineFormData {
@@ -127,10 +175,6 @@ export class PurchaseItemsTableComponent {
       totalStock: product.stock,
       stockItems: product.stockItems,
     };
-  }
-
-  onPickerCancelled(): void {
-    this.pickerVisible.set(false);
   }
 
   removeItem(index: number): void {

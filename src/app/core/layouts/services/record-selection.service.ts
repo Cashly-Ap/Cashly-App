@@ -1,0 +1,48 @@
+import { Injectable, inject } from '@angular/core';
+import { Observable } from 'rxjs';
+import { LookupSessionService } from '@core/layouts/services/lookup-session.service';
+import {
+  LookupColumn,
+  LookupItem,
+  LookupQuery,
+  LookupResult,
+} from '@core/layouts/models/lookup-definition.model';
+import { moduleForUrl } from '@features/platform/auth/authorization/models/permission-context';
+
+export interface RecordSelectionOptions {
+  title?: string;
+  multiple?: boolean;
+  selectedIds?: readonly string[];
+  confirmLabel?: string;
+  selectedLabel?: string;
+  filters?: Record<string, string | string[]>;
+  loader?: (query: LookupQuery) => Observable<LookupResult>;
+  columns?: readonly LookupColumn[];
+  onConfirm: (items: readonly LookupItem[]) => void;
+  onCancel?: () => void;
+}
+
+@Injectable({ providedIn: 'root' })
+export class RecordSelectionService {
+  private readonly lookup = inject(LookupSessionService);
+
+  open(route: string, options: RecordSelectionOptions): void {
+    const module = moduleForUrl(route);
+    if (!module) return;
+    this.lookup.openSelection({
+      route,
+      module,
+      label: options.title ?? 'shared.selectRecord',
+      multiple: options.multiple,
+      selectedIds: options.selectedIds,
+      filters: options.filters,
+      loader: options.loader,
+      columns: options.columns,
+      confirmLabel:
+        options.confirmLabel ?? (options.multiple ? 'sales.orders.useSelected' : 'shared.accept'),
+      selectedLabel: options.selectedLabel,
+      onConfirm: options.onConfirm,
+      onCancel: options.onCancel,
+    });
+  }
+}

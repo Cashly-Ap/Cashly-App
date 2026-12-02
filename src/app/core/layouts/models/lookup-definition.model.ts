@@ -6,15 +6,21 @@ export interface LookupFilterOption {
   value: string;
 }
 
+export type LookupFilterKind = 'select' | 'multiselect' | 'date';
+
+export type LookupFilterValue = string | string[];
+
 export interface LookupFilterDefinition {
   key: string;
   label: string;
-  options: readonly LookupFilterOption[];
-  defaultValue: string;
+  kind?: LookupFilterKind;
+  options?: readonly LookupFilterOption[];
+  defaultValue: LookupFilterValue;
+  resetKeys?: readonly string[];
 }
 
 export interface LookupFilterValueMap {
-  readonly [key: string]: string;
+  readonly [key: string]: LookupFilterValue;
 }
 
 export interface LookupFilterSources {
@@ -29,13 +35,27 @@ export interface LookupQuery {
   search: string;
   page: number;
   size: number;
-  filters: Readonly<Record<string, string>>;
+  filters: Readonly<Record<string, LookupFilterValue>>;
+}
+
+export interface LookupColumn {
+  key: string;
+  label: string;
+  width?: string;
+  format?: 'text' | 'date';
+  translate?: boolean;
+  mono?: boolean;
+  muted?: boolean;
+  emphasis?: boolean;
+  alignRight?: boolean;
 }
 
 export interface LookupItem {
   id: string;
   label: string;
   description: string;
+  cells?: Readonly<Record<string, string>>;
+  data?: unknown;
 }
 
 export interface LookupResult {
@@ -50,6 +70,7 @@ export interface LookupRecordRoutes {
 
 export interface LookupDefinition {
   route: string;
+  columns?: readonly LookupColumn[];
   load: (injector: Injector, query: LookupQuery) => Observable<LookupResult>;
   filters: (sources: LookupFilterSources) => readonly LookupFilterDefinition[];
   loadFilterSources?: (injector: Injector, sources: LookupFilterSources) => void;

@@ -29,7 +29,7 @@ import { SingleWarehouseContext } from '@features/inventory/warehouses/models/in
 import { QuoteFormData } from '@features/sales/quotes/models/interfaces/quote-form-data.interface';
 import { OrderItemFormData } from '@features/sales/orders/models/interfaces/order-form-data.interface';
 import { CustomerList } from '@features/partners/customers/models/interfaces/customer-list.interface';
-import { CustomerPickerDialogComponent } from '@features/partners/customers/components/customer-picker-dialog/customer-picker-dialog.component';
+import { RecordSelectionService } from '@core/layouts/services/record-selection.service';
 import { QUOTE_SUCCESS_MESSAGES } from '@features/sales/quotes/messages/success-messages';
 
 import { PanelCardComponent } from '@shared/components/ui/panel-card/panel-card.component';
@@ -48,7 +48,6 @@ import { PickerTriggerComponent } from '@shared/components/ui/picker-trigger/pic
     FormHeaderComponent,
     FormActionsComponent,
     OrderItemsTableComponent,
-    CustomerPickerDialogComponent,
   ],
   templateUrl: './quote-form-page.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -63,6 +62,7 @@ export class QuoteFormPageComponent implements OnInit, OnDestroy {
   private readonly singleWarehouseResolver = inject(SingleWarehouseResolverService);
   private readonly messageService = inject(MessageService);
   private readonly pendingTabsService = inject(PendingTabsService);
+  private readonly selection = inject(RecordSelectionService);
 
   private autoSaveTimer: ReturnType<typeof setTimeout> | null = null;
   private isSubmitted = false;
@@ -74,7 +74,6 @@ export class QuoteFormPageComponent implements OnInit, OnDestroy {
   readonly isSubmitting = signal<boolean>(false);
   readonly selectedCustomer = signal<CustomerList | null>(null);
   readonly selectedCustomerLabel = signal<{ name: string; rif: string } | null>(null);
-  readonly pickerVisible = signal<boolean>(false);
 
   readonly selectedCustomerId = computed(() => this.selectedCustomer()?.id ?? null);
   readonly singleWarehouse = signal<SingleWarehouseContext | null>(null);
@@ -231,14 +230,19 @@ export class QuoteFormPageComponent implements OnInit, OnDestroy {
   }
 
   openPicker(): void {
-    this.pickerVisible.set(true);
+    this.selection.open('/partners/customers', {
+      title: 'shared.customer',
+      onConfirm: (items) => {
+        const customer = items[0]?.data as CustomerList | undefined;
+        if (customer) this.onCustomerSelected(customer);
+      },
+    });
   }
 
   onCustomerSelected(customer: CustomerList): void {
     this.selectedCustomer.set(customer);
     this.selectedCustomerLabel.set({ name: customer.alias, rif: customer.legalName });
     this.form.patchValue({ customerId: customer.id });
-    this.pickerVisible.set(false);
     this.resolveSingleWarehouse(customer.id);
     this.scheduleAutoSave();
   }
@@ -248,10 +252,6 @@ export class QuoteFormPageComponent implements OnInit, OnDestroy {
       next: (warehouse) => this.singleWarehouse.set(warehouse),
       error: () => this.singleWarehouse.set(null),
     });
-  }
-
-  onPickerCancelled(): void {
-    this.pickerVisible.set(false);
   }
 
   onItemsChange(updated: OrderItemFormData[]): void {
