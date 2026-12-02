@@ -226,14 +226,12 @@ export class CustomersListPageComponent implements OnInit {
     const normalized = value ?? [];
     if (normalized.join(',') === this.filterTypes().join(',')) return;
     this.filterTypes.set(normalized);
-    this.applyFilters();
   }
 
   onActiveFilterChange(value: string | null): void {
     const normalized = value ?? '';
     if (normalized === this.filterActive()) return;
     this.filterActive.set(normalized);
-    this.applyFilters();
   }
 
   onStateFilterChange(value: string[] | null): void {
@@ -241,14 +239,12 @@ export class CustomersListPageComponent implements OnInit {
     if (normalized.join(',') === this.filterStates().join(',')) return;
     this.filterStates.set(normalized);
     this.filterMunicipalities.set([]);
-    this.applyFilters();
   }
 
   onMunicipalityFilterChange(value: string[] | null): void {
     const normalized = value ?? [];
     if (normalized.join(',') === this.filterMunicipalities().join(',')) return;
     this.filterMunicipalities.set(normalized);
-    this.applyFilters();
   }
 
   clearFilters(): void {

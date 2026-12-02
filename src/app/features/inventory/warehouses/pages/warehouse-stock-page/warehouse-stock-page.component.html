@@ -17,7 +17,11 @@
               [placeholder]="'inventory.warehouses.searchByProductCodeOrWarehouse' | translate"
               (search)="onSearchChange($event)"
             />
-            <app-list-filter [activeCount]="activeFilterCount()" (cleared)="clearFilters()">
+            <app-list-filter
+              [activeCount]="activeFilterCount()"
+              (cleared)="clearFilters()"
+              (apply)="applyFilters()"
+            >
               <app-multi-select
                 inputId="stock-warehouse"
                 label="inventory.warehouses.warehouse"

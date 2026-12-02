@@ -19,7 +19,11 @@
               [placeholder]="'partners.suppliers.searchByNameAliasOrTaxId' | translate"
               (search)="onSearch($event)"
             />
-            <app-list-filter [activeCount]="activeFilterCount()" (cleared)="clearFilters()">
+            <app-list-filter
+              [activeCount]="activeFilterCount()"
+              (cleared)="clearFilters()"
+              (apply)="applyFilters()"
+            >
               <app-filter-field labelKey="partners.customers.customerType">
                 <app-multi-select
                   [options]="customerTypeOptions | translateOptions"

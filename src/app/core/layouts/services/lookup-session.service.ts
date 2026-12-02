@@ -148,8 +148,6 @@ export class LookupSessionService {
             }
             return next;
           });
-          first.set(0);
-          load();
         },
       }));
     let search = '';
@@ -242,6 +240,23 @@ export class LookupSessionService {
       paginate: (event) => {
         first.set(event.first);
         rows.set(event.rows);
+        load();
+      },
+      applyFilters: () => {
+        first.set(0);
+        load();
+      },
+      resetFilters: () => {
+        filterValues.update((values) => {
+          const next = { ...values };
+          for (const filter of definition.filters({ ...filterSources, values })) {
+            next[filter.key] = Array.isArray(filter.defaultValue)
+              ? [...filter.defaultValue]
+              : filter.defaultValue;
+          }
+          return next;
+        });
+        first.set(0);
         load();
       },
       onClose: () => request?.unsubscribe(),

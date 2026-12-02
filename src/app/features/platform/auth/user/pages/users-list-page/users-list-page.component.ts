@@ -216,14 +216,12 @@ export class UsersListPageComponent implements OnInit {
     const normalized = value ?? '';
     if (normalized === this.filterRole()) return;
     this.filterRole.set(normalized);
-    this.applyFilters();
   }
 
   onActiveFilterChange(value: string | null): void {
     const normalized = value ?? '';
     if (normalized === this.filterActive()) return;
     this.filterActive.set(normalized);
-    this.applyFilters();
   }
 
   clearFilters(): void {

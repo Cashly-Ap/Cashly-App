@@ -160,13 +160,11 @@ export class ReturnListPageComponent implements OnInit {
   onDateFromChange(value: Date | null): void {
     this.dateFrom.set(value);
     this.first.set(0);
-    this.loadWithFilters();
   }
 
   onDateToChange(value: Date | null): void {
     this.dateTo.set(value);
     this.first.set(0);
-    this.loadWithFilters();
   }
 
   onPageChange(event: { first: number; rows: number }): void {
@@ -208,6 +206,11 @@ export class ReturnListPageComponent implements OnInit {
 
   getReturnTypeLabel(type: string): string {
     return type === 'AUTOMATIC' ? 'Automática' : 'Manual';
+  }
+
+  applyFilters(): void {
+    this.first.set(0);
+    this.loadWithFilters();
   }
 
   protected loadWithFilters(): void {

@@ -19,7 +19,11 @@
               [placeholder]="'procurement.purchases.searchByNumberOrSupplier' | translate"
               (search)="onSearch($event)"
             />
-            <app-list-filter [activeCount]="activeFilterCount()" (cleared)="clearFilters()">
+            <app-list-filter
+              [activeCount]="activeFilterCount()"
+              (cleared)="clearFilters()"
+              (apply)="applyFilters()"
+            >
               <app-filter-field labelKey="finance.billing.invoices.status">
                 <app-multi-select
                   [options]="statusOptions | translateOptions"

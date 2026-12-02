@@ -131,9 +131,7 @@ export class PurchasePdfModalComponent {
 
     this.productApi.getAllSimple().subscribe({
       next: (products) => {
-        this.productOptions.set(
-          products.map((p) => ({ value: p.id, label: p.name })),
-        );
+        this.productOptions.set(products.map((p) => ({ value: p.id, label: p.name })));
         done();
       },
       error: done,

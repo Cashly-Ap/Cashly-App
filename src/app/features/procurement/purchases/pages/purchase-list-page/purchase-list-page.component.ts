@@ -215,19 +215,16 @@ export class PurchaseListPageComponent implements OnInit {
     if (normalized.join(',') === this.filterStatuses().join(',')) return;
     this.filterStatuses.set(normalized);
     this.first.set(0);
-    this.loadWithFilters();
   }
 
   onDateFromChange(value: Date | null): void {
     this.dateFrom.set(value);
     this.first.set(0);
-    this.loadWithFilters();
   }
 
   onDateToChange(value: Date | null): void {
     this.dateTo.set(value);
     this.first.set(0);
-    this.loadWithFilters();
   }
 
   clearFilters(): void {
@@ -349,6 +346,11 @@ export class PurchaseListPageComponent implements OnInit {
 
   getStatusVariant(status: PurchaseStatus): StatusVariant {
     return purchaseStatusVariant(status);
+  }
+
+  applyFilters(): void {
+    this.first.set(0);
+    this.loadWithFilters();
   }
 
   private loadWithFilters(): void {

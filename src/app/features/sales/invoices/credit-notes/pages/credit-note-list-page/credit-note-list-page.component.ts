@@ -158,13 +158,11 @@ export class CreditNoteListPageComponent implements OnInit {
   onDateFromChange(value: Date | null): void {
     this.dateFrom.set(value);
     this.first.set(0);
-    this.loadWithFilters();
   }
 
   onDateToChange(value: Date | null): void {
     this.dateTo.set(value);
     this.first.set(0);
-    this.loadWithFilters();
   }
 
   onPageChange(event: { first: number; rows: number }): void {
@@ -204,6 +202,11 @@ export class CreditNoteListPageComponent implements OnInit {
     this.deletion.open('credit-notes', creditNote.id, creditNote.noteNumber, () =>
       this.loadWithFilters(),
     );
+  }
+
+  applyFilters(): void {
+    this.first.set(0);
+    this.loadWithFilters();
   }
 
   private loadWithFilters(): void {

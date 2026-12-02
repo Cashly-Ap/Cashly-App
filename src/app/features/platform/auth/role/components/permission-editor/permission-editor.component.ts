@@ -72,6 +72,8 @@ export class PermissionEditorComponent {
   readonly search = signal('');
   readonly parentFilter = signal('');
   readonly childFilter = signal('');
+  readonly draftParentFilter = signal('');
+  readonly draftChildFilter = signal('');
   readonly expanded = signal<Record<string, boolean>>({});
 
   readonly allPermissions = computed(() =>
@@ -97,7 +99,7 @@ export class PermissionEditorComponent {
 
   readonly childOptions = computed(() =>
     this.areas
-      .filter((area) => !this.parentFilter() || area.areaKey === this.parentFilter())
+      .filter((area) => !this.draftParentFilter() || area.areaKey === this.draftParentFilter())
       .flatMap((area) =>
         area.sections.flatMap((section) =>
           section.modules.map((module) => ({
@@ -158,9 +160,16 @@ export class PermissionEditorComponent {
       .filter((area) => area.sections.length > 0);
   });
 
+  applyFilters(): void {
+    this.parentFilter.set(this.draftParentFilter());
+    this.childFilter.set(this.draftChildFilter());
+  }
+
   clearFilters(): void {
     this.parentFilter.set('');
     this.childFilter.set('');
+    this.draftParentFilter.set('');
+    this.draftChildFilter.set('');
   }
 
   selected(code: AppPermission): boolean {

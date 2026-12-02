@@ -99,9 +99,7 @@ export class DashboardApiService {
     });
   }
 
-  getPurchaseDueSchedule(
-    scope: 'ALL' | 'UPCOMING' | 'OVERDUE' = 'ALL',
-  ): Observable<PurchaseDue[]> {
+  getPurchaseDueSchedule(scope: 'ALL' | 'UPCOMING' | 'OVERDUE' = 'ALL'): Observable<PurchaseDue[]> {
     return this.http.get<PurchaseDue[]>(`${this.baseUrl}/purchase-due-schedule`, {
       params: { scope },
     });

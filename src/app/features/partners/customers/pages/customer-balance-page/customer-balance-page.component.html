@@ -13,6 +13,7 @@
           [activeCount]="activeFilterCount()"
           buttonClass="block shrink-0"
           (cleared)="clearFilters()"
+          (apply)="applyFilters()"
         >
           <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div class="flex flex-col gap-1">
@@ -101,15 +102,6 @@
               placeholder="$0.00"
               styleClass="w-full"
               inputStyleClass="w-full"
-            />
-          </div>
-
-          <div class="flex justify-end border-t border-surface-200 pt-3 dark:border-surface-700">
-            <p-button
-              [label]="'partners.customers.applyFilters' | translate"
-              icon="pi pi-check"
-              severity="contrast"
-              (onClick)="applyFilters(); balanceFilter.close()"
             />
           </div>
         </app-list-filter>

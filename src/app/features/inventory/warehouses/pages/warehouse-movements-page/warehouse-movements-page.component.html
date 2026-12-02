@@ -21,6 +21,7 @@
               [activeCount]="activeFilterCount()"
               (cleared)="clearFilters()"
               [testId]="'movement-filters-trigger'"
+              (apply)="applyFilters()"
             >
               <div data-testid="movement-filters-panel" class="contents">
                 <app-multi-select

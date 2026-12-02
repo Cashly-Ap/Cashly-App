@@ -158,13 +158,11 @@ export class DebitNoteListPageComponent implements OnInit {
   onDateFromChange(value: Date | null): void {
     this.dateFrom.set(value);
     this.first.set(0);
-    this.loadWithFilters();
   }
 
   onDateToChange(value: Date | null): void {
     this.dateTo.set(value);
     this.first.set(0);
-    this.loadWithFilters();
   }
 
   onPageChange(event: { first: number; rows: number }): void {
@@ -204,6 +202,11 @@ export class DebitNoteListPageComponent implements OnInit {
     this.deletion.open('debit-notes', debitNote.id, debitNote.noteNumber, () =>
       this.loadWithFilters(),
     );
+  }
+
+  applyFilters(): void {
+    this.first.set(0);
+    this.loadWithFilters();
   }
 
   protected loadWithFilters(): void {

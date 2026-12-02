@@ -68,17 +68,25 @@ export class ListFilterComponent {
   readonly titleKey = input('shared.filters');
   readonly clearLabelKey = input('finance.billing.creditnotes.clear');
   readonly clearAsIcon = input(false);
+  readonly applyLabelKey = input('shared.applyFilters');
+  readonly showApply = input(true);
   readonly testId = input<string | null>(null);
   readonly buttonClass = input('');
   readonly dateFormat = input('dd/mm/yy');
 
   readonly filterChange = output<ListFilterChange>();
   readonly cleared = output<void>();
+  readonly apply = output<void>();
 
   private readonly filterPopover = viewChild<Popover>('filterPopover');
 
   close(): void {
     this.filterPopover()?.hide();
+  }
+
+  onApply(): void {
+    this.apply.emit();
+    this.close();
   }
 
   readonly hasActiveFilters = computed(() => this.activeCount() > 0);

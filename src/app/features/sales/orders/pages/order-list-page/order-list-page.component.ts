@@ -218,7 +218,6 @@ export class OrderListPageComponent implements OnInit {
     if (normalized.join(',') === this.filterStatuses().join(',')) return;
     this.filterStatuses.set(normalized);
     this.first.set(0);
-    this.loadWithFilters();
   }
 
   onPageChange(event: { first: number; rows: number }): void {
@@ -240,13 +239,11 @@ export class OrderListPageComponent implements OnInit {
   onDateFromChange(value: Date | null): void {
     this.dateFrom.set(value);
     this.first.set(0);
-    this.loadWithFilters();
   }
 
   onDateToChange(value: Date | null): void {
     this.dateTo.set(value);
     this.first.set(0);
-    this.loadWithFilters();
   }
 
   clearFilters(): void {
@@ -409,6 +406,11 @@ export class OrderListPageComponent implements OnInit {
 
   getStatusVariant(status: OrderStatus): StatusVariant {
     return orderStatusVariant(status);
+  }
+
+  applyFilters(): void {
+    this.first.set(0);
+    this.loadWithFilters();
   }
 
   private loadWithFilters(): void {

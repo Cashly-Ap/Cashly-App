@@ -204,10 +204,12 @@ export class WarehouseStockPageComponent implements OnInit {
 
   ngOnInit(): void {
     this.productApi.getAllSimple().subscribe((products) =>
-      this.products.set(products.map((product) => ({
-        id: product.id,
-        name: product.name,
-      }))),
+      this.products.set(
+        products.map((product) => ({
+          id: product.id,
+          name: product.name,
+        })),
+      ),
     );
     this.route.queryParamMap
       .pipe(
@@ -216,7 +218,7 @@ export class WarehouseStockPageComponent implements OnInit {
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe((id) => {
-        if (this.routeInitialized && this.routeWarehouseId === id) return;
+        if (this.routeInitialized) return;
         this.routeInitialized = true;
         this.routeWarehouseId = id;
         this.warehouseIds.set(id ? [id] : []);
@@ -234,26 +236,23 @@ export class WarehouseStockPageComponent implements OnInit {
   onWarehouseChange(ids: string[] | null): void {
     this.warehouseIds.set(ids ?? []);
     this.page.set(0);
-    this.load();
+
     this.syncWarehouseQuery();
   }
 
   onCategoryChange(ids: string[] | null): void {
     this.categoryIds.set(ids ?? []);
     this.page.set(0);
-    this.load();
   }
 
   onProductChange(ids: string[] | null): void {
     this.productIds.set(ids ?? []);
     this.page.set(0);
-    this.load();
   }
 
   onGroupByChange(value: StockGroupBy): void {
     this.groupBy.set(value);
     this.page.set(0);
-    this.load();
   }
 
   onPageChange(event: { first: number; rows: number }): void {
@@ -279,6 +278,11 @@ export class WarehouseStockPageComponent implements OnInit {
 
   onBack(): void {
     this.navigationHistory.back(['/inventory/warehouses']);
+  }
+
+  applyFilters(): void {
+    this.page.set(0);
+    this.load();
   }
 
   load(): void {

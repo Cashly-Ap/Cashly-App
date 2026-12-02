@@ -246,25 +246,21 @@ export class ProductsListPageComponent implements OnInit {
   onActiveFilterChange(value: string | null): void {
     this.filterActive.set(value ?? '');
     this.first.set(0);
-    this.loadWithFilters();
   }
 
   onCompositeFilterChange(value: string | null): void {
     this.filterComposite.set(value ?? '');
     this.first.set(0);
-    this.loadWithFilters();
   }
 
   onCategoryFilterChange(value: string[] | null): void {
     this.filterCategoryIds.set(value ?? []);
     this.first.set(0);
-    this.loadWithFilters();
   }
 
   onLowStockFilterChange(value: string | null): void {
     this.filterLowStock.set(value ?? '');
     this.first.set(0);
-    this.loadWithFilters();
   }
 
   clearFilters(): void {
@@ -337,6 +333,11 @@ export class ProductsListPageComponent implements OnInit {
     this.productApi.getLowStock({ size: 1000 }).subscribe((response) => {
       this.lowStockIds.set(new Set((response.content ?? []).map((product) => product.id)));
     });
+  }
+
+  applyFilters(): void {
+    this.first.set(0);
+    this.loadWithFilters();
   }
 
   private loadWithFilters(): void {

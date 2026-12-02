@@ -253,7 +253,6 @@ export class InvoiceListPageComponent implements OnInit {
     if (normalized.join(',') === this.selectedStatuses().join(',')) return;
     this.selectedStatuses.set(normalized);
     this.first.set(0);
-    this.loadWithFilters();
   }
 
   onPaymentTypeFilterChange(value: string | null): void {
@@ -261,7 +260,6 @@ export class InvoiceListPageComponent implements OnInit {
     if (normalized === this.filterPaymentType()) return;
     this.filterPaymentType.set(normalized);
     this.first.set(0);
-    this.loadWithFilters();
   }
 
   onReturnStatusFilterChange(value: string[] | null): void {
@@ -269,7 +267,6 @@ export class InvoiceListPageComponent implements OnInit {
     if (normalized.join(',') === this.selectedReturnStatuses().join(',')) return;
     this.selectedReturnStatuses.set(normalized);
     this.first.set(0);
-    this.loadWithFilters();
   }
 
   onDueStatusFilterChange(value: string | null): void {
@@ -277,19 +274,16 @@ export class InvoiceListPageComponent implements OnInit {
     if (normalized === this.selectedDueStatus()) return;
     this.selectedDueStatus.set(normalized);
     this.first.set(0);
-    this.loadWithFilters();
   }
 
   onDateFromChange(value: Date | null): void {
     this.filterDateFrom.set(value);
     this.first.set(0);
-    this.loadWithFilters();
   }
 
   onDateToChange(value: Date | null): void {
     this.filterDateTo.set(value);
     this.first.set(0);
-    this.loadWithFilters();
   }
 
   onPageChange(event: { first: number; rows: number }): void {
@@ -515,6 +509,11 @@ export class InvoiceListPageComponent implements OnInit {
       status !== InvoiceStatus.PAID &&
       status !== InvoiceStatus.FULLY_RETURNED
     );
+  }
+
+  applyFilters(): void {
+    this.first.set(0);
+    this.loadWithFilters();
   }
 
   private loadWithFilters(): void {

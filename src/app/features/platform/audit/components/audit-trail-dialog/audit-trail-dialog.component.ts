@@ -101,12 +101,6 @@ export class AuditTrailDialogComponent implements OnInit {
 
   readonly pageReportTemplate = computed(() => `{first} - {last} / {totalRecords}`);
 
-  constructor() {
-    this.dateChanges
-      .pipe(debounceTime(300), takeUntilDestroyed())
-      .subscribe((partial) => this.trail.applyFilters(partial));
-  }
-
   ngOnInit(): void {
     this.trail.open(this.request());
   }
@@ -120,25 +114,32 @@ export class AuditTrailDialogComponent implements OnInit {
   }
 
   onActionsChange(value: AuditAction[] | null): void {
-    const actions = value ?? [];
-    this.selectedActions.set(actions);
-    this.trail.applyFilters({ action: actions.length > 0 ? actions : undefined });
+    this.selectedActions.set(value ?? []);
   }
 
   onActorsChange(value: string[] | null): void {
-    const actorIds = value ?? [];
-    this.selectedActorIds.set(actorIds);
-    this.trail.applyFilters({ actorIds: actorIds.length > 0 ? actorIds : undefined });
+    this.selectedActorIds.set(value ?? []);
   }
 
   onFromChange(value: Date | null): void {
     this.fromDate.set(value);
-    this.dateChanges.next({ from: value ? this.toDateParameter(value) : undefined });
   }
 
   onToChange(value: Date | null): void {
     this.toDate.set(value);
-    this.dateChanges.next({ to: value ? this.toDateParameter(value) : undefined });
+  }
+
+  applyFilters(): void {
+    const actions = this.selectedActions();
+    const actorIds = this.selectedActorIds();
+    const from = this.fromDate();
+    const to = this.toDate();
+    this.trail.applyFilters({
+      action: actions.length > 0 ? actions : undefined,
+      actorIds: actorIds.length > 0 ? actorIds : undefined,
+      from: from ? this.toDateParameter(from) : undefined,
+      to: to ? this.toDateParameter(to) : undefined,
+    });
   }
 
   clearFilters(): void {

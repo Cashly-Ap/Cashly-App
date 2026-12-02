@@ -275,7 +275,7 @@ export class WarehouseMovementsPageComponent implements OnInit {
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe((id) => {
-        if (this.routeInitialized && this.routeWarehouseId === id) return;
+        if (this.routeInitialized) return;
         this.routeInitialized = true;
         this.routeWarehouseId = id;
         this.warehouseIds.set(id ? [id] : []);
@@ -293,26 +293,23 @@ export class WarehouseMovementsPageComponent implements OnInit {
   onProductChange(ids: string[] | null): void {
     this.productIds.set(ids ?? []);
     this.page.set(0);
-    this.load();
   }
 
   onWarehouseChange(ids: string[] | null): void {
     this.warehouseIds.set(ids ?? []);
     this.page.set(0);
-    this.load();
+
     this.syncWarehouseQuery();
   }
 
   onCategoryChange(ids: string[] | null): void {
     this.categoryIds.set(ids ?? []);
     this.page.set(0);
-    this.load();
   }
 
   onMovementTypeChange(values: MovementType[] | null): void {
     this.movementTypes.set(values ?? []);
     this.page.set(0);
-    this.load();
   }
 
   isAtMinimum(movement: MovementOverviewItem): boolean {
@@ -322,7 +319,6 @@ export class WarehouseMovementsPageComponent implements OnInit {
   onGroupByChange(value: MovementGroupBy): void {
     this.groupBy.set(value);
     this.page.set(0);
-    this.load();
   }
 
   onPageChange(event: { first: number; rows: number }): void {
@@ -346,6 +342,11 @@ export class WarehouseMovementsPageComponent implements OnInit {
   onBack(): void {
     const id = this.warehouseIds()[0];
     this.navigationHistory.back(id ? ['/inventory/warehouses', id] : ['/inventory/warehouses']);
+  }
+
+  applyFilters(): void {
+    this.page.set(0);
+    this.load();
   }
 
   load(): void {

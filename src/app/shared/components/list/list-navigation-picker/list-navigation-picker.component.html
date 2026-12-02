@@ -26,7 +26,12 @@
           [placeholder]="'shared.searchRecords' | translate"
           (search)="onSearch($event)"
         />
-        <app-list-filter [activeCount]="0" variant="compact">
+        <app-list-filter
+          [activeCount]="activeFilterCount()"
+          variant="compact"
+          (apply)="session.applyFilters?.()"
+          (cleared)="session.resetFilters?.()"
+        >
           <app-search-field
             class="block sm:hidden"
             [value]="search()"

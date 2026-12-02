@@ -5,6 +5,7 @@
   "shared.actions": "Acciones",
   "shared.searchRecords": "Buscar registro...",
   "shared.filters": "Filtros",
+  "shared.applyFilters": "Aplicar filtros",
   "navigation.options.draft": "Borrador",
   "navigation.options.confirmed": "Confirmado",
   "navigation.options.cancelled": "Cancelado",

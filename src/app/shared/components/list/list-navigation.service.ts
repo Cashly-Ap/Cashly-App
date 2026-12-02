@@ -83,6 +83,8 @@ export interface ListNavigationSession {
   rows: () => number;
   search: (term: string) => void;
   paginate: (event: { first: number; rows: number }) => void;
+  applyFilters?: () => void;
+  resetFilters?: () => void;
 }
 
 export interface ListNavigationRegistration<T> {

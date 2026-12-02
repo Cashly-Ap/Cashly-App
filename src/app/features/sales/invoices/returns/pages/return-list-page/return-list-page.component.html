@@ -19,7 +19,11 @@
               [placeholder]="'finance.billing.returns.searchReturn' | translate"
               (search)="onSearch($event)"
             />
-            <app-list-filter [activeCount]="activeFilterCount()" (cleared)="clearFilters()">
+            <app-list-filter
+              [activeCount]="activeFilterCount()"
+              (cleared)="clearFilters()"
+              (apply)="applyFilters()"
+            >
               <div class="flex flex-col gap-3">
                 <app-filter-field labelKey="finance.billing.creditnotes.startDate">
                   <app-date-input

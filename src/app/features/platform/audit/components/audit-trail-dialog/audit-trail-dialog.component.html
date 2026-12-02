@@ -28,11 +28,11 @@
   <div class="mb-4 flex justify-start">
     <app-list-filter
       [activeCount]="activeFilterCount()"
-      [clearAsIcon]="true"
       [shortcut]="null"
       [appendTo]="'body'"
       clearLabelKey="audit.filters.clear"
       (cleared)="clearFilters()"
+      (apply)="applyFilters()"
     >
       @if (actionOptions().length > 0) {
         <app-filter-field labelKey="audit.filters.action">

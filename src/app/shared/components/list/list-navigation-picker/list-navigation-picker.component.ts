@@ -81,6 +81,12 @@ export class ListNavigationPickerComponent {
   readonly accepting = signal(false);
   readonly columns = computed(() => this.navigation.session()?.columns?.() ?? null);
   readonly columnCount = computed(() => (this.columns()?.length ?? 2) + 1);
+  readonly activeFilterCount = computed(
+    () =>
+      (this.navigation.session()?.filters?.() ?? []).filter((filter) =>
+        Array.isArray(filter.value) ? filter.value.length > 0 : !!filter.value,
+      ).length,
+  );
   readonly selectionMode = computed(() => this.navigation.session()?.selection ?? null);
   readonly selectedSelectionIds = signal<readonly string[]>([]);
   readonly selectedSelectionRecords = computed(() => {

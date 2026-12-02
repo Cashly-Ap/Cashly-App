@@ -19,7 +19,11 @@
               [placeholder]="'inventory.warehouses.searchWarehouses' | translate"
               (search)="onSearch($event)"
             />
-            <app-list-filter [activeCount]="activeFilterCount()" (cleared)="clearFilters()">
+            <app-list-filter
+              [activeCount]="activeFilterCount()"
+              (cleared)="clearFilters()"
+              (apply)="applyFilters()"
+            >
               <app-filter-field labelKey="finance.billing.invoices.status">
                 <app-select
                   [options]="activeFilterOptions | translateOptions"

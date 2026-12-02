@@ -20,8 +20,7 @@ export class CatalogPdfApiService {
     }
     if (filters.withStock !== undefined)
       params = params.set('withStock', String(filters.withStock));
-    if (filters.lowStock !== undefined)
-      params = params.set('lowStock', String(filters.lowStock));
+    if (filters.lowStock !== undefined) params = params.set('lowStock', String(filters.lowStock));
     return this.http.get(this.pdfUrl, { params, responseType: 'blob' });
   }
 
@@ -36,8 +35,7 @@ export class CatalogPdfApiService {
     }
     if (filters.withStock !== undefined)
       params = params.set('withStock', String(filters.withStock));
-    if (filters.lowStock !== undefined)
-      params = params.set('lowStock', String(filters.lowStock));
+    if (filters.lowStock !== undefined) params = params.set('lowStock', String(filters.lowStock));
     return this.http.get(this.excelUrl, { params, responseType: 'blob' });
   }
 }

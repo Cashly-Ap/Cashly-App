@@ -156,7 +156,9 @@ export class NotificationPreferencesCardComponent {
   readonly preferences = inject(NotificationPreferencesService);
   private readonly translations = inject(TranslationService);
   readonly selectedArea = signal<string | null>(null);
+  readonly draftArea = signal<string | null>(null);
   readonly selectedModule = signal<string | null>(null);
+  readonly draftModule = signal<string | null>(null);
 
   readonly catalog = computed<NotificationArea[]>(() => {
     const modules = this.preferences.modules().map((module) => ({
@@ -182,7 +184,7 @@ export class NotificationPreferencesCardComponent {
   );
 
   readonly moduleOptions = computed<readonly ListFilterOption[]>(() => {
-    const selectedArea = this.selectedArea();
+    const selectedArea = this.draftArea();
     const areas = this.catalog().filter((area) => !selectedArea || area.areaKey === selectedArea);
     const modules = areas.flatMap((area) => area.sections.flatMap((section) => section.modules));
     return [...new Map(modules.map((module) => [module.labelKey, module.labelKey]))].map(
@@ -204,14 +206,14 @@ export class NotificationPreferencesCardComponent {
       key: 'area',
       labelKey: 'platform.notifications.filters.module',
       type: 'select',
-      value: this.selectedArea() ?? '',
+      value: this.draftArea() ?? '',
       options: this.areaOptions(),
     },
     {
       key: 'module',
       labelKey: 'platform.notifications.filters.submodule',
       type: 'select',
-      value: this.selectedModule() ?? '',
+      value: this.draftModule() ?? '',
       options: this.moduleOptions(),
     },
   ]);
@@ -252,27 +254,31 @@ export class NotificationPreferencesCardComponent {
 
   onFilterChange(change: ListFilterChange): void {
     if (change.key === 'area') {
-      this.setArea(change.value || null);
+      const area = change.value || null;
+      this.draftArea.set(area);
+      if (
+        this.draftModule() &&
+        !this.moduleOptions().some((option) => option.value === this.draftModule())
+      ) {
+        this.draftModule.set(null);
+      }
       return;
     }
     if (change.key === 'module') {
-      this.selectedModule.set(change.value || null);
+      this.draftModule.set(change.value || null);
     }
   }
 
-  setArea(area: string | null): void {
-    this.selectedArea.set(area);
-    if (
-      this.selectedModule() &&
-      !this.moduleOptions().some((option) => option.value === this.selectedModule())
-    ) {
-      this.selectedModule.set(null);
-    }
+  applyFilters(): void {
+    this.selectedArea.set(this.draftArea());
+    this.selectedModule.set(this.draftModule());
   }
 
   clearFilters(): void {
     this.selectedArea.set(null);
     this.selectedModule.set(null);
+    this.draftArea.set(null);
+    this.draftModule.set(null);
   }
 
   private sectionModules(

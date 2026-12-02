@@ -177,7 +177,6 @@ export class WarehousesListPageComponent implements OnInit {
   onActiveFilterChange(value: string | null): void {
     this.filterActive.set(value ?? '');
     this.first.set(0);
-    this.loadWithFilters();
   }
 
   clearFilters(): void {
@@ -271,6 +270,11 @@ export class WarehousesListPageComponent implements OnInit {
     this.selectedWarehouse.set(warehouse);
     this.selectedOperation.set(operation);
     this.operationDialogVisible.set(true);
+  }
+
+  applyFilters(): void {
+    this.first.set(0);
+    this.loadWithFilters();
   }
 
   private loadWithFilters(): void {
