@@ -38,6 +38,12 @@ import { ButtonModule } from 'primeng/button';
 import { TableModule } from 'primeng/table';
 import { TextBadgeComponent } from '@shared/components/ui/text-badge/text-badge.component';
 import { SelectModule } from 'primeng/select';
+import { SearchFieldComponent } from '@shared/components/ui/search-field/search-field.component';
+import { FilterFieldComponent } from '@shared/components/ui/filter-field/filter-field.component';
+import { ListFilterComponent } from '@shared/components/list/list-filter/list-filter.component';
+import { MultiSelectComponent } from '@shared/components/ui/selection/multi-select/multi-select.component';
+import { DateInputComponent } from '@shared/components/ui/selection/date-input/date-input.component';
+import { SelectComponent } from '@shared/components/ui/selection/select/select.component';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { TextareaModule } from 'primeng/textarea';
 import { MessageService } from 'primeng/api';
@@ -86,6 +92,12 @@ interface StatusFilterOption {
     ButtonModule,
     TableModule,
     SelectModule,
+    SearchFieldComponent,
+    FilterFieldComponent,
+    ListFilterComponent,
+    MultiSelectComponent,
+    DateInputComponent,
+    SelectComponent,
     InputNumberModule,
     TextareaModule,
     FormsModule,
@@ -120,7 +132,13 @@ export class SupplierDebtDialogComponent {
 
   protected readonly initialLoadComplete = signal(false);
   protected readonly loadingPurchases = signal(false);
-  protected readonly selectedStatusFilter = signal<PurchaseStatusFilter>('ALL');
+  protected readonly selectedStatusFilters = signal<PurchaseStatusFilter[]>([]);
+  protected readonly purchaseSearch = signal('');
+  protected readonly filterPaymentType = signal('');
+  protected readonly filterDueStatus = signal('');
+  protected readonly filterReturnStatus = signal('');
+  protected readonly filterDateFrom = signal<Date | null>(null);
+  protected readonly filterDateTo = signal<Date | null>(null);
   protected readonly todayDate = new Date().toISOString().slice(0, 10);
 
   protected readonly showAdvanceDialog = signal(false);
@@ -179,7 +197,6 @@ export class SupplierDebtDialogComponent {
   protected readonly purchaseTotalRecords = signal(0);
 
   protected readonly statusFilterOptions: StatusFilterOption[] = [
-    { label: 'finance.treasury.payables.allStatuses', value: 'ALL' },
     { label: 'finance.treasury.payables.statusConfirmed', value: 'CONFIRMED' },
     { label: 'finance.treasury.payables.statusPartiallyPaid', value: 'PARTIALLY_PAID' },
     { label: 'finance.treasury.payables.statusPaid', value: 'PAID' },
@@ -248,8 +265,57 @@ export class SupplierDebtDialogComponent {
     this.viewPurchasePaymentHistory.emit(purchase);
   }
 
-  protected onStatusFilterChange(filter: PurchaseStatusFilter): void {
-    this.selectedStatusFilter.set(filter);
+  protected onStatusFilterChange(filters: PurchaseStatusFilter[] | null): void {
+    this.selectedStatusFilters.set(filters ?? []);
+  }
+
+  protected applyPurchaseFilters(): void {
+    this.purchaseFirst.set(0);
+    this.loadPurchasesForCurrentFilter();
+  }
+
+  protected readonly paymentTypeOptions = [
+    { label: 'Todos los tipos', value: '' },
+    { label: 'Contado', value: 'CASH' },
+    { label: 'Crédito', value: 'CREDIT' },
+  ];
+
+  protected readonly dueStatusOptions = [
+    { label: 'Todas las fechas', value: '' },
+    { label: 'Vencidas', value: 'OVERDUE' },
+    { label: 'Al día', value: 'CURRENT' },
+  ];
+
+  protected readonly returnStatusOptions = [
+    { label: 'Todas', value: '' },
+    { label: 'Sin devolución', value: 'NONE' },
+    { label: 'Parcialmente devuelta', value: 'PARTIAL' },
+    { label: 'Totalmente devuelta', value: 'FULL' },
+  ];
+
+  protected readonly purchaseActiveFilterCount = computed(
+    () =>
+      (this.selectedStatusFilters().length > 0 ? 1 : 0) +
+      (this.filterPaymentType() ? 1 : 0) +
+      (this.filterDueStatus() ? 1 : 0) +
+      (this.filterReturnStatus() ? 1 : 0) +
+      (this.filterDateFrom() ? 1 : 0) +
+      (this.filterDateTo() ? 1 : 0),
+  );
+
+  protected clearPurchaseFilters(): void {
+    this.selectedStatusFilters.set([]);
+    this.filterPaymentType.set('');
+    this.filterDueStatus.set('');
+    this.filterReturnStatus.set('');
+    this.filterDateFrom.set(null);
+    this.filterDateTo.set(null);
+    this.purchaseFirst.set(0);
+    this.loadPurchasesForCurrentFilter();
+  }
+
+  protected onPurchaseSearch(value: string): void {
+    this.purchaseSearch.set(value.trim());
     this.purchaseFirst.set(0);
     this.loadPurchasesForCurrentFilter();
   }
@@ -547,19 +613,19 @@ export class SupplierDebtDialogComponent {
 
   private loadSupplierData(supplierId: string): void {
     this.service.loadSupplierDebt(supplierId).subscribe();
-    this.loadPurchases(supplierId, 'ALL', true);
+    this.loadPurchases(supplierId, [], true);
   }
 
   private loadPurchasesForCurrentFilter(): void {
     const id = this.supplierId();
     if (id) {
-      this.loadPurchases(id, this.selectedStatusFilter());
+      this.loadPurchases(id, this.selectedStatusFilters());
     }
   }
 
   private loadPurchases(
     supplierId: string,
-    status: PurchaseStatusFilter,
+    statuses: PurchaseStatusFilter[],
     isInitialLoad = false,
   ): void {
     this.loadingPurchases.set(true);
@@ -570,9 +636,17 @@ export class SupplierDebtDialogComponent {
       page: Math.floor(first / rows),
       size: rows,
     };
-    if (status !== 'ALL') {
-      params.status = status;
+    if (statuses.length > 0) {
+      params.statuses = statuses;
     }
+    if (this.purchaseSearch()) {
+      params.search = this.purchaseSearch();
+    }
+    if (this.filterPaymentType()) params.paymentType = this.filterPaymentType();
+    if (this.filterDueStatus()) params.dueStatus = this.filterDueStatus();
+    if (this.filterReturnStatus()) params.returnStatus = this.filterReturnStatus();
+    if (this.filterDateFrom()) params.dateFrom = this.toDateParameter(this.filterDateFrom()!);
+    if (this.filterDateTo()) params.dateTo = this.toDateParameter(this.filterDateTo()!);
 
     this.service.loadSupplierPurchases(supplierId, params).subscribe({
       next: () => {
@@ -589,5 +663,12 @@ export class SupplierDebtDialogComponent {
         }
       },
     });
+  }
+
+  private toDateParameter(value: Date): string {
+    const year = value.getFullYear();
+    const month = String(value.getMonth() + 1).padStart(2, '0');
+    const day = String(value.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
   }
 }

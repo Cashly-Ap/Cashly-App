@@ -169,31 +169,89 @@
 
         <div class="flex flex-col gap-3">
           <div class="flex items-center justify-between">
-            <span class="text-sm font-medium text-surface-700 dark:text-surface-300">
-              {{ 'finance.treasury.payables.filterByStatus' | translate }}
-            </span>
             <span
-              class="rounded-full bg-surface-100 px-2 py-1 text-xs text-surface-500 dark:bg-surface-700 dark:text-surface-400"
+              class="rounded-full bg-surface-100 px-2 py-1 text-xs text-surface-500 dark:bg-surface-700 dark:text-surface-400 ml-auto"
             >
               {{ purchases().length }} {{ 'shared.purchase2' | translate
               }}{{ purchases().length !== 1 ? 's' : '' }}
             </span>
           </div>
-          <div class="flex w-full flex-col gap-1 sm:max-w-xs">
-            <label for="purchase-status-filter" class="text-xs font-medium text-surface-500">{{
-              'finance.billing.invoices.status' | translate
-            }}</label>
-            <p-select
-              inputId="purchase-status-filter"
-              [options]="statusFilterOptions | translateOptions"
-              [ngModel]="selectedStatusFilter()"
-              (onChange)="onStatusFilterChange($event.value)"
-              optionLabel="label"
-              optionValue="value"
-              [placeholder]="'finance.treasury.paymentmethods.all' | translate"
-              appendTo="body"
-              styleClass="w-full"
+          <div class="flex items-center gap-2">
+            <app-search-field
+              class="hidden min-w-0 flex-1 sm:block"
+              [value]="purchaseSearch()"
+              [placeholder]="'shared.searchRecords' | translate"
+              (search)="onPurchaseSearch($event)"
             />
+            <app-list-filter
+              [activeCount]="purchaseActiveFilterCount()"
+              [variant]="'compact'"
+              [shortcut]="null"
+              (apply)="applyPurchaseFilters()"
+              (cleared)="clearPurchaseFilters()"
+            >
+              <app-search-field
+                class="block sm:hidden"
+                [value]="purchaseSearch()"
+                [placeholder]="'shared.searchRecords' | translate"
+                (search)="onPurchaseSearch($event)"
+              />
+              <app-filter-field labelKey="finance.billing.invoices.status">
+                <app-multi-select
+                  [options]="statusFilterOptions | translateOptions"
+                  [ngModel]="selectedStatusFilters()"
+                  (ngModelChange)="onStatusFilterChange($event)"
+                  optionLabel="label"
+                  optionValue="value"
+                  placeholder="finance.treasury.paymentmethods.all"
+                  [maxSelectedLabels]="2"
+                />
+              </app-filter-field>
+              <app-filter-field labelKey="finance.billing.invoices.paymentType">
+                <app-select
+                  [options]="paymentTypeOptions"
+                  [ngModel]="filterPaymentType()"
+                  (ngModelChange)="filterPaymentType.set($event ?? '')"
+                  optionLabel="label"
+                  optionValue="value"
+                  placeholder="finance.billing.invoices.allTypes"
+                />
+              </app-filter-field>
+              <app-filter-field labelKey="analytics.dashboard.dueDate">
+                <app-select
+                  [options]="dueStatusOptions"
+                  [ngModel]="filterDueStatus()"
+                  (ngModelChange)="filterDueStatus.set($event ?? '')"
+                  optionLabel="label"
+                  optionValue="value"
+                  placeholder="finance.billing.invoices.allStatuses"
+                />
+              </app-filter-field>
+              <app-filter-field labelKey="finance.billing.invoices.return">
+                <app-select
+                  [options]="returnStatusOptions"
+                  [ngModel]="filterReturnStatus()"
+                  (ngModelChange)="filterReturnStatus.set($event ?? '')"
+                  optionLabel="label"
+                  optionValue="value"
+                  placeholder="finance.billing.invoices.allStatuses"
+                />
+              </app-filter-field>
+              <app-filter-field labelKey="finance.billing.invoices.from">
+                <app-date-input
+                  [ngModel]="filterDateFrom()"
+                  (ngModelChange)="filterDateFrom.set($event)"
+                  placeholder="finance.billing.invoices.startDate"
+                />
+              </app-filter-field>
+              <app-filter-field labelKey="finance.billing.invoices.to">
+                <app-date-input
+                  [ngModel]="filterDateTo()"
+                  (ngModelChange)="filterDateTo.set($event)"
+                  placeholder="finance.billing.invoices.endDate"
+                />
+              </app-filter-field>
+            </app-list-filter>
           </div>
         </div>
       </div>

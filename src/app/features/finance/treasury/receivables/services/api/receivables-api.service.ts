@@ -26,7 +26,12 @@ export interface ReceivablesSearchParams {
   size?: number;
   search?: string;
   sort?: string;
-  status?: string;
+  statuses?: string[];
+  paymentType?: string;
+  dueStatus?: string;
+  returnStatus?: string;
+  dateFrom?: string;
+  dateTo?: string;
   invoiceId?: string;
   action?: 'PAY_ALL' | 'PAY_PARTIAL' | 'REFUND';
 }
@@ -174,7 +179,14 @@ export class ReceivablesApiService {
     if (params.size !== undefined) httpParams = httpParams.set('size', params.size.toString());
     if (params.search) httpParams = httpParams.set('search', params.search);
     if (params.sort) httpParams = httpParams.set('sort', params.sort);
-    if (params.status) httpParams = httpParams.set('status', params.status);
+    for (const status of params.statuses ?? []) {
+      httpParams = httpParams.append('status', status);
+    }
+    if (params.paymentType) httpParams = httpParams.set('paymentType', params.paymentType);
+    if (params.dueStatus) httpParams = httpParams.set('dueStatus', params.dueStatus);
+    if (params.returnStatus) httpParams = httpParams.set('returnStatus', params.returnStatus);
+    if (params.dateFrom) httpParams = httpParams.set('dateFrom', params.dateFrom);
+    if (params.dateTo) httpParams = httpParams.set('dateTo', params.dateTo);
     if (params.invoiceId) httpParams = httpParams.set('invoiceId', params.invoiceId);
     return httpParams;
   }

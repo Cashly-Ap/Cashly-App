@@ -302,6 +302,11 @@ export class InvoiceListPageComponent implements OnInit {
     this.loadWithFilters();
   }
 
+  applyFilters(): void {
+    this.first.set(0);
+    this.loadWithFilters();
+  }
+
   clearFilters(): void {
     this.selectedStatuses.set([]);
     this.selectedReturnStatuses.set([]);
@@ -509,11 +514,6 @@ export class InvoiceListPageComponent implements OnInit {
       status !== InvoiceStatus.PAID &&
       status !== InvoiceStatus.FULLY_RETURNED
     );
-  }
-
-  applyFilters(): void {
-    this.first.set(0);
-    this.loadWithFilters();
   }
 
   private loadWithFilters(): void {

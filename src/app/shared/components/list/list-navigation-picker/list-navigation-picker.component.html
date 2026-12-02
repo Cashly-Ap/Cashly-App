@@ -28,7 +28,7 @@
         />
         <app-list-filter
           [activeCount]="activeFilterCount()"
-          variant="compact"
+          [appendTo]="'body'"
           (apply)="session.applyFilters?.()"
           (cleared)="session.resetFilters?.()"
         >

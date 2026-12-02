@@ -194,5 +194,6 @@
   "finance.treasury.receivables.overdueDebt": "Overdue",
   "finance.treasury.receivables.currentDebt": "Current",
   "finance.treasury.receivables.overdueInvoices": "Overdue invoices",
-  "finance.treasury.receivables.currentInvoices": "Current invoices"
+  "finance.treasury.receivables.currentInvoices": "Current invoices",
+  "finance.treasury.receivables.invoiceList": "Invoice list"
 }

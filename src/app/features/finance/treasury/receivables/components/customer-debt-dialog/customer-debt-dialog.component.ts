@@ -38,6 +38,12 @@ import { TooltipModule } from 'primeng/tooltip';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { InputTextModule } from 'primeng/inputtext';
 import { SelectModule } from 'primeng/select';
+import { SearchFieldComponent } from '@shared/components/ui/search-field/search-field.component';
+import { FilterFieldComponent } from '@shared/components/ui/filter-field/filter-field.component';
+import { ListFilterComponent } from '@shared/components/list/list-filter/list-filter.component';
+import { MultiSelectComponent } from '@shared/components/ui/selection/multi-select/multi-select.component';
+import { DateInputComponent } from '@shared/components/ui/selection/date-input/date-input.component';
+import { SelectComponent } from '@shared/components/ui/selection/select/select.component';
 import { FormsModule } from '@angular/forms';
 
 import { ReceivablesApplicationService } from '@features/finance/treasury/receivables/services/application/receivables-application.service';
@@ -80,6 +86,8 @@ import {
   BalanceMovementDialogComponent,
   BalanceMovementSubmit,
 } from '@shared/components/ui/balance-movement-dialog/balance-movement-dialog.component';
+import { ReturnFormDialogComponent } from '@features/sales/invoices/returns/components/return-form-dialog/return-form-dialog.component';
+import { NoteFormDialogComponent } from '@shared/ui/note-form-dialog/note-form-dialog.component';
 @Component({
   selector: 'app-customer-debt-dialog',
   standalone: true,
@@ -101,9 +109,17 @@ import {
     InputNumberModule,
     InputTextModule,
     SelectModule,
+    SearchFieldComponent,
+    FilterFieldComponent,
+    ListFilterComponent,
+    MultiSelectComponent,
+    DateInputComponent,
+    SelectComponent,
     FormsModule,
     ReactiveFormsModule,
     BalanceMovementDialogComponent,
+    ReturnFormDialogComponent,
+    NoteFormDialogComponent,
   ],
   templateUrl: './customer-debt-dialog.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -135,7 +151,13 @@ export class CustomerDebtDialogComponent {
 
   protected initialLoadComplete = signal(false);
   protected loadingInvoices = signal(false);
-  protected selectedStatusFilter = signal<InvoiceStatusFilter>('ALL');
+  protected selectedStatusFilters = signal<InvoiceStatusFilter[]>([]);
+  protected invoiceSearch = signal('');
+  protected filterPaymentType = signal('');
+  protected filterDueStatus = signal('');
+  protected filterReturnStatus = signal('');
+  protected filterDateFrom = signal<Date | null>(null);
+  protected filterDateTo = signal<Date | null>(null);
   protected readonly todayDate = new Date().toISOString().slice(0, 10);
 
   protected invoiceFirst = signal(0);
@@ -148,7 +170,6 @@ export class CustomerDebtDialogComponent {
   );
 
   protected readonly statusFilterOptions: StatusFilterOption[] = [
-    { label: 'finance.treasury.receivables.allStatuses', value: 'ALL' },
     { label: 'finance.treasury.receivables.pending', value: 'PENDING' },
     { label: 'finance.treasury.receivables.partial', value: 'PARTIAL' },
     { label: 'finance.treasury.receivables.paid', value: 'PAID' },
@@ -290,8 +311,57 @@ export class CustomerDebtDialogComponent {
     this.viewInvoicePdf.emit(invoice);
   }
 
-  protected onStatusFilterChange(filter: InvoiceStatusFilter): void {
-    this.selectedStatusFilter.set(filter);
+  protected onStatusFilterChange(filters: InvoiceStatusFilter[] | null): void {
+    this.selectedStatusFilters.set(filters ?? []);
+  }
+
+  protected applyInvoiceFilters(): void {
+    this.invoiceFirst.set(0);
+    this.loadInvoicesForCurrentFilter();
+  }
+
+  protected readonly paymentTypeOptions = [
+    { label: 'Todos los tipos', value: '' },
+    { label: 'Contado', value: 'CASH' },
+    { label: 'Crédito', value: 'CREDIT' },
+  ];
+
+  protected readonly dueStatusOptions = [
+    { label: 'Todas las fechas', value: '' },
+    { label: 'Vencidas', value: 'OVERDUE' },
+    { label: 'Al día', value: 'CURRENT' },
+  ];
+
+  protected readonly returnStatusOptions = [
+    { label: 'Todas', value: '' },
+    { label: 'Sin devolución', value: 'NONE' },
+    { label: 'Parcialmente devuelta', value: 'PARTIAL' },
+    { label: 'Totalmente devuelta', value: 'FULL' },
+  ];
+
+  protected readonly invoiceActiveFilterCount = computed(
+    () =>
+      (this.selectedStatusFilters().length > 0 ? 1 : 0) +
+      (this.filterPaymentType() ? 1 : 0) +
+      (this.filterDueStatus() ? 1 : 0) +
+      (this.filterReturnStatus() ? 1 : 0) +
+      (this.filterDateFrom() ? 1 : 0) +
+      (this.filterDateTo() ? 1 : 0),
+  );
+
+  protected clearInvoiceFilters(): void {
+    this.selectedStatusFilters.set([]);
+    this.filterPaymentType.set('');
+    this.filterDueStatus.set('');
+    this.filterReturnStatus.set('');
+    this.filterDateFrom.set(null);
+    this.filterDateTo.set(null);
+    this.invoiceFirst.set(0);
+    this.loadInvoicesForCurrentFilter();
+  }
+
+  protected onInvoiceSearch(value: string): void {
+    this.invoiceSearch.set(value.trim());
     this.invoiceFirst.set(0);
     this.loadInvoicesForCurrentFilter();
   }
@@ -718,19 +788,19 @@ export class CustomerDebtDialogComponent {
 
   private loadCustomerData(customerId: string): void {
     this.service.loadCustomerDebt(customerId).subscribe();
-    this.loadInvoices(customerId, 'ALL', true);
+    this.loadInvoices(customerId, [], true);
   }
 
   private loadInvoicesForCurrentFilter(): void {
     const id = this.customerId();
     if (id) {
-      this.loadInvoices(id, this.selectedStatusFilter());
+      this.loadInvoices(id, this.selectedStatusFilters());
     }
   }
 
   private loadInvoices(
     customerId: string,
-    status: InvoiceStatusFilter,
+    statuses: InvoiceStatusFilter[],
     isInitialLoad = false,
   ): void {
     this.loadingInvoices.set(true);
@@ -741,9 +811,17 @@ export class CustomerDebtDialogComponent {
       page: Math.floor(first / rows),
       size: rows,
     };
-    if (status !== 'ALL') {
-      params.status = status;
+    if (statuses.length > 0) {
+      params.statuses = statuses;
     }
+    if (this.invoiceSearch()) {
+      params.search = this.invoiceSearch();
+    }
+    if (this.filterPaymentType()) params.paymentType = this.filterPaymentType();
+    if (this.filterDueStatus()) params.dueStatus = this.filterDueStatus();
+    if (this.filterReturnStatus()) params.returnStatus = this.filterReturnStatus();
+    if (this.filterDateFrom()) params.dateFrom = this.toDateParameter(this.filterDateFrom()!);
+    if (this.filterDateTo()) params.dateTo = this.toDateParameter(this.filterDateTo()!);
 
     this.service.loadCustomerInvoices(customerId, params).subscribe({
       next: () => {
@@ -806,5 +884,12 @@ export class CustomerDebtDialogComponent {
         this.loadingTransactions.set(false);
       },
     });
+  }
+
+  private toDateParameter(value: Date): string {
+    const year = value.getFullYear();
+    const month = String(value.getMonth() + 1).padStart(2, '0');
+    const day = String(value.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
   }
 }
