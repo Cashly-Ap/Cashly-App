@@ -90,6 +90,18 @@ export class ActionDispatcherService {
       this.cancellation.open(resource, record.id, record.label);
       return true;
     }
+    if (label === 'Ver saldo') {
+      const balanceRoute =
+        route === '/partners/customers'
+          ? ['/partners/customers', record.id, 'balance']
+          : route === '/partners/suppliers'
+            ? ['/partners/suppliers', record.id, 'balance']
+            : undefined;
+      if (balanceRoute) {
+        void this.router.navigate(balanceRoute, { queryParams });
+        return true;
+      }
+    }
     if (this.navigation.executeRecordAction(route, label, record.id)) return true;
     if (this.actionDialogs.open(resource, label, record.id)) return true;
     if (label === 'Descargar PDF') {
