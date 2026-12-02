@@ -25,6 +25,7 @@ import {
   signal,
   computed,
   effect,
+  untracked,
 } from '@angular/core';
 import {
   FormsModule,
@@ -209,11 +210,13 @@ export class SupplierDebtDialogComponent {
       const isVisible = this.visible();
       const id = this.supplierId();
       if (!isVisible) return;
-      this.loadPaymentMethods();
-      if (id) {
-        this.loadSupplierData(id);
-        this.loadBalanceData(id);
-      }
+      untracked(() => {
+        this.loadPaymentMethods();
+        if (id) {
+          this.loadSupplierData(id);
+          this.loadBalanceData(id);
+        }
+      });
     });
   }
 

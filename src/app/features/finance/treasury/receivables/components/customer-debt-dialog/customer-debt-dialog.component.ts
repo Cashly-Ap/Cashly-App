@@ -27,6 +27,7 @@ import {
   signal,
   computed,
   effect,
+  untracked,
 } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ModalComponent } from '@shared/components/ui/modal/modal.component';
@@ -222,11 +223,13 @@ export class CustomerDebtDialogComponent {
       const isVisible = this.visible();
       const id = this.customerId();
       if (!isVisible) return;
-      this.loadPaymentMethods();
-      if (id) {
-        this.loadCustomerData(id);
-        this.loadBalanceData(id);
-      }
+      untracked(() => {
+        this.loadPaymentMethods();
+        if (id) {
+          this.loadCustomerData(id);
+          this.loadBalanceData(id);
+        }
+      });
     });
   }
 
