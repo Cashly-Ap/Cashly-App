@@ -108,6 +108,8 @@ interface QuoteDetailApiResponse {
   orderNumber: string | null;
   invoiceId: string | null;
   invoiceNumber: string | null;
+  hasLinkedOrder?: boolean;
+  hasLinkedInvoice?: boolean;
   createdAt: string;
   updatedAt: string;
   lines: QuoteLineApiResponse[];
@@ -257,6 +259,8 @@ export class QuoteApiService {
       orderNumber: r.orderNumber ?? null,
       invoiceId: r.invoiceId ?? null,
       invoiceNumber: r.invoiceNumber ?? null,
+      hasLinkedOrder: r.hasLinkedOrder ?? false,
+      hasLinkedInvoice: r.hasLinkedInvoice ?? false,
       lines: r.lines.map((line) => this.toQuoteLineDetail(line)),
       createdAt: r.createdAt,
       updatedAt: r.updatedAt,

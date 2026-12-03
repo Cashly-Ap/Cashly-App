@@ -218,7 +218,7 @@ export class PayablesPageComponent implements OnInit, OnDestroy {
   private openBalanceAction(supplier: SupplierDebtList, action: 'advance' | 'refund'): void {
     this.selectedSupplier.set(supplier);
     this.supplierDebtVisible.set(false);
-    this.debtDialog().openBalanceAction(action);
+    this.debtDialog().openBalanceAction(action, supplier.supplierBalance);
   }
 
   onViewSupplierDebt(supplier: SupplierDebtList): void {
@@ -319,7 +319,6 @@ export class PayablesPageComponent implements OnInit, OnDestroy {
       .subscribe({
         next: () => {
           this.onClosePaymentFormDialog();
-          this.loadSuppliers();
         },
       });
   }
@@ -345,23 +344,17 @@ export class PayablesPageComponent implements OnInit, OnDestroy {
     mode: 'all' | 'partial' | 'validation',
   ): void {
     this.selectedSupplier.set(supplier);
-    this.service
-      .loadSupplierDebt(supplier.supplierId)
-      .pipe(takeUntil(this.destroy$))
-      .subscribe(() => {
-        if (mode === 'all') this.onSupplierDebtPayAll();
-        else if (mode === 'partial') this.onSupplierDebtPayPartial();
-        else this.onSupplierDebtPayWithValidation();
-      });
+    if (mode === 'all') this.onSupplierDebtPayAll();
+    else if (mode === 'partial') this.onSupplierDebtPayPartial();
+    else this.onSupplierDebtPayWithValidation();
   }
 
   private openFromSelection(mode: 'all' | 'partial' | 'validation'): void {
     const supplier = this.selectedSupplier();
     if (!supplier) return;
-    const summary = this.service.currentSupplier();
     this.paymentFormMode.set(mode);
     this.paymentSupplierName.set(supplier.supplierName);
-    this.paymentTotalDebt.set(summary?.totalDebt ?? 0);
+    this.paymentTotalDebt.set(supplier.totalDebt);
     this.paymentFormVisible.set(true);
   }
 
@@ -369,7 +362,6 @@ export class PayablesPageComponent implements OnInit, OnDestroy {
     this.onClosePaymentFormDialog();
     this.service.supplierDebtChange.next();
     this.debtDialog().refreshVisibleDetails();
-    this.loadSuppliers();
   }
 
   private loadSuppliers(): void {

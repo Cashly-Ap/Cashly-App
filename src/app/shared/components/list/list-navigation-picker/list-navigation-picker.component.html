@@ -56,7 +56,7 @@
               } @else if (filter.kind === 'date') {
                 <app-date-input
                   [ngModel]="dateValue(filter.value)"
-                  (ngModelChange)="changeDateFilter(filter.change, $event)"
+                  (ngModelChange)="changeDateFilter(filter.change, filter.value, $event)"
                   [placeholder]="filter.label | translate"
                 />
               } @else {
@@ -138,11 +138,14 @@
               @for (record of session.records(); track $index) {
                 <tr
                   class="border-b border-surface-100 dark:border-surface-800 hover:bg-surface-50 dark:hover:bg-surface-800 transition-colors"
-                  [class.cursor-pointer]="navigation.available(record)"
+                  [class.cursor-pointer]="navigation.available(record) && !isRecordDisabled(record)"
                   [class.border-primary]="isSelected(record)"
                   [attr.aria-selected]="isSelected(record)"
-                  [class.opacity-50]="!navigation.available(record)"
-                  [attr.aria-disabled]="!navigation.available(record)"
+                  [class.opacity-50]="!navigation.available(record) || isRecordDisabled(record)"
+                  [class.cursor-not-allowed]="
+                    !navigation.available(record) || isRecordDisabled(record)
+                  "
+                  [attr.aria-disabled]="!navigation.available(record) || isRecordDisabled(record)"
                   (click)="selectRecord(record)"
                 >
                   <td class="px-4 py-4 w-12 text-center">
@@ -302,14 +305,16 @@
             <div
               class="w-full text-left bg-surface-0 dark:bg-surface-800 rounded-xl p-4 border border-surface-200 dark:border-surface-700 transition-colors"
               [class.border-primary]="isSelected(record)"
-              [class.opacity-50]="!navigation.available(record)"
+              [class.opacity-50]="!navigation.available(record) || isRecordDisabled(record)"
             >
               <div
                 role="button"
                 tabindex="0"
                 class="flex items-start gap-2"
-                [class.cursor-pointer]="navigation.available(record)"
-                [class.cursor-not-allowed]="!navigation.available(record)"
+                [class.cursor-pointer]="navigation.available(record) && !isRecordDisabled(record)"
+                [class.cursor-not-allowed]="
+                  !navigation.available(record) || isRecordDisabled(record)
+                "
                 [attr.aria-pressed]="isSelected(record)"
                 (click)="selectRecord(record)"
                 (keydown.enter)="selectRecord(record)"

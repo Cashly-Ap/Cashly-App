@@ -79,6 +79,7 @@
         />
       </app-panel-card>
     } @else {
+      @if (!viewport.isMobile()) {
       <app-list-container class="mt-4 hidden md:block">
         <div class="relative">
           @if (loading()) {
@@ -192,7 +193,9 @@
           }
         </div>
       </app-list-container>
+      }
 
+      @if (viewport.isMobile()) {
       <div class="md:hidden mt-6 relative">
         @if (loading()) {
           <div
@@ -262,18 +265,23 @@
           </div>
         }
       </div>
+      }
     }
   </div>
 </div>
+@if (orderDialogVisible()) {
 <app-convert-to-order-dialog
   [visible]="orderDialogVisible()"
   [quoteId]="quoteToConvertToOrder()?.id ?? null"
   (confirmed)="onOrderDialogConfirmed()"
   (cancelled)="onOrderDialogDismissed()"
 />
+}
+@if (invoiceDialogVisible()) {
 <app-convert-to-invoice-dialog
   [visible]="invoiceDialogVisible()"
   [quoteId]="quoteToConvertToInvoice()?.id ?? null"
   (confirmed)="onInvoiceDialogConfirmed($event)"
   (cancelled)="onInvoiceDialogDismissed()"
 />
+}

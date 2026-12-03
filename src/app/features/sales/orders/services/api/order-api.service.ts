@@ -10,6 +10,7 @@ import { OrderProduct } from '@features/sales/orders/models/interfaces/order-pro
 import { OrderItemDetail } from '@features/sales/orders/models/interfaces/order-details.interface';
 import { OrderStatus } from '@features/sales/orders/models/enums/order-status.enum';
 import { PagedResponse } from '@shared/models/interfaces/paged-response.interface';
+import { LinkedDocument } from '@shared/models/interfaces/linked-document.interface';
 
 export interface ConvertToInvoiceRequest {
   paymentType: string;
@@ -113,6 +114,8 @@ interface OrderDetailApiResponse {
   updatedAt: string;
   creditLimit?: number;
   availableCredit?: number;
+  hasLinkedQuotes?: boolean;
+  hasLinkedInvoices?: boolean;
   lines: OrderLineApiResponse[];
 }
 
@@ -166,6 +169,26 @@ export class OrderApiService {
     return this.http
       .get<OrderDetailApiResponse>(`${this.baseUrl}/${id}`)
       .pipe(map((r) => this.toOrderDetails(r)));
+  }
+
+  getLinkedQuotes(id: string, page = 0, size = 5): Observable<PagedResponse<LinkedDocument>> {
+    const params = new HttpParams()
+      .set('page', String(page))
+      .set('size', String(size))
+      .set('sort', 'createdAt,desc');
+    return this.http.get<PagedResponse<LinkedDocument>>(`${this.baseUrl}/${id}/linked-quotes`, {
+      params,
+    });
+  }
+
+  getLinkedInvoices(id: string, page = 0, size = 5): Observable<PagedResponse<LinkedDocument>> {
+    const params = new HttpParams()
+      .set('page', String(page))
+      .set('size', String(size))
+      .set('sort', 'createdAt,desc');
+    return this.http.get<PagedResponse<LinkedDocument>>(`${this.baseUrl}/${id}/linked-invoices`, {
+      params,
+    });
   }
 
   getLines(id: string): Observable<OrderItemDetail[]> {
@@ -234,6 +257,8 @@ export class OrderApiService {
       totalAmount: r.subtotal,
       invoiceId: r.invoiceId ?? null,
       invoiceNumber: r.invoiceNumber ?? null,
+      hasLinkedQuotes: r.hasLinkedQuotes ?? false,
+      hasLinkedInvoices: r.hasLinkedInvoices ?? false,
       creditLimit: r.creditLimit,
       availableCredit: r.availableCredit,
       items: r.lines.map((line) => this.toOrderItemDetail(line)),

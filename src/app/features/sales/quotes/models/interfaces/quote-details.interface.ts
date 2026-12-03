@@ -40,6 +40,8 @@ export interface QuoteDetails {
   orderNumber?: string | null;
   invoiceId?: string | null;
   invoiceNumber?: string | null;
+  hasLinkedOrder?: boolean;
+  hasLinkedInvoice?: boolean;
   lines: QuoteLineDetail[];
   createdAt: string;
   updatedAt: string;

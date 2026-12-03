@@ -14,4 +14,5 @@ export interface OrderCreate {
   customerId: string;
   notes: string | null;
   lines: OrderItemCreate[];
+  quoteIds?: string[];
 }

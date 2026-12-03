@@ -32,6 +32,28 @@ import {
 } from '@features/sales/orders/models/interfaces/order-form-data.interface';
 import { CustomerList } from '@features/partners/customers/models/interfaces/customer-list.interface';
 import { RecordSelectionService } from '@core/layouts/services/record-selection.service';
+import { QuoteApiService } from '@features/sales/quotes/services/api/quote-api.service';
+import { QuoteList } from '@features/sales/quotes/models/interfaces/quote-list.interface';
+import {
+  LookupItem,
+  LookupQuery,
+  LookupResult,
+} from '@core/layouts/models/lookup-definition.model';
+import {
+  quoteItemsToForm,
+  quoteLinesToForm,
+  quoteLinesToLookupRows,
+  quoteToLookupItem,
+  SOURCE_DOCUMENT_COLUMNS,
+  SOURCE_LINE_COLUMNS,
+} from '@features/sales/invoices/invoices/models/invoice-source-lookup.mapper';
+import { mergeOrderItems } from '@features/sales/orders/utils/merge-order-items';
+import {
+  findStockIssue,
+  isQuoteStockInsufficient,
+  quoteSelectionWouldExceedStock,
+} from '@features/sales/orders/utils/quote-stock';
+import { catchError, forkJoin, map, Observable, of, switchMap, tap } from 'rxjs';
 import { ORDER_SUCCESS_MESSAGES } from '@features/sales/orders/messages/success-messages';
 
 import { PanelCardComponent } from '@shared/components/ui/panel-card/panel-card.component';
@@ -65,6 +87,8 @@ export class OrderFormPageComponent implements OnInit, OnDestroy {
   private readonly messageService = inject(MessageService);
   private readonly pendingTabsService = inject(PendingTabsService);
   private readonly selection = inject(RecordSelectionService);
+  private readonly quoteApi = inject(QuoteApiService);
+  private readonly quoteFormItemsCache = new Map<string, OrderItemFormData[]>();
 
   private autoSaveTimer: ReturnType<typeof setTimeout> | null = null;
   private isSubmitted = false;
@@ -79,6 +103,7 @@ export class OrderFormPageComponent implements OnInit, OnDestroy {
 
   readonly selectedCustomerId = computed(() => this.selectedCustomer()?.id ?? null);
   readonly singleWarehouse = signal<SingleWarehouseContext | null>(null);
+  readonly sourceQuoteIds = signal<string[]>([]);
 
   readonly submitTooltip = signal('');
 
@@ -135,6 +160,7 @@ export class OrderFormPageComponent implements OnInit, OnDestroy {
       customerLegalName: label?.legalName ?? '',
       notes: this.form.value.notes ?? '',
       items: this.items(),
+      quoteIds: this.sourceQuoteIds(),
     };
     const title = this.orderNumber()
       ? `Editar Pedido ${this.orderNumber()}`
@@ -160,6 +186,7 @@ export class OrderFormPageComponent implements OnInit, OnDestroy {
     if (!tab) return;
     this.form.patchValue({ customerId: tab.formData.customerId, notes: tab.formData.notes });
     this.items.set(tab.formData.items);
+    this.sourceQuoteIds.set(tab.formData.quoteIds ?? []);
     this.updateSubmitTooltip();
     if (tab.formData.customerId) {
       this.selectedCustomer.set({ id: tab.formData.customerId } as CustomerList);
@@ -236,10 +263,152 @@ export class OrderFormPageComponent implements OnInit, OnDestroy {
     });
   }
 
+  openQuotesPicker(): void {
+    if (!this.selectedCustomerId()) return;
+    this.selection.open('/sales/quotes', {
+      title: 'sales.orders.loadQuotes',
+      multiple: true,
+      selectedIds: this.sourceQuoteIds(),
+      confirmLabel: 'sales.orders.loadSelected',
+      selectedLabel: 'sales.orders.selectedDocuments',
+      loader: (query) => this.loadQuoteSources(query),
+      columns: SOURCE_DOCUMENT_COLUMNS,
+      detailColumns: SOURCE_LINE_COLUMNS,
+      filterDefinitions: () => [
+        { key: 'dateFrom', label: 'shared.dateFrom', kind: 'date', defaultValue: '' },
+        { key: 'dateTo', label: 'shared.dateTo', kind: 'date', defaultValue: '' },
+      ],
+      isItemDisabled: (item, selected) => this.wouldExceedStock(item, selected),
+      onConfirm: (items) => this.onQuotesConfirmed(items),
+    });
+  }
+
+  private loadQuoteSources(query: LookupQuery): Observable<LookupResult> {
+    const customerId = this.selectedCustomerId();
+    if (!customerId) return of({ items: [], total: 0 });
+    return this.quoteApi
+      .getAll({
+        customerId,
+        statuses: ['DRAFT'],
+        dateFrom: this.textFilter(query.filters['dateFrom']),
+        dateTo: this.textFilter(query.filters['dateTo']),
+        search: query.search || undefined,
+        includeLines: true,
+        page: query.page,
+        size: query.size,
+        orderBy: 'createdAt',
+        orderDir: 'desc',
+      })
+      .pipe(
+        switchMap((response) => {
+          if (response.content.length === 0) {
+            return of({ items: [], total: response.totalElements });
+          }
+          return forkJoin(response.content.map((quote) => this.ensureQuoteLines(quote))).pipe(
+            map((quotes) => ({
+              items: quotes.map((quote) => ({
+                ...quoteToLookupItem(quote, () => this.loadQuoteDetailRows(quote.id)),
+                disabled: isQuoteStockInsufficient(quote),
+              })),
+              total: response.totalElements,
+            })),
+          );
+        }),
+      );
+  }
+
+  private ensureQuoteLines(quote: QuoteList): Observable<QuoteList> {
+    if (quote.lines?.length) return of(quote);
+    return this.quoteApi.getLines(quote.id).pipe(
+      catchError(() => this.quoteApi.getById(quote.id).pipe(map((detail) => detail.lines))),
+      map((lines) => ({ ...quote, lines })),
+      tap((quoteWithLines) =>
+        this.quoteFormItemsCache.set(
+          quoteWithLines.id,
+          quoteLinesToForm(quoteWithLines.lines ?? []),
+        ),
+      ),
+    );
+  }
+
+  private loadQuoteFormItems(quoteId: string): Observable<OrderItemFormData[]> {
+    const cached = this.quoteFormItemsCache.get(quoteId);
+    if (cached) return of(cached);
+    return this.quoteApi.getLines(quoteId).pipe(
+      catchError(() => this.quoteApi.getById(quoteId).pipe(map((detail) => detail.lines))),
+      map((lines) => quoteLinesToForm(lines)),
+      tap((items) => this.quoteFormItemsCache.set(quoteId, items)),
+    );
+  }
+
+  private loadQuoteDetailRows(
+    quoteId: string,
+  ): Observable<readonly Readonly<Record<string, string | number>>[]> {
+    return this.quoteApi.getLines(quoteId).pipe(
+      catchError(() => this.quoteApi.getById(quoteId).pipe(map((detail) => detail.lines))),
+      tap((lines) => this.quoteFormItemsCache.set(quoteId, quoteLinesToForm(lines))),
+      map((lines) => quoteLinesToLookupRows(lines)),
+    );
+  }
+
+  private onQuotesConfirmed(items: readonly LookupItem[]): void {
+    const quotes = items.map((item) => item.data).filter((quote): quote is QuoteList => !!quote);
+    const newQuotes = quotes.filter((quote) => !this.sourceQuoteIds().includes(quote.id));
+    if (newQuotes.length === 0) return;
+
+    const quoteIds = newQuotes.map((quote) => quote.id);
+    const embedded = newQuotes.filter((quote) => quote.lines?.length);
+    const missing = newQuotes.filter((quote) => !quote.lines?.length);
+    const baseItems = embedded.flatMap(quoteItemsToForm);
+
+    if (missing.length === 0) {
+      this.applyQuoteSelection(quoteIds, baseItems);
+      return;
+    }
+
+    forkJoin(missing.map((quote) => this.loadQuoteFormItems(quote.id))).subscribe({
+      next: (items) => this.applyQuoteSelection(quoteIds, [...baseItems, ...items.flat()]),
+      error: () => this.applyQuoteSelection(quoteIds, baseItems),
+    });
+  }
+
+  private applyQuoteSelection(quoteIds: string[], items: OrderItemFormData[]): void {
+    const merged = mergeOrderItems(this.items(), items);
+    const issue = findStockIssue(merged);
+    if (issue) {
+      this.messageService.add({
+        severity: 'warn',
+        summary: 'Stock insuficiente',
+        detail: issue,
+        life: 6000,
+      });
+      return;
+    }
+    this.sourceQuoteIds.update((ids) => [...new Set([...ids, ...quoteIds])]);
+    this.items.set(merged);
+    this.updateSubmitTooltip();
+    this.scheduleAutoSave();
+  }
+
+  private wouldExceedStock(candidate: LookupItem, selected: readonly LookupItem[]): boolean {
+    const selectedQuotes = selected
+      .map((item) => item.data)
+      .filter((quote): quote is QuoteList => !!quote);
+    const candidateQuote = candidate.data as QuoteList | undefined;
+    if (!candidateQuote) return false;
+    return quoteSelectionWouldExceedStock(this.items(), candidateQuote, selectedQuotes);
+  }
+
+  private textFilter(value: string | readonly string[] | undefined): string | undefined {
+    return typeof value === 'string' && value ? value : undefined;
+  }
+
   onCustomerSelected(customer: CustomerList): void {
     this.selectedCustomer.set(customer);
     this.selectedCustomerLabel.set({ alias: customer.alias, legalName: customer.legalName });
     this.form.patchValue({ customerId: customer.id });
+    this.sourceQuoteIds.set([]);
+    this.quoteFormItemsCache.clear();
     this.resolveSingleWarehouse(customer.id);
     this.scheduleAutoSave();
   }
@@ -292,6 +461,7 @@ export class OrderFormPageComponent implements OnInit, OnDestroy {
       this.orderService
         .update(this.orderId()!, {
           notes: formValue.notes ?? null,
+          ...(this.sourceQuoteIds().length ? { quoteIds: this.sourceQuoteIds() } : {}),
           lines: this.items().map((i) => ({
             productId: i.productId,
             quantity: i.quantity,
@@ -326,6 +496,7 @@ export class OrderFormPageComponent implements OnInit, OnDestroy {
         .create({
           customerId: formValue.customerId ?? '',
           notes: formValue.notes ?? null,
+          quoteIds: this.sourceQuoteIds(),
           lines: this.items().map((i) => ({
             productId: i.productId,
             quantity: i.quantity,

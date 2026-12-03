@@ -48,7 +48,7 @@ import { ReceivablesApiService } from '@features/finance/treasury/receivables/se
 import { CreditStatusSummary } from '@features/finance/treasury/receivables/models/interfaces/credit-status.interface';
 import { SingleWarehouseResolverService } from '@features/inventory/warehouses/services/application/single-warehouse-resolver.service';
 import { SingleWarehouseContext } from '@features/inventory/warehouses/models/interfaces/single-warehouse.interface';
-import { catchError, forkJoin, map, Observable, of, tap } from 'rxjs';
+import { catchError, forkJoin, map, Observable, of, switchMap, tap } from 'rxjs';
 import {
   LookupItem,
   LookupQuery,
@@ -72,6 +72,12 @@ import {
   SOURCE_LINE_COLUMNS,
 } from '@features/sales/invoices/invoices/models/invoice-source-lookup.mapper';
 import { InvoiceCreate } from '@features/sales/invoices/invoices/models/interfaces/invoice-create.interface';
+import { mergeOrderItems } from '@features/sales/orders/utils/merge-order-items';
+import {
+  findStockIssue,
+  isQuoteStockInsufficient,
+  quoteSelectionWouldExceedStock,
+} from '@features/sales/orders/utils/quote-stock';
 
 import { PanelCardComponent } from '@shared/components/ui/panel-card/panel-card.component';
 import { PickerTriggerComponent } from '@shared/components/ui/picker-trigger/picker-trigger.component';
@@ -585,6 +591,7 @@ export class InvoiceFormPageComponent implements OnInit, OnDestroy {
         { key: 'dateFrom', label: 'shared.dateFrom', kind: 'date', defaultValue: '' },
         { key: 'dateTo', label: 'shared.dateTo', kind: 'date', defaultValue: '' },
       ],
+      isItemDisabled: (item, selected) => this.quoteWouldExceedStock(item, selected),
       onConfirm: (items) => this.onQuotesConfirmed(items),
     });
   }
@@ -621,7 +628,7 @@ export class InvoiceFormPageComponent implements OnInit, OnDestroy {
     return this.quoteApi
       .getAll({
         customerId,
-        statuses: ['CONFIRMED'],
+        statuses: ['DRAFT'],
         dateFrom: this.textFilter(query.filters['dateFrom']),
         dateTo: this.textFilter(query.filters['dateTo']),
         search: query.search || undefined,
@@ -632,13 +639,44 @@ export class InvoiceFormPageComponent implements OnInit, OnDestroy {
         orderDir: 'desc',
       })
       .pipe(
-        map((response) => ({
-          items: response.content.map((quote) =>
-            quoteToLookupItem(quote, () => this.loadQuoteDetailRows(quote.id)),
-          ),
-          total: response.totalElements,
-        })),
+        switchMap((response) => {
+          if (response.content.length === 0) {
+            return of({ items: [], total: response.totalElements });
+          }
+          return forkJoin(response.content.map((quote) => this.ensureQuoteLines(quote))).pipe(
+            map((quotes) => ({
+              items: quotes.map((quote) => ({
+                ...quoteToLookupItem(quote, () => this.loadQuoteDetailRows(quote.id)),
+                disabled: isQuoteStockInsufficient(quote),
+              })),
+              total: response.totalElements,
+            })),
+          );
+        }),
       );
+  }
+
+  private ensureQuoteLines(quote: QuoteList): Observable<QuoteList> {
+    if (quote.lines?.length) return of(quote);
+    return this.quoteApi.getLines(quote.id).pipe(
+      catchError(() => this.quoteApi.getById(quote.id).pipe(map((detail) => detail.lines))),
+      map((lines) => ({ ...quote, lines })),
+      tap((quoteWithLines) =>
+        this.quoteFormItemsCache.set(
+          quoteWithLines.id,
+          quoteLinesToForm(quoteWithLines.lines ?? []),
+        ),
+      ),
+    );
+  }
+
+  private quoteWouldExceedStock(candidate: LookupItem, selected: readonly LookupItem[]): boolean {
+    const selectedQuotes = selected
+      .map((item) => item.data)
+      .filter((quote): quote is QuoteList => !!quote);
+    const candidateQuote = candidate.data as QuoteList | undefined;
+    if (!candidateQuote) return false;
+    return quoteSelectionWouldExceedStock(this.items(), candidateQuote, selectedQuotes);
   }
 
   private textFilter(value: string | readonly string[] | undefined): string | undefined {
@@ -723,20 +761,29 @@ export class InvoiceFormPageComponent implements OnInit, OnDestroy {
     const missing = newQuotes.filter((quote) => !quote.lines?.length);
     const baseItems = embedded.flatMap(quoteItemsToForm);
     if (missing.length === 0) {
-      this.onSourcesSelected({ orderIds: [], quoteIds, items: baseItems });
+      this.applyQuoteSelection(quoteIds, baseItems);
       return;
     }
 
     forkJoin(missing.map((quote) => this.loadQuoteFormItems(quote.id))).subscribe({
-      next: (items) => {
-        this.onSourcesSelected({
-          orderIds: [],
-          quoteIds,
-          items: [...baseItems, ...items.flat()],
-        });
-      },
-      error: () => this.onSourcesSelected({ orderIds: [], quoteIds, items: baseItems }),
+      next: (items) => this.applyQuoteSelection(quoteIds, [...baseItems, ...items.flat()]),
+      error: () => this.applyQuoteSelection(quoteIds, baseItems),
     });
+  }
+
+  private applyQuoteSelection(quoteIds: string[], items: OrderItemFormData[]): void {
+    const merged = mergeOrderItems(this.items(), items);
+    const issue = findStockIssue(merged);
+    if (issue) {
+      this.messageService.add({
+        severity: 'warn',
+        summary: 'Stock insuficiente',
+        detail: issue,
+        life: 6000,
+      });
+      return;
+    }
+    this.onSourcesSelected({ orderIds: [], quoteIds, items });
   }
 
   onCustomerSelected(customer: CustomerList): void {
@@ -819,75 +866,8 @@ export class InvoiceFormPageComponent implements OnInit, OnDestroy {
   onSourcesSelected(selection: InvoiceSourceSelection): void {
     this.sourceOrderIds.update((ids) => [...new Set([...ids, ...selection.orderIds])]);
     this.sourceQuoteIds.update((ids) => [...new Set([...ids, ...selection.quoteIds])]);
-    this.items.update((items) => this.mergeSourceItems(items, selection.items));
+    this.items.update((items) => mergeOrderItems(items, selection.items));
     this.scheduleAutoSave();
-  }
-
-  private mergeSourceItems(
-    current: OrderItemFormData[],
-    incoming: OrderItemFormData[],
-  ): OrderItemFormData[] {
-    const merged = new Map(current.map((item) => [item.productId, this.cloneItem(item)]));
-
-    for (const item of incoming) {
-      const existing = merged.get(item.productId);
-      if (!existing) {
-        merged.set(item.productId, this.cloneItem(item));
-        continue;
-      }
-
-      existing.quantity += item.quantity;
-      if (!existing.unitPrice) existing.unitPrice = item.unitPrice;
-      existing.stock = this.mergeStock(existing.stock, item.stock);
-      existing.warehouseAllocations = this.mergeAllocations(
-        existing.warehouseAllocations,
-        item.warehouseAllocations,
-      );
-    }
-
-    return [...merged.values()];
-  }
-
-  private cloneItem(item: OrderItemFormData): OrderItemFormData {
-    return {
-      ...item,
-      stock: item.stock.map((stock) => ({ ...stock })),
-      warehouseAllocations: item.warehouseAllocations.map((allocation) => ({
-        ...allocation,
-      })),
-    };
-  }
-
-  private mergeStock(
-    current: OrderItemFormData['stock'],
-    incoming: OrderItemFormData['stock'],
-  ): OrderItemFormData['stock'] {
-    const merged = new Map(current.map((stock) => [stock.warehouseId, { ...stock }]));
-    for (const stock of incoming) {
-      if (!merged.has(stock.warehouseId)) {
-        merged.set(stock.warehouseId, { ...stock });
-      }
-    }
-    return [...merged.values()];
-  }
-
-  private mergeAllocations(
-    current: OrderItemFormData['warehouseAllocations'],
-    incoming: OrderItemFormData['warehouseAllocations'],
-  ): OrderItemFormData['warehouseAllocations'] {
-    const merged = new Map(
-      current.map((allocation) => [allocation.warehouseId, { ...allocation }]),
-    );
-    for (const allocation of incoming) {
-      const existing = merged.get(allocation.warehouseId);
-      if (!existing) {
-        merged.set(allocation.warehouseId, { ...allocation });
-        continue;
-      }
-      existing.allocated += allocation.allocated;
-      existing.available = Math.max(existing.available, allocation.available);
-    }
-    return [...merged.values()];
   }
 
   private hasInvalidSourceAllocation(): boolean {

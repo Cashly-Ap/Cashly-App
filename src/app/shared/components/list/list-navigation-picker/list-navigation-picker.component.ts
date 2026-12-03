@@ -8,6 +8,7 @@ import {
   effect,
   inject,
   signal,
+  untracked,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { SelectModule } from 'primeng/select';
@@ -101,6 +102,7 @@ export class ListNavigationPickerComponent {
   );
   readonly selectionMode = computed(() => this.navigation.session()?.selection ?? null);
   readonly selectedSelectionIds = signal<readonly string[]>([]);
+  private readonly selectedRecordCache = new Map<string, NavigationRecord>();
   readonly selectedSelectionRecords = computed(() => {
     const ids = new Set(this.selectedSelectionIds());
     return (this.navigation.session()?.records() ?? []).filter((record) =>
@@ -128,7 +130,28 @@ export class ListNavigationPickerComponent {
   constructor() {
     effect(() => {
       const session = this.navigation.session();
-      this.selectedSelectionIds.set(session?.selection ? [...session.selection.selectedIds] : []);
+      const ids = session?.selection ? [...session.selection.selectedIds] : [];
+      this.selectedSelectionIds.set(ids);
+      untracked(() => {
+        for (const record of session?.records() ?? []) {
+          if (ids.includes(this.recordId(record))) {
+            this.selectedRecordCache.set(this.recordId(record), record);
+          }
+        }
+      });
+    });
+
+    effect(() => {
+      const records = this.navigation.session()?.records() ?? [];
+      const selectedIds = this.selectedSelectionIds();
+      untracked(() => {
+        for (const record of records) {
+          const id = this.recordId(record);
+          if (selectedIds.includes(id)) {
+            this.selectedRecordCache.set(id, record);
+          }
+        }
+      });
     });
     effect(() => {
       if (this.selection() && !this.selectedRecord()) this.selection.set(null);
@@ -142,6 +165,7 @@ export class ListNavigationPickerComponent {
     const selection = session.selection;
     if (selection) {
       const id = this.recordId(record);
+      if (!this.isSelected(record) && this.isRecordDisabled(record)) return;
       if (selection.multiple) {
         this.selectedSelectionIds.update((ids) =>
           ids.includes(id) ? ids.filter((current) => current !== id) : [...ids, id],
@@ -149,9 +173,27 @@ export class ListNavigationPickerComponent {
       } else {
         this.selectedSelectionIds.set([id]);
       }
+      if (this.selectedSelectionIds().includes(id)) {
+        this.selectedRecordCache.set(id, record);
+      } else {
+        this.selectedRecordCache.delete(id);
+      }
       return;
     }
     this.selection.set({ session, record });
+  }
+
+  isRecordDisabled(record: NavigationRecord): boolean {
+    const session = this.navigation.session();
+    if (!session?.selection) return false;
+    if (record.disabled) return true;
+    const isDisabled = session.selection.isDisabled;
+    if (!isDisabled) return false;
+    const id = this.recordId(record);
+    const selected = [...this.selectedRecordCache.values()].filter(
+      (entry) => this.recordId(entry) !== id,
+    );
+    return isDisabled(record, selected);
   }
 
   isSelected(record: NavigationRecord): boolean {
@@ -272,7 +314,12 @@ export class ListNavigationPickerComponent {
           this.navigation
             .session()
             ?.records()
-            .filter((record) => ids.has(this.recordId(record))) ?? [];
+            .filter(
+              (record) =>
+                ids.has(this.recordId(record)) &&
+                this.navigation.available(record) &&
+                !this.isRecordDisabled(record),
+            ) ?? [];
         this.navigation.confirmSelection(records);
       } finally {
         this.accepting.set(false);
@@ -293,6 +340,7 @@ export class ListNavigationPickerComponent {
     this.search.set('');
     this.selection.set(null);
     this.expandedIds.set([]);
+    this.selectedRecordCache.clear();
     this.loadedDetails.set({});
     this.loadingDetailsIds.set([]);
   }
@@ -303,15 +351,27 @@ export class ListNavigationPickerComponent {
     change(value);
   }
 
+  private readonly dateValueCache = new Map<string, Date>();
+
   dateValue(value: string | readonly string[] | null): Date | null {
     if (typeof value !== 'string' || value === '') return null;
+    const cached = this.dateValueCache.get(value);
+    if (cached) return cached;
     const [year, month, day] = value.split('-').map(Number);
     if (!year || !month || !day) return null;
-    return new Date(year, month - 1, day);
+    const date = new Date(year, month - 1, day);
+    this.dateValueCache.set(value, date);
+    return date;
   }
 
-  changeDateFilter(change: (value: string | string[]) => void, value: Date | null): void {
-    this.changeFilter(change, this.toDateParameter(value));
+  changeDateFilter(
+    change: (value: string | string[]) => void,
+    current: string | readonly string[] | null,
+    value: Date | null,
+  ): void {
+    const next = this.toDateParameter(value);
+    if (String(current ?? '') === next) return;
+    this.changeFilter(change, next);
   }
 
   private toDateParameter(value: Date | null): string {

@@ -123,11 +123,12 @@ describe('NotificationPreferencesCardComponent', () => {
   });
 
   it('clears a submodule when it is not available in the selected module', () => {
-    component.selectedModule.set('navigation.labels.quotes');
+    component.onFilterChange({ key: 'module', value: 'navigation.labels.quotes' });
+    expect(component.draftModule()).toBe('navigation.labels.quotes');
 
-    component.setArea('navigation.labels.finance');
+    component.onFilterChange({ key: 'area', value: 'navigation.labels.finance' });
 
-    expect(component.selectedModule()).toBeNull();
+    expect(component.draftModule()).toBeNull();
   });
 
   it('toggles the master switch and module switches', () => {

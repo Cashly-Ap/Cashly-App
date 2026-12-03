@@ -43,6 +43,7 @@ export interface LookupSelectionConfig {
   columns?: readonly LookupColumn[];
   detailColumns?: readonly LookupColumn[];
   filterDefinitions?: (sources: LookupFilterSources) => readonly LookupFilterDefinition[];
+  isItemDisabled?: (item: LookupItem, selected: readonly LookupItem[]) => boolean;
   onConfirm: (items: readonly LookupItem[]) => void;
   onCancel?: () => void;
 }
@@ -60,6 +61,7 @@ interface LookupSessionStart {
     columns?: readonly LookupColumn[];
     detailColumns?: readonly LookupColumn[];
     filterDefinitions?: (sources: LookupFilterSources) => readonly LookupFilterDefinition[];
+    isItemDisabled?: (item: LookupItem, selected: readonly LookupItem[]) => boolean;
     onConfirm: (items: readonly LookupItem[]) => void;
     onCancel?: () => void;
   };
@@ -104,6 +106,7 @@ export class LookupSessionService {
         columns: config.columns,
         detailColumns: config.detailColumns,
         filterDefinitions: config.filterDefinitions,
+        isItemDisabled: config.isItemDisabled,
         onConfirm,
         onCancel,
       },
@@ -174,6 +177,7 @@ export class LookupSessionService {
         cells: item.cells,
         details: item.details,
         loadDetails: item.loadDetails,
+        disabled: item.disabled,
         data: item.data,
         action: options.action
           ? () => ({
@@ -236,6 +240,16 @@ export class LookupSessionService {
             selectedIds: options.selection.selectedIds,
             confirmLabel: options.selection.confirmLabel,
             selectedLabel: options.selection.selectedLabel,
+            isDisabled: options.selection.isItemDisabled
+              ? (record, selected) => {
+                  const item = items().find((entry) => entry.id === record.id);
+                  if (!item) return false;
+                  const selectedItems = selected
+                    .map((entry) => items().find((itemEntry) => itemEntry.id === entry.id))
+                    .filter((entry): entry is LookupItem => !!entry);
+                  return options.selection!.isItemDisabled!(item, selectedItems);
+                }
+              : undefined,
             onConfirm: (selected) => {
               const selectedItems = selected
                 .map((record) => items().find((item) => item.id === record.id))

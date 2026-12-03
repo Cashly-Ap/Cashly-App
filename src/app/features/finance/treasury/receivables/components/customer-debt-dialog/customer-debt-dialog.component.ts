@@ -51,7 +51,6 @@ import { ReceivablesApplicationService } from '@features/finance/treasury/receiv
 import { CustomerInvoiceDebt } from '@features/finance/treasury/receivables/models/interfaces/customer-invoice-debt.interface';
 import { CustomerBalanceApiService } from '@features/partners/customers/services/api/customer-balance-api.service';
 import { BalanceTransactionResponse } from '@features/partners/customers/models/interfaces/balance-transaction.interface';
-import { PagedResponse } from '@shared/models/interfaces/paged-response.interface';
 import { MessageService } from 'primeng/api';
 import { InvoiceApiService } from '@features/sales/invoices/invoices/services/api/invoice-api.service';
 import { InvoiceDetails } from '@features/sales/invoices/invoices/models/interfaces/invoice-details.interface';
@@ -165,6 +164,9 @@ export class CustomerDebtDialogComponent {
   protected invoiceRows = signal(10);
   protected invoiceTotalRecords = signal(0);
 
+  protected readonly activeTab = signal<'invoices' | 'balance'>('invoices');
+  protected readonly balanceTabLoaded = signal(false);
+
   protected allInvoicesFullyBlocked = computed(
     () =>
       this.invoices().length > 0 && this.invoices().every((inv) => this.isInvoiceFullyBlocked(inv)),
@@ -188,7 +190,7 @@ export class CustomerDebtDialogComponent {
   protected balanceFirst = signal(0);
   protected balanceRows = signal(10);
   protected balanceTotalRecords = signal(0);
-  protected selectedBalanceFilter = signal<BalanceFilter>('ALL');
+  protected selectedBalanceFilters = signal<BalanceFilter[]>([]);
 
   protected readonly balanceFilterOptions: BalanceFilterOption[] = [
     { label: 'Créditos', value: 'CREDITS' },
@@ -224,10 +226,17 @@ export class CustomerDebtDialogComponent {
       const id = this.customerId();
       if (!isVisible) return;
       untracked(() => {
-        this.loadPaymentMethods();
         if (id) {
-          this.loadCustomerData(id);
-          this.loadBalanceData(id);
+          this.initialLoadComplete.set(false);
+          this.activeTab.set('invoices');
+          this.balanceTabLoaded.set(false);
+          this.invoiceFirst.set(0);
+          this.balanceFirst.set(0);
+          this.transactions.set([]);
+          this.balanceTotalRecords.set(0);
+          this.selectedBalanceFilters.set([]);
+          this.loadSummary(id);
+          this.loadInvoices(id, [], true);
         }
       });
     });
@@ -245,27 +254,28 @@ export class CustomerDebtDialogComponent {
   }
 
   refreshVisibleDetails(): void {
-    if (this.visible() && this.customerId()) {
-      this.loadCustomerData(this.customerId());
-      this.loadBalanceData(this.customerId());
+    const id = this.customerId();
+    if (!this.visible() || !id) return;
+    this.loadSummary(id);
+    this.loadInvoices(id, this.selectedStatusFilters());
+    if (this.balanceTabLoaded()) {
+      this.loadTransactionsForCurrentFilter();
     }
   }
 
-  openBalanceAction(action: 'refund' | 'advance', customerId: string): void {
-    this.balanceApi.getBalance(customerId).subscribe({
-      next: (response) => {
-        this.balance.set(response.totalBalance);
-        if (action === 'refund') this.onCreateRefund();
-        else this.onCreateAdvance();
-      },
-      error: () => {
-        this.messageService.add({
-          severity: 'error',
-          summary: 'Error',
-          detail: 'No se pudo cargar el saldo del cliente',
-        });
-      },
-    });
+  protected selectTab(tab: 'invoices' | 'balance'): void {
+    this.activeTab.set(tab);
+    if (tab === 'balance' && !this.balanceTabLoaded()) {
+      this.balanceTabLoaded.set(true);
+      this.loadTransactionsForCurrentFilter();
+    }
+  }
+
+  openBalanceAction(action: 'refund' | 'advance', currentBalance = 0): void {
+    this.balance.set(currentBalance);
+    this.ensurePaymentMethods();
+    if (action === 'refund') this.onCreateRefund();
+    else this.onCreateAdvance();
   }
 
   protected invoiceActions(invoice: CustomerInvoiceDebt): ListAction[] {
@@ -523,8 +533,8 @@ export class CustomerDebtDialogComponent {
     return type === 'INVOICES' || type === 'REFUND';
   }
 
-  protected onBalanceFilterChange(filter: BalanceFilter): void {
-    this.selectedBalanceFilter.set(filter);
+  protected onBalanceFilterChange(filters: BalanceFilter[] | null): void {
+    this.selectedBalanceFilters.set(filters ?? []);
     this.balanceFirst.set(0);
     this.loadTransactionsForCurrentFilter();
   }
@@ -536,6 +546,7 @@ export class CustomerDebtDialogComponent {
   }
 
   protected onCreateAdvance(): void {
+    this.ensurePaymentMethods();
     this.advanceForm.reset({
       amount: null,
       paymentMethodId: this.defaultPaymentMethod(),
@@ -652,6 +663,7 @@ export class CustomerDebtDialogComponent {
   }
 
   protected onCreateRefund(): void {
+    this.ensurePaymentMethods();
     const maxRefund = Math.max(
       this.balance() || this.service.currentCustomer()?.customerBalance || 0,
       0,
@@ -789,9 +801,15 @@ export class CustomerDebtDialogComponent {
     return this.paymentMethods()[0]?.value ?? null;
   }
 
-  private loadCustomerData(customerId: string): void {
-    this.service.loadCustomerDebt(customerId).subscribe();
-    this.loadInvoices(customerId, [], true);
+  private ensurePaymentMethods(): void {
+    if (this.paymentMethods().length > 0) return;
+    this.loadPaymentMethods();
+  }
+
+  private loadSummary(customerId: string): void {
+    this.service.loadCustomerDebt(customerId).subscribe({
+      next: () => this.balance.set(this.service.currentCustomer()?.customerBalance ?? 0),
+    });
   }
 
   private loadInvoicesForCurrentFilter(): void {
@@ -843,21 +861,6 @@ export class CustomerDebtDialogComponent {
     });
   }
 
-  private loadBalanceData(customerId: string): void {
-    this.loadingBalance.set(true);
-    this.balanceApi.getBalance(customerId).subscribe({
-      next: (response) => {
-        this.balance.set(response.totalBalance);
-        this.loadingBalance.set(false);
-      },
-      error: () => {
-        this.balance.set(0);
-        this.loadingBalance.set(false);
-      },
-    });
-    this.loadTransactionsForCurrentFilter();
-  }
-
   private loadTransactionsForCurrentFilter(): void {
     const customerId = this.customerId();
     if (!customerId) return;
@@ -865,28 +868,22 @@ export class CustomerDebtDialogComponent {
     this.loadingTransactions.set(true);
     const first = this.balanceFirst();
     const rows = this.balanceRows();
-    const filter = this.selectedBalanceFilter();
+    const filter = this.selectedBalanceFilters();
 
-    this.balanceApi.getTransactions(customerId, Math.floor(first / rows), rows).subscribe({
-      next: (response: PagedResponse<BalanceTransactionResponse>) => {
-        let filtered = response.content;
-
-        if (filter === 'CREDITS') {
-          filtered = filtered.filter((t) => this.isPositive(t.type));
-        } else if (filter === 'USES') {
-          filtered = filtered.filter((t) => this.isNegative(t.type));
-        }
-
-        this.transactions.set(filtered);
-        this.balanceTotalRecords.set(filter === 'ALL' ? response.totalElements : filtered.length);
-        this.loadingTransactions.set(false);
-      },
-      error: () => {
-        this.transactions.set([]);
-        this.balanceTotalRecords.set(0);
-        this.loadingTransactions.set(false);
-      },
-    });
+    this.balanceApi
+      .getTransactions(customerId, Math.floor(first / rows), rows, filter)
+      .subscribe({
+        next: (response) => {
+          this.transactions.set(response.content ?? []);
+          this.balanceTotalRecords.set(response.totalElements ?? 0);
+          this.loadingTransactions.set(false);
+        },
+        error: () => {
+          this.transactions.set([]);
+          this.balanceTotalRecords.set(0);
+          this.loadingTransactions.set(false);
+        },
+      });
   }
 
   private toDateParameter(value: Date): string {

@@ -238,20 +238,15 @@ export class ReceivablesPageComponent implements OnInit, OnDestroy {
     mode: 'all' | 'partial' | 'validation',
   ): void {
     this.selectedCustomer.set(customer);
-    this.service
-      .loadCustomerDebt(customer.customerId)
-      .pipe(takeUntil(this.destroy$))
-      .subscribe(() => {
-        if (mode === 'all') this.onCustomerDebtPayAll();
-        else if (mode === 'partial') this.onCustomerDebtPayPartial();
-        else this.onCustomerDebtPayWithValidation();
-      });
+    if (mode === 'all') this.onCustomerDebtPayAll();
+    else if (mode === 'partial') this.onCustomerDebtPayPartial();
+    else this.onCustomerDebtPayWithValidation();
   }
 
   private openBalanceAction(customer: CustomerDebtList, action: 'refund' | 'advance'): void {
     this.selectedCustomer.set(customer);
     this.customerDebtVisible.set(false);
-    this.debtDialog().openBalanceAction(action, customer.customerId);
+    this.debtDialog().openBalanceAction(action, customer.customerBalance);
   }
 
   onViewCustomerDebt(customer: CustomerDebtList): void {
@@ -276,30 +271,27 @@ export class ReceivablesPageComponent implements OnInit, OnDestroy {
   onCustomerDebtPayAll(): void {
     const customer = this.selectedCustomer();
     if (!customer) return;
-    const summary = this.service.currentCustomer();
     this.paymentFormMode.set('all');
     this.paymentCustomerName.set(customer.customerName);
-    this.paymentTotalDebt.set(summary?.totalDebt ?? 0);
+    this.paymentTotalDebt.set(customer.totalDebt);
     this.paymentFormVisible.set(true);
   }
 
   onCustomerDebtPayPartial(): void {
     const customer = this.selectedCustomer();
     if (!customer) return;
-    const summary = this.service.currentCustomer();
     this.paymentFormMode.set('partial');
     this.paymentCustomerName.set(customer.customerName);
-    this.paymentTotalDebt.set(summary?.totalDebt ?? 0);
+    this.paymentTotalDebt.set(customer.totalDebt);
     this.paymentFormVisible.set(true);
   }
 
   onCustomerDebtPayWithValidation(): void {
     const customer = this.selectedCustomer();
     if (!customer) return;
-    const summary = this.service.currentCustomer();
     this.paymentFormMode.set('validation');
     this.paymentCustomerName.set(customer.customerName);
-    this.paymentTotalDebt.set(summary?.totalDebt ?? 0);
+    this.paymentTotalDebt.set(customer.totalDebt);
     this.paymentFormVisible.set(true);
   }
 
@@ -328,7 +320,6 @@ export class ReceivablesPageComponent implements OnInit, OnDestroy {
             this.onClosePaymentFormDialog();
             this.service.customerDebtChange.next();
             this.debtDialog().refreshVisibleDetails();
-            this.loadCustomers();
           },
         });
     } else if (this.paymentFormMode() === 'all') {
@@ -343,7 +334,6 @@ export class ReceivablesPageComponent implements OnInit, OnDestroy {
             this.onClosePaymentFormDialog();
             this.service.customerDebtChange.next();
             this.debtDialog().refreshVisibleDetails();
-            this.loadCustomers();
           },
         });
     } else if (this.paymentFormMode() === 'partial') {
@@ -358,7 +348,6 @@ export class ReceivablesPageComponent implements OnInit, OnDestroy {
             this.onClosePaymentFormDialog();
             this.service.customerDebtChange.next();
             this.debtDialog().refreshVisibleDetails();
-            this.loadCustomers();
           },
         });
     } else if (this.paymentFormMode() === 'validation') {
@@ -380,7 +369,7 @@ export class ReceivablesPageComponent implements OnInit, OnDestroy {
         .subscribe({
           next: () => {
             this.onClosePaymentFormDialog();
-            this.loadCustomers();
+            this.debtDialog().refreshVisibleDetails();
           },
         });
     }

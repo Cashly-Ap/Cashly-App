@@ -275,6 +275,12 @@ export class OrderItemsTableComponent {
   }
 
   getItemTotalAvailable(item: OrderItemFormData): number {
+    const allocated = (item.warehouseAllocations ?? []).filter(
+      (allocation) => (allocation.allocated ?? 0) > 0,
+    );
+    if (allocated.length > 0) {
+      return allocated.reduce((sum, allocation) => sum + (allocation.available ?? 0), 0);
+    }
     return (item.stock ?? []).reduce((sum, s) => sum + (s.available ?? 0), 0);
   }
 

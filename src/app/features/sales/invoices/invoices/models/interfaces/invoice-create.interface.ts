@@ -10,8 +10,8 @@ export interface InvoiceLineCreate {
 export interface InvoiceCreate {
   customerId: string;
   issueDate?: string;
-  orderIds?: string[];
-  quoteIds?: string[];
+  orders?: string[];
+  quotes?: string[];
   paymentType: PaymentType;
   notes?: string;
   useBalance?: boolean;

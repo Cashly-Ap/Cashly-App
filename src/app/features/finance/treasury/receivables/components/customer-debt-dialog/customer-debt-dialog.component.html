@@ -8,7 +8,7 @@
   (visibleChange)="onVisibleChange($event)"
   styleClass="receivables-dialog"
 >
-  @if (!initialLoadComplete()) {
+  @if (!customer()) {
     <div class="flex justify-center items-center py-16">
       <div class="text-center">
         <i class="pi pi-spin pi-spinner text-4xl text-surface-900 dark:text-surface-100 mb-4"></i>
@@ -135,6 +135,45 @@
       </app-panel-card>
     </div>
 
+    <div class="flex gap-2 mb-4">
+      <button
+        type="button"
+        class="inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors"
+        [class.bg-surface-900]="activeTab() === 'invoices'"
+        [class.text-surface-0]="activeTab() === 'invoices'"
+        [class.shadow-sm]="activeTab() === 'invoices'"
+        [class.dark:bg-surface-100]="activeTab() === 'invoices'"
+        [class.dark:text-surface-900]="activeTab() === 'invoices'"
+        [class.text-surface-600]="activeTab() !== 'invoices'"
+        [class.hover:bg-surface-200]="activeTab() !== 'invoices'"
+        [class.dark:text-surface-300]="activeTab() !== 'invoices'"
+        [class.dark:hover:bg-surface-700]="activeTab() !== 'invoices'"
+        (click)="selectTab('invoices')"
+      >
+        <i class="pi pi-file"></i>
+        {{ 'finance.treasury.receivables.invoiceList' | translate }}
+      </button>
+      <button
+        type="button"
+        class="inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors"
+        [class.bg-surface-900]="activeTab() === 'balance'"
+        [class.text-surface-0]="activeTab() === 'balance'"
+        [class.shadow-sm]="activeTab() === 'balance'"
+        [class.dark:bg-surface-100]="activeTab() === 'balance'"
+        [class.dark:text-surface-900]="activeTab() === 'balance'"
+        [class.text-surface-600]="activeTab() !== 'balance'"
+        [class.hover:bg-surface-200]="activeTab() !== 'balance'"
+        [class.dark:text-surface-300]="activeTab() !== 'balance'"
+        [class.dark:hover:bg-surface-700]="activeTab() !== 'balance'"
+        (click)="selectTab('balance')"
+      >
+        <i class="pi pi-history"></i>
+        {{ 'finance.treasury.receivables.balanceMovements' | translate }}
+      </button>
+    </div>
+
+    <div [class.hidden]="activeTab() !== 'invoices'">
+    @defer (on idle) {
     <app-panel-card padding="p-5" extraClass="mb-6">
       <div class="flex flex-col gap-4 mb-4">
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
@@ -521,7 +560,13 @@
         }
       </div>
     </app-panel-card>
-
+    } @placeholder {
+      <div class="flex items-center justify-center py-16">
+        <i class="pi pi-spin pi-spinner text-3xl text-surface-400"></i>
+      </div>
+    }
+    </div>
+    @if (activeTab() === 'balance') {
     <app-panel-card padding="p-5">
       <div class="flex flex-col gap-4 mb-4">
         <div class="flex items-center justify-between">
@@ -569,16 +614,15 @@
           <label for="balance-filter" class="text-xs font-medium text-surface-500">{{
             'finance.treasury.receivables.movementType' | translate
           }}</label>
-          <p-select
-            inputId="balance-filter"
+          <app-multi-select
+            class="w-full"
             [options]="balanceFilterOptions | translateOptions"
-            [ngModel]="selectedBalanceFilter()"
-            (onChange)="onBalanceFilterChange($event.value)"
+            [ngModel]="selectedBalanceFilters()"
+            (ngModelChange)="onBalanceFilterChange($event)"
             optionLabel="label"
             optionValue="value"
             [placeholder]="'finance.treasury.paymentmethods.all' | translate"
-            appendTo="body"
-            styleClass="w-full"
+            [maxSelectedLabels]="2"
           />
         </div>
       </div>
@@ -790,6 +834,7 @@
         />
       </div>
     </app-panel-card>
+    }
   }
 
   <ng-template #modalFooter>
@@ -805,6 +850,7 @@
   </ng-template>
 </app-modal>
 
+@if (showRefundDialog()) {
 <app-balance-movement-dialog
   [visible]="showRefundDialog()"
   titleKey="finance.treasury.receivables.refundMoney"
@@ -820,7 +866,9 @@
   (visibleChange)="onRefundVisibleChange($event)"
   (submitted)="onRefundSubmitted($event)"
 />
+}
 
+@if (showAdvanceDialog()) {
 <app-balance-movement-dialog
   [visible]="showAdvanceDialog()"
   titleKey="finance.treasury.receivables.recordAdvance3"
@@ -836,6 +884,7 @@
   (visibleChange)="onAdvanceVisibleChange($event)"
   (submitted)="onAdvanceSubmitted($event)"
 />
+}
 
 @if (selectedInvoiceDetails(); as invoice) {
   <app-return-form-dialog

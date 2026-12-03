@@ -35,13 +35,14 @@
                 [outlined]="true"
                 (onClick)="toggleBulkMode()"
               />
-              @if (selectedCustomerId() && !bulkMode()) {
+              @if (!bulkMode()) {
                 <p-button
                   type="button"
                   [label]="'finance.billing.invoices.loadOrders' | translate"
                   icon="pi pi-shopping-cart"
                   severity="secondary"
                   [outlined]="true"
+                  [disabled]="!selectedCustomerId()"
                   (onClick)="openOrdersPicker()"
                 />
                 <p-button
@@ -50,6 +51,7 @@
                   icon="pi pi-file-edit"
                   severity="secondary"
                   [outlined]="true"
+                  [disabled]="!selectedCustomerId()"
                   (onClick)="openQuotesPicker()"
                 />
               }

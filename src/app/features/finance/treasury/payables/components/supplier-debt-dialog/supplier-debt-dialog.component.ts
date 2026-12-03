@@ -150,12 +150,11 @@ export class SupplierDebtDialogComponent {
   protected readonly currentBalance = signal<number>(0);
   protected readonly allBalanceTransactions = signal<SupplierBalanceTransactionResponse[]>([]);
   protected readonly loadingBalance = signal(false);
-  protected readonly balanceFilterType = signal<string>('ALL');
+  protected readonly balanceFilterTypes = signal<string[]>([]);
   protected readonly balanceFirst = signal(0);
   protected readonly balanceRows = signal(10);
 
   protected readonly balanceFilterOptions = [
-    { label: 'finance.treasury.paymentmethods.all', value: 'ALL' },
     { label: 'partners.suppliers.balanceAdvanced', value: 'ADVANCED' },
     { label: 'partners.suppliers.balanceReturns', value: 'RETURNS' },
     { label: 'partners.suppliers.balancePayments', value: 'PAYMENTS' },
@@ -165,21 +164,9 @@ export class SupplierDebtDialogComponent {
     { label: 'partners.suppliers.balanceDebitNote', value: 'DEBIT_NOTE' },
   ];
 
-  protected readonly filteredBalanceTransactions = computed(() => {
-    const filter = this.balanceFilterType();
-    return filter === 'ALL'
-      ? this.allBalanceTransactions()
-      : this.allBalanceTransactions().filter((transaction) => transaction.type === filter);
-  });
+  protected readonly balanceTotalRecords = signal(0);
 
-  protected readonly balanceTotalRecords = computed(
-    () => this.filteredBalanceTransactions().length,
-  );
-
-  protected readonly balanceTransactions = computed(() => {
-    const first = this.balanceFirst() * this.balanceRows();
-    return this.filteredBalanceTransactions().slice(first, first + this.balanceRows());
-  });
+  protected readonly balanceTransactions = computed(() => this.allBalanceTransactions());
 
   protected readonly advanceForm: FormGroup = this.fb.group({
     amount: [null, [Validators.required, Validators.min(0.01)]],
@@ -197,6 +184,9 @@ export class SupplierDebtDialogComponent {
   protected readonly purchaseRows = signal(10);
   protected readonly purchaseTotalRecords = signal(0);
 
+  protected readonly activeTab = signal<'purchases' | 'balance'>('purchases');
+  protected readonly balanceTabLoaded = signal(false);
+
   protected readonly statusFilterOptions: StatusFilterOption[] = [
     { label: 'finance.treasury.payables.statusConfirmed', value: 'CONFIRMED' },
     { label: 'finance.treasury.payables.statusPartiallyPaid', value: 'PARTIALLY_PAID' },
@@ -211,10 +201,17 @@ export class SupplierDebtDialogComponent {
       const id = this.supplierId();
       if (!isVisible) return;
       untracked(() => {
-        this.loadPaymentMethods();
         if (id) {
-          this.loadSupplierData(id);
-          this.loadBalanceData(id);
+          this.initialLoadComplete.set(false);
+          this.activeTab.set('purchases');
+          this.balanceTabLoaded.set(false);
+          this.purchaseFirst.set(0);
+          this.balanceFirst.set(0);
+          this.allBalanceTransactions.set([]);
+          this.balanceTotalRecords.set(0);
+          this.balanceFilterTypes.set([]);
+          this.loadSummary(id);
+          this.loadPurchases(id, [], true);
         }
       });
     });
@@ -232,10 +229,56 @@ export class SupplierDebtDialogComponent {
   }
 
   refreshVisibleDetails(): void {
-    if (this.visible() && this.supplierId()) {
-      this.loadSupplierData(this.supplierId());
-      this.loadBalanceData(this.supplierId());
+    const id = this.supplierId();
+    if (!this.visible() || !id) return;
+    this.loadSummary(id);
+    this.loadPurchases(id, this.selectedStatusFilters());
+    if (this.balanceTabLoaded()) {
+      this.loadTransactions();
     }
+  }
+
+  protected selectTab(tab: 'purchases' | 'balance'): void {
+    this.activeTab.set(tab);
+    if (tab === 'balance' && !this.balanceTabLoaded()) {
+      this.balanceTabLoaded.set(true);
+      this.loadTransactions();
+    }
+  }
+
+  openBalanceAction(action: 'advance' | 'refund', currentBalance = 0): void {
+    this.currentBalance.set(currentBalance);
+    this.ensurePaymentMethods();
+    if (action === 'advance') this.onCreateAdvance();
+    else this.onCreateRefund();
+  }
+
+  protected onCreateAdvance(): void {
+    this.ensurePaymentMethods();
+    this.advanceForm.reset({
+      amount: null,
+      paymentMethodId: this.defaultPaymentMethod(),
+      notes: '',
+    });
+    this.showAdvanceDialog.set(true);
+  }
+
+  protected onCreateRefund(): void {
+    this.ensurePaymentMethods();
+    const maxRefund = Math.max(this.currentBalance() || this.supplier()?.supplierBalance || 0, 0);
+    const amountControl = this.refundForm.get('amount');
+    amountControl?.setValidators([
+      Validators.required,
+      Validators.min(0.01),
+      Validators.max(maxRefund),
+    ]);
+    amountControl?.updateValueAndValidity();
+    this.refundForm.reset({
+      amount: maxRefund > 0 ? maxRefund : null,
+      paymentMethodId: this.defaultPaymentMethod(),
+      notes: '',
+    });
+    this.showRefundDialog.set(true);
   }
 
   protected purchaseActions(purchase: SupplierPurchaseDebt): ListAction[] {
@@ -343,37 +386,6 @@ export class SupplierDebtDialogComponent {
 
   protected isOverdue(purchase: SupplierPurchaseDebt): boolean {
     return isPurchaseOverdue(purchase, this.todayDate);
-  }
-
-  openBalanceAction(action: 'advance' | 'refund'): void {
-    if (action === 'advance') this.onCreateAdvance();
-    else this.onCreateRefund();
-  }
-
-  protected onCreateAdvance(): void {
-    this.advanceForm.reset({
-      amount: null,
-      paymentMethodId: this.defaultPaymentMethod(),
-      notes: '',
-    });
-    this.showAdvanceDialog.set(true);
-  }
-
-  protected onCreateRefund(): void {
-    const maxRefund = Math.max(this.currentBalance() || this.supplier()?.supplierBalance || 0, 0);
-    const amountControl = this.refundForm.get('amount');
-    amountControl?.setValidators([
-      Validators.required,
-      Validators.min(0.01),
-      Validators.max(maxRefund),
-    ]);
-    amountControl?.updateValueAndValidity();
-    this.refundForm.reset({
-      amount: maxRefund > 0 ? maxRefund : null,
-      paymentMethodId: this.defaultPaymentMethod(),
-      notes: '',
-    });
-    this.showRefundDialog.set(true);
   }
 
   protected onCancelAdvance(): void {
@@ -544,10 +556,20 @@ export class SupplierDebtDialogComponent {
   }
 
   private refreshAfterBalanceAction(): void {
-    this.service.loadSupplierDebt(this.supplierId()).subscribe();
-    this.loadBalanceData(this.supplierId());
+    this.refreshVisibleDetails();
     this.service.supplierDebtChange.next();
     this.balanceChanged.emit();
+  }
+
+  private ensurePaymentMethods(): void {
+    if (this.paymentMethods().length > 0) return;
+    this.loadPaymentMethods();
+  }
+
+  private loadSummary(supplierId: string): void {
+    this.service.loadSupplierDebt(supplierId).subscribe({
+      next: () => this.currentBalance.set(this.service.currentSupplier()?.supplierBalance ?? 0),
+    });
   }
 
   private loadPaymentMethods(): void {
@@ -569,14 +591,16 @@ export class SupplierDebtDialogComponent {
     return `$${Number(value).toFixed(2)}`;
   }
 
-  protected onBalanceFilterChange(filter: string): void {
-    this.balanceFilterType.set(filter);
+  protected onBalanceFilterChange(filters: string[] | null): void {
+    this.balanceFilterTypes.set(filters ?? []);
     this.balanceFirst.set(0);
+    this.loadTransactions();
   }
 
   protected onBalancePageChange(event: { first: number; rows: number }): void {
     this.balanceRows.set(event.rows ?? 10);
     this.balanceFirst.set(Math.floor((event.first ?? 0) / (event.rows ?? 10)));
+    this.loadTransactions();
   }
 
   protected getBalanceTypeLabel(type: string): string {
@@ -596,27 +620,28 @@ export class SupplierDebtDialogComponent {
     return ['ADVANCED', 'RETURNS', 'PAYMENTS', 'CREDIT_NOTE'].includes(type);
   }
 
-  private loadBalanceData(supplierId: string): void {
-    this.loadingBalance.set(true);
-    this.balanceApi.getBalance(supplierId).subscribe({
-      next: (balance) => this.currentBalance.set(balance.totalBalance),
-      error: () => this.currentBalance.set(0),
-    });
-    this.balanceApi.getTransactions(supplierId, 0, 1000).subscribe({
-      next: (response) => {
-        this.allBalanceTransactions.set(response.content ?? []);
-        this.loadingBalance.set(false);
-      },
-      error: () => {
-        this.allBalanceTransactions.set([]);
-        this.loadingBalance.set(false);
-      },
-    });
-  }
+  private loadTransactions(): void {
+    const supplierId = this.supplierId();
+    if (!supplierId) return;
 
-  private loadSupplierData(supplierId: string): void {
-    this.service.loadSupplierDebt(supplierId).subscribe();
-    this.loadPurchases(supplierId, [], true);
+    this.loadingBalance.set(true);
+    const first = this.balanceFirst();
+    const rows = this.balanceRows();
+
+    this.balanceApi
+      .getTransactions(supplierId, Math.floor(first / rows), rows, this.balanceFilterTypes())
+      .subscribe({
+        next: (response) => {
+          this.allBalanceTransactions.set(response.content ?? []);
+          this.balanceTotalRecords.set(response.totalElements ?? 0);
+          this.loadingBalance.set(false);
+        },
+        error: () => {
+          this.allBalanceTransactions.set([]);
+          this.balanceTotalRecords.set(0);
+          this.loadingBalance.set(false);
+        },
+      });
   }
 
   private loadPurchasesForCurrentFilter(): void {

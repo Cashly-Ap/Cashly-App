@@ -11,5 +11,6 @@ export interface CustomerList {
   type: CustomerType;
   active: boolean;
   paymentType?: CustomerPaymentType;
+  creditDays?: number;
   deletable: boolean;
 }

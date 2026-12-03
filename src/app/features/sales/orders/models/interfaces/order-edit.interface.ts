@@ -13,4 +13,5 @@ export interface OrderItemEdit {
 export interface OrderEdit {
   notes: string | null;
   lines: OrderItemEdit[];
+  quoteIds?: string[];
 }

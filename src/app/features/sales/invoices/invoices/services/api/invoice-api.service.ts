@@ -12,6 +12,7 @@ import { InvoiceUpdate } from '@features/sales/invoices/invoices/models/interfac
 import { InvoiceStatus } from '@features/sales/invoices/invoices/models/enums/invoice-status.enum';
 import { PaymentType } from '@features/sales/invoices/invoices/models/enums/payment-type.enum';
 import { PagedResponse } from '@shared/models/interfaces/paged-response.interface';
+import { LinkedDocument } from '@shared/models/interfaces/linked-document.interface';
 
 export interface InvoiceFilters {
   action?: DocumentListAction;
@@ -113,6 +114,8 @@ interface InvoiceDetailApiResponse {
   }[];
   returnedTotal: number;
   returnStatus: string | null;
+  hasLinkedOrders?: boolean;
+  hasLinkedQuotes?: boolean;
   linkedOrders?: { id: string; number: string }[];
   linkedQuotes?: { id: string; number: string }[];
   returns: {
@@ -238,6 +241,26 @@ export class InvoiceApiService {
       .pipe(map((r) => this.toInvoiceDetails(r)));
   }
 
+  getLinkedOrders(id: string, page = 0, size = 5): Observable<PagedResponse<LinkedDocument>> {
+    const params = new HttpParams()
+      .set('page', String(page))
+      .set('size', String(size))
+      .set('sort', 'createdAt,desc');
+    return this.http.get<PagedResponse<LinkedDocument>>(`${this.baseUrl}/${id}/linked-orders`, {
+      params,
+    });
+  }
+
+  getLinkedQuotes(id: string, page = 0, size = 5): Observable<PagedResponse<LinkedDocument>> {
+    const params = new HttpParams()
+      .set('page', String(page))
+      .set('size', String(size))
+      .set('sort', 'createdAt,desc');
+    return this.http.get<PagedResponse<LinkedDocument>>(`${this.baseUrl}/${id}/linked-quotes`, {
+      params,
+    });
+  }
+
   duplicate(id: string, customerId?: string): Observable<InvoiceDetails> {
     const body = customerId ? { customerId } : {};
     return this.http
@@ -306,6 +329,8 @@ export class InvoiceApiService {
       })),
       returnedTotal: r.returnedTotal ?? 0,
       returnStatus: r.returnStatus as 'PARTIAL' | 'FULL' | null,
+      hasLinkedOrders: r.hasLinkedOrders ?? false,
+      hasLinkedQuotes: r.hasLinkedQuotes ?? false,
       linkedOrders: (r.linkedOrders ?? []).map((document) => ({
         id: document.id,
         number: document.number,

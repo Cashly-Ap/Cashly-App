@@ -59,6 +59,7 @@ export interface LookupItem {
   cells?: Readonly<Record<string, string>>;
   details?: readonly Readonly<Record<string, LookupDetailValue>>[];
   loadDetails?: () => Observable<readonly Readonly<Record<string, LookupDetailValue>>[]>;
+  disabled?: boolean;
   data?: unknown;
 }
 

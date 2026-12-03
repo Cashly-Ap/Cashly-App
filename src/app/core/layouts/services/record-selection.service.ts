@@ -22,6 +22,7 @@ export interface RecordSelectionOptions {
   columns?: readonly LookupColumn[];
   detailColumns?: readonly LookupColumn[];
   filterDefinitions?: (sources: LookupFilterSources) => readonly LookupFilterDefinition[];
+  isItemDisabled?: (item: LookupItem, selected: readonly LookupItem[]) => boolean;
   onConfirm: (items: readonly LookupItem[]) => void;
   onCancel?: () => void;
 }
@@ -44,6 +45,7 @@ export class RecordSelectionService {
       columns: options.columns,
       detailColumns: options.detailColumns,
       filterDefinitions: options.filterDefinitions,
+      isItemDisabled: options.isItemDisabled,
       confirmLabel:
         options.confirmLabel ?? (options.multiple ? 'sales.orders.useSelected' : 'shared.accept'),
       selectedLabel: options.selectedLabel,

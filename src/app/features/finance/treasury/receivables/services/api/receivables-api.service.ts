@@ -19,7 +19,10 @@ import {
   PayCustomerDebtRequest,
   PayPartialDebtRequest,
 } from '@features/finance/treasury/receivables/models/interfaces/payment-request.interface';
-import { CreditStatusResponse } from '@features/finance/treasury/receivables/models/interfaces/credit-status.interface';
+import {
+  CreditStatusResponse,
+  CreditStatusSummary,
+} from '@features/finance/treasury/receivables/models/interfaces/credit-status.interface';
 
 export interface ReceivablesSearchParams {
   page?: number;
@@ -169,6 +172,14 @@ export class ReceivablesApiService {
   getCreditStatus(customerId: string): Observable<CreditStatusResponse> {
     return this.http.get<CreditStatusResponse>(
       `${environment.apiUrl}/customers/${customerId}/credit`,
+    );
+  }
+
+  getCreditSummary(customerId: string): Observable<CreditStatusSummary> {
+    const params = new HttpParams().set('fields', 'summary');
+    return this.http.get<CreditStatusSummary>(
+      `${environment.apiUrl}/customers/${customerId}/credit`,
+      { params },
     );
   }
 

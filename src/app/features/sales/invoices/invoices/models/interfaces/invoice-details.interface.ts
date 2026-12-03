@@ -73,6 +73,8 @@ export interface InvoiceDetails {
   returns: ReturnDetail[];
   linkedOrders?: LinkedInvoiceDocument[];
   linkedQuotes?: LinkedInvoiceDocument[];
+  hasLinkedOrders?: boolean;
+  hasLinkedQuotes?: boolean;
 }
 
 export interface ReturnDetail {

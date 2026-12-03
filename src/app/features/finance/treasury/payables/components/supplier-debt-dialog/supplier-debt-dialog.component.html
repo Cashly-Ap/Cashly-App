@@ -7,7 +7,7 @@
   appendTo="body"
   (visibleChange)="onVisibleChange($event)"
 >
-  @if (!initialLoadComplete()) {
+  @if (!supplier()) {
     <div class="flex items-center justify-center py-16">
       <div class="text-center">
         <i class="pi pi-spin pi-spinner mb-4 text-4xl text-surface-900 dark:text-surface-100"></i>
@@ -132,6 +132,45 @@
       </app-panel-card>
     </div>
 
+    <div class="mb-4 flex gap-2">
+      <button
+        type="button"
+        class="inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors"
+        [class.bg-surface-900]="activeTab() === 'purchases'"
+        [class.text-surface-0]="activeTab() === 'purchases'"
+        [class.shadow-sm]="activeTab() === 'purchases'"
+        [class.dark:bg-surface-100]="activeTab() === 'purchases'"
+        [class.dark:text-surface-900]="activeTab() === 'purchases'"
+        [class.text-surface-600]="activeTab() !== 'purchases'"
+        [class.hover:bg-surface-200]="activeTab() !== 'purchases'"
+        [class.dark:text-surface-300]="activeTab() !== 'purchases'"
+        [class.dark:hover:bg-surface-700]="activeTab() !== 'purchases'"
+        (click)="selectTab('purchases')"
+      >
+        <i class="pi pi-shopping-cart"></i>
+        {{ 'finance.treasury.payables.purchaseList' | translate }}
+      </button>
+      <button
+        type="button"
+        class="inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors"
+        [class.bg-surface-900]="activeTab() === 'balance'"
+        [class.text-surface-0]="activeTab() === 'balance'"
+        [class.shadow-sm]="activeTab() === 'balance'"
+        [class.dark:bg-surface-100]="activeTab() === 'balance'"
+        [class.dark:text-surface-900]="activeTab() === 'balance'"
+        [class.text-surface-600]="activeTab() !== 'balance'"
+        [class.hover:bg-surface-200]="activeTab() !== 'balance'"
+        [class.dark:text-surface-300]="activeTab() !== 'balance'"
+        [class.dark:hover:bg-surface-700]="activeTab() !== 'balance'"
+        (click)="selectTab('balance')"
+      >
+        <i class="pi pi-history"></i>
+        {{ 'finance.treasury.payables.balanceMovements' | translate }}
+      </button>
+    </div>
+
+    <div [class.hidden]="activeTab() !== 'purchases'">
+    @defer (on idle) {
     <app-panel-card padding="p-5" extraClass="mb-6">
       <div class="mb-4 flex flex-col gap-4">
         <div class="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
@@ -142,7 +181,7 @@
               <i class="pi pi-shopping-cart text-lg text-surface-700 dark:text-surface-300"></i>
             </div>
             <h3 class="text-lg font-semibold text-surface-900 dark:text-surface-0">
-              {{ 'finance.treasury.payables.purchases' | translate }}
+              {{ 'finance.treasury.payables.purchaseList' | translate }}
             </h3>
           </div>
           <div class="flex w-full gap-2 sm:w-auto">
@@ -278,11 +317,6 @@
               <th>
                 <div class="font-semibold">{{ 'finance.billing.invoices.status' | translate }}</div>
               </th>
-              <th>
-                <div class="font-semibold">
-                  {{ 'finance.treasury.payables.paymentType' | translate }}
-                </div>
-              </th>
               <th class="text-right">
                 <div class="font-semibold">{{ 'shared.total' | translate }}</div>
               </th>
@@ -332,17 +366,6 @@
                   [variant]="getStatusVariant(purchase.status)"
                 />
               </td>
-              <td>
-                <app-text-badge
-                  [label]="
-                    (purchase.paymentType === 'CASH'
-                      ? 'finance.treasury.payables.cash'
-                      : 'finance.treasury.payables.credit'
-                    ) | translate
-                  "
-                  [variant]="purchase.paymentType === 'CASH' ? 'success' : 'info'"
-                />
-              </td>
               <td class="text-right">
                 <span class="font-mono text-sm text-surface-900 dark:text-surface-0">
                   {{ purchase.total | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
@@ -368,7 +391,7 @@
           </ng-template>
           <ng-template pTemplate="emptymessage">
             <tr>
-              <td colspan="9" class="py-12">
+              <td colspan="8" class="py-12">
                 <div class="flex flex-col items-center gap-3">
                   <div
                     class="flex h-16 w-16 items-center justify-center rounded-full bg-surface-100 dark:bg-surface-700"
@@ -415,15 +438,6 @@
                     [label]="getStatusLabel(purchase.status) | translate"
                     [variant]="getStatusVariant(purchase.status)"
                   />
-                  <app-text-badge
-                    [label]="
-                      (purchase.paymentType === 'CASH'
-                        ? 'finance.treasury.payables.cash'
-                        : 'finance.treasury.payables.credit'
-                      ) | translate
-                    "
-                    [variant]="purchase.paymentType === 'CASH' ? 'success' : 'info'"
-                  />
                 </div>
               </div>
               <div
@@ -463,6 +477,13 @@
         />
       </div>
     </app-panel-card>
+    } @placeholder {
+      <div class="flex items-center justify-center py-16">
+        <i class="pi pi-spin pi-spinner text-3xl text-surface-400"></i>
+      </div>
+    }
+    </div>
+    @if (activeTab() === 'balance') {
     <app-panel-card padding="p-5">
       <div class="mb-4 flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
         <div class="flex items-center gap-3">
@@ -508,15 +529,15 @@
         <label for="balance-type-filter" class="text-xs font-medium text-surface-500">{{
           'partners.suppliers.movementType' | translate
         }}</label>
-        <p-select
-          inputId="balance-type-filter"
+        <app-multi-select
+          class="w-full"
           [options]="balanceFilterOptions | translateOptions"
-          [ngModel]="balanceFilterType()"
+          [ngModel]="balanceFilterTypes()"
           (ngModelChange)="onBalanceFilterChange($event)"
           optionLabel="label"
           optionValue="value"
-          appendTo="body"
-          styleClass="w-full"
+          [placeholder]="'finance.treasury.paymentmethods.all' | translate"
+          [maxSelectedLabels]="2"
         />
       </div>
 
@@ -643,8 +664,10 @@
         />
       </div>
     </app-panel-card>
+    }
   }
 </app-modal>
+@if (showAdvanceDialog()) {
 <app-balance-movement-dialog
   [visible]="showAdvanceDialog()"
   titleKey="finance.treasury.payables.recordAdvance3"
@@ -660,7 +683,9 @@
   (visibleChange)="onAdvanceVisibleChange($event)"
   (submitted)="onAdvanceSubmitted($event)"
 />
+}
 
+@if (showRefundDialog()) {
 <app-balance-movement-dialog
   [visible]="showRefundDialog()"
   titleKey="finance.treasury.payables.refundMoney"
@@ -676,3 +701,4 @@
   (visibleChange)="onRefundVisibleChange($event)"
   (submitted)="onRefundSubmitted($event)"
 />
+}

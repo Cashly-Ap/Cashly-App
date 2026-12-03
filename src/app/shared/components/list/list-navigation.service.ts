@@ -54,6 +54,7 @@ export interface ListNavigationSelection {
   selectedIds: readonly string[];
   confirmLabel?: string;
   selectedLabel?: string;
+  isDisabled?: (record: NavigationRecord, selected: readonly NavigationRecord[]) => boolean;
   onConfirm: (records: readonly NavigationRecord[]) => void;
   onCancel?: () => void;
 }
@@ -66,6 +67,7 @@ export interface NavigationRecord {
   cells?: Readonly<Record<string, string>>;
   details?: readonly Readonly<Record<string, string | number>>[];
   loadDetails?: () => Observable<readonly Readonly<Record<string, string | number>>[]>;
+  disabled?: boolean;
   data?: unknown;
   action: () => ListAction | undefined;
 }
@@ -172,6 +174,7 @@ export class ListNavigationService {
   available(record: NavigationRecord): boolean {
     const session = this.session();
     if (!session || session.loading()) return false;
+    if (record.disabled) return false;
     if (session.selection) return true;
     const action = record.action();
     return !action?.disabled && this.allowed(action, session.module);

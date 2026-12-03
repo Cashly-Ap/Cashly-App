@@ -1,4 +1,5 @@
 import { LanguageService } from '@core/i18n/language.service';
+import { ViewportService } from '@core/layouts/services/viewport.service';
 import { StatusVariant } from '@shared/models/status-variant';
 import {
   invoiceStatusVariant,
@@ -128,6 +129,7 @@ import { DateInputComponent } from '@shared/components/ui/selection/date-input/d
 export class InvoiceListPageComponent implements OnInit {
   private readonly deletion = inject(DeleteDialogService);
   readonly locale = inject(LanguageService).locale;
+  protected readonly viewport = inject(ViewportService);
 
   private readonly invoiceService = inject(InvoiceApplicationService);
   private readonly router = inject(Router);

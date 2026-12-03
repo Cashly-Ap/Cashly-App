@@ -23,6 +23,7 @@ import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { LanguageService } from '@core/i18n/language.service';
+import { ViewportService } from '@core/layouts/services/viewport.service';
 import { ButtonModule } from 'primeng/button';
 import { TableModule } from 'primeng/table';
 import { InputTextModule } from 'primeng/inputtext';
@@ -119,6 +120,7 @@ import { DateInputComponent } from '@shared/components/ui/selection/date-input/d
 })
 export class OrderListPageComponent implements OnInit {
   readonly locale = inject(LanguageService).locale;
+  protected readonly viewport = inject(ViewportService);
   private readonly deletion = inject(DeleteDialogService);
   private readonly orderService = inject(OrderApplicationService);
   private readonly orderPdfApi = inject(OrderPdfApiService);

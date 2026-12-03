@@ -52,6 +52,7 @@ interface PurchaseListApiResponse {
   supplierName: string;
   supplierRif: string;
   status: string;
+  paymentType?: string | null;
   subtotal: number;
   createdAt: string;
 }
@@ -130,6 +131,7 @@ export class PurchaseApiService {
       supplierName: r.supplierName,
       supplierRif: r.supplierRif,
       status: r.status as PurchaseStatus,
+      paymentType: r.paymentType ?? null,
       subtotal: r.subtotal,
       createdAt: r.createdAt,
     };

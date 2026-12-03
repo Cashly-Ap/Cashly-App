@@ -7,6 +7,11 @@ export interface WarehouseList {
   deletable: boolean;
 }
 
+export interface WarehouseOption {
+  id: string;
+  name: string;
+}
+
 export interface WarehouseStockItem {
   productId: string;
   productName: string;

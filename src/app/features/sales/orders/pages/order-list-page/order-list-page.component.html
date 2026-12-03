@@ -79,6 +79,7 @@
         />
       </app-panel-card>
     } @else {
+      @if (!viewport.isMobile()) {
       <app-list-container class="mt-4 hidden md:block">
         <div class="relative">
           @if (loading()) {
@@ -192,7 +193,9 @@
           }
         </div>
       </app-list-container>
+      }
 
+      @if (viewport.isMobile()) {
       <div class="md:hidden mt-6 relative">
         @if (loading()) {
           <div
@@ -262,15 +265,19 @@
           </div>
         }
       </div>
+      }
     }
   </div>
 </div>
+@if (cancelDialogVisible()) {
 <app-cancel-order-dialog
   [visible]="cancelDialogVisible()"
   [order]="orderToCancel()"
   (confirmed)="onCancelDialogConfirmed($event)"
   (cancelled)="onCancelDialogDismissed()"
 />
+}
+@if (invoiceDialogVisible()) {
 <app-convert-order-to-invoice-dialog
   [visible]="invoiceDialogVisible()"
   [orderId]="orderToInvoice()?.id ?? null"
@@ -281,10 +288,13 @@
   (confirmed)="onInvoiceDialogConfirmed($event)"
   (cancelled)="onInvoiceDialogDismissed()"
 />
+}
 
+@if (confirmOrderId()) {
 <app-confirm-order-dialog
   [visible]="!!confirmOrderId()"
   [orderId]="confirmOrderId()"
   (confirmed)="onOrderConfirmed($event)"
   (cancelled)="confirmOrderId.set(null)"
 />
+}

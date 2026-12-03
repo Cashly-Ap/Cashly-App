@@ -154,7 +154,7 @@ describe('CustomersFormPageComponent', () => {
     component.form.get('priceTypeId')?.setValue('pt-001');
     (component.form.get('addresses') as any).at(0).get('address')?.setValue('Av. Principal');
     component.warehouseAccess.set([
-      { id: '', customerId: '', warehouseId: 'wh-001', warehouseName: 'Almacén 1' },
+      { warehouseId: 'wh-001', warehouseName: 'Almacén 1' },
     ]);
 
     component.onSubmit();
@@ -179,7 +179,7 @@ describe('CustomersFormPageComponent', () => {
     component.form.get('priceTypeId')?.setValue('pt-001');
     (component.form.get('addresses') as any).at(0).get('address')?.setValue('Av. Principal');
     component.warehouseAccess.set([
-      { id: '', customerId: '', warehouseId: 'wh-001', warehouseName: 'Almacén 1' },
+      { warehouseId: 'wh-001', warehouseName: 'Almacén 1' },
     ]);
 
     component.onSubmit();

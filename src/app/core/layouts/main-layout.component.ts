@@ -33,7 +33,7 @@ import { Ripple } from 'primeng/ripple';
 import { AvatarModule } from 'primeng/avatar';
 import { Popover } from 'primeng/popover';
 import { DrawerModule, Drawer } from 'primeng/drawer';
-import { PanelMenuModule } from 'primeng/panelmenu';
+import { MobileNavMenuComponent } from '@core/layouts/components/mobile-nav-menu/mobile-nav-menu.component';
 import { MenuItem } from '@core/layouts/models';
 import { buildMenuItems } from '@core/layouts/config';
 import { AuthService } from '@features/platform/auth/services/application/auth-application.service';
@@ -90,7 +90,7 @@ export type ContentMaxWidth =
     PendingTabsDropdownComponent,
     NotificationBellComponent,
     DrawerModule,
-    PanelMenuModule,
+    MobileNavMenuComponent,
     ActionDialogHostComponent,
     GlobalDialogHostComponent,
     ReportActionHostComponent,
@@ -113,7 +113,7 @@ export class MainLayoutComponent implements OnInit, OnDestroy {
   @ViewChild('mobileDrawer') mobileDrawer!: Drawer;
 
   mobileMenuVisible = signal(false);
-  isMobile = signal(false);
+  isMobile = signal(typeof window !== 'undefined' ? window.innerWidth < 1280 : false);
 
   private authService = inject(AuthService);
   readonly notificationPreferences = inject(NotificationPreferencesService);
@@ -346,7 +346,7 @@ export class MainLayoutComponent implements OnInit, OnDestroy {
   }
 
   private checkScreenSize(): void {
-    this.isMobile.set(window.innerWidth < 1024);
+    this.isMobile.set(window.innerWidth < 1280);
   }
 
   private convertToMobileMenuItem(

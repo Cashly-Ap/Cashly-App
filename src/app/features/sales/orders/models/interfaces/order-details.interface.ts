@@ -38,6 +38,8 @@ export interface OrderDetails {
   totalAmount: number;
   invoiceId?: string | null;
   invoiceNumber?: string | null;
+  hasLinkedQuotes?: boolean;
+  hasLinkedInvoices?: boolean;
   creditLimit?: number;
   availableCredit?: number;
   items: OrderItemDetail[];

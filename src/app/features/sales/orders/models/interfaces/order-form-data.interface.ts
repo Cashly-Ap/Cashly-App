@@ -7,6 +7,7 @@ export interface OrderFormData {
   customerLegalName: string;
   notes: string;
   items: OrderItemFormData[];
+  quoteIds?: string[];
 }
 
 export interface OrderItemFormData {
