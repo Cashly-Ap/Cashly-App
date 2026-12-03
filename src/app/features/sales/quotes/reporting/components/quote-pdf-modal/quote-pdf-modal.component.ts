@@ -72,6 +72,7 @@ export class QuotePdfModalComponent {
 
   readonly dateFrom = signal<Date | null>(null);
   readonly dateTo = signal<Date | null>(null);
+  readonly status = signal<string | null>(null);
   readonly statuses = signal<string[]>([]);
   readonly productIds = signal<string[]>([]);
   readonly categoryIds = signal<string[]>([]);
@@ -85,6 +86,7 @@ export class QuotePdfModalComponent {
   });
 
   readonly statusOptions: SelectOption[] = [
+    { value: null, label: 'Todos los estados' },
     { value: 'DRAFT', label: 'Borrador' },
     { value: 'CONVERTED_TO_ORDER', label: 'Convertido a Pedido' },
     { value: 'CONVERTED_TO_INVOICE', label: 'Convertido a Factura' },
@@ -96,8 +98,12 @@ export class QuotePdfModalComponent {
     { value: 'DETAILED', label: 'Detallado' },
   ];
 
-  readonly productOptions = signal<SelectOption[]>([]);
-  readonly categoryOptions = signal<SelectOption[]>([]);
+  readonly productOptions = signal<SelectOption[]>([
+    { value: null, label: 'Todos los productos' },
+  ]);
+  readonly categoryOptions = signal<SelectOption[]>([
+    { value: null, label: 'Todas las categorías' },
+  ]);
 
   loadFilters(): void {
     if (this.filtersLoaded) {
@@ -115,7 +121,10 @@ export class QuotePdfModalComponent {
 
     this.productApi.getAllSimple().subscribe({
       next: (products) => {
-        this.productOptions.set(products.map((p) => ({ value: p.id, label: p.name })));
+        this.productOptions.set([
+          { value: null, label: 'Todos los productos' },
+          ...products.map((p) => ({ value: p.id, label: p.name })),
+        ]);
         done();
       },
       error: done,
@@ -123,9 +132,10 @@ export class QuotePdfModalComponent {
 
     this.categoryApi.getAll({ size: 1000 }).subscribe({
       next: (response) => {
-        this.categoryOptions.set(
-          (response.content ?? []).map((c) => ({ value: c.id, label: c.name })),
-        );
+        this.categoryOptions.set([
+          { value: null, label: 'Todas las categorías' },
+          ...(response.content ?? []).map((c) => ({ value: c.id, label: c.name })),
+        ]);
         done();
       },
       error: done,

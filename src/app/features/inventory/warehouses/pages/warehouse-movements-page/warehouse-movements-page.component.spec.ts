@@ -198,14 +198,14 @@ describe('WarehouseMovementsPageComponent', () => {
     expect(api.getOverview).toHaveBeenCalledTimes(1);
     expect(api.getOverview).toHaveBeenCalledWith({
       groupBy: 'PRODUCT',
-      warehouseId: undefined,
-      productId: undefined,
-      movementType: undefined,
+      warehouseIds: [],
+      productIds: [],
+      movementTypes: [],
       search: undefined,
       page: 0,
       size: 10,
     });
-    expect(component.warehouseId()).toBeNull();
+    expect((component.warehouseIds()[0] ?? null)).toBeNull();
     expect(component.warehouseName()).toBe('Todos los almacenes');
     expect(component.activeFilterCount()).toBe(0);
     expect(component.hasFilters()).toBe(false);
@@ -217,9 +217,9 @@ describe('WarehouseMovementsPageComponent', () => {
 
     expect(api.getOverview).toHaveBeenCalledTimes(1);
     expect(api.getOverview).toHaveBeenCalledWith(
-      expect.objectContaining({ groupBy: 'PRODUCT', warehouseId: undefined, page: 0 }),
+      expect.objectContaining({ groupBy: 'PRODUCT', warehouseIds: [], page: 0 }),
     );
-    expect(component.warehouseId()).toBeNull();
+    expect((component.warehouseIds()[0] ?? null)).toBeNull();
     expect(component.warehouseName()).toBe('Todos los almacenes');
   });
 
@@ -247,7 +247,7 @@ describe('WarehouseMovementsPageComponent', () => {
     fixture.detectChanges();
 
     expect(api.getOverview).toHaveBeenCalledWith(
-      expect.objectContaining({ warehouseId: 'wh-2', page: 0 }),
+      expect.objectContaining({ warehouseIds: ['wh-2'], page: 0 }),
     );
     expect(component.warehouseName()).toBe('Norte');
   });
@@ -318,16 +318,16 @@ describe('WarehouseMovementsPageComponent', () => {
     fixture.detectChanges();
 
     component.onSearchChange(' M-01 ');
-    component.onProductChange('p1');
-    component.onWarehouseChange('wh-2');
-    component.onMovementTypeChange('EXIT');
+    component.onProductChange(['p1']);
+    component.onWarehouseChange(['wh-2']);
+    component.onMovementTypeChange(['EXIT']);
     component.onGroupByChange('NONE');
 
     expect(api.getOverview).toHaveBeenLastCalledWith({
       groupBy: 'NONE',
-      warehouseId: 'wh-2',
-      productId: 'p1',
-      movementType: 'EXIT',
+      warehouseIds: ['wh-2'],
+      productIds: ['p1'],
+      movementTypes: ['EXIT'],
       search: 'M-01',
       page: 0,
       size: 10,
@@ -339,20 +339,20 @@ describe('WarehouseMovementsPageComponent', () => {
   it('removes the movement type filter when the selection is cleared', () => {
     fixture.detectChanges();
 
-    component.onMovementTypeChange('EXIT');
+    component.onMovementTypeChange(['EXIT']);
     component.onMovementTypeChange(null);
 
-    expect(component.movementType()).toBe('');
+    expect((component.movementTypes()[0] ?? '')).toBe('');
     expect(api.getOverview).toHaveBeenLastCalledWith(
-      expect.objectContaining({ movementType: undefined }),
+      expect.objectContaining({ movementTypes: [] }),
     );
   });
 
   it('clears every filter, restores PRODUCT grouping and removes the warehouse query', () => {
     fixture.detectChanges();
-    component.onProductChange('p1');
-    component.onWarehouseChange('wh-2');
-    component.onMovementTypeChange('EXIT');
+    component.onProductChange(['p1']);
+    component.onWarehouseChange(['wh-2']);
+    component.onMovementTypeChange(['EXIT']);
     component.onSearchChange('M-01');
     component.onGroupByChange('NONE');
     expect(component.hasFilters()).toBe(true);
@@ -361,16 +361,16 @@ describe('WarehouseMovementsPageComponent', () => {
 
     expect(api.getOverview).toHaveBeenLastCalledWith({
       groupBy: 'PRODUCT',
-      warehouseId: undefined,
-      productId: undefined,
-      movementType: undefined,
+      warehouseIds: [],
+      productIds: [],
+      movementTypes: [],
       search: undefined,
       page: 0,
       size: 10,
     });
-    expect(component.warehouseId()).toBeNull();
-    expect(component.productId()).toBeNull();
-    expect(component.movementType()).toBe('');
+    expect((component.warehouseIds()[0] ?? null)).toBeNull();
+    expect((component.productIds()[0] ?? null)).toBeNull();
+    expect((component.movementTypes()[0] ?? '')).toBe('');
     expect(component.search()).toBe('');
     expect(component.groupBy()).toBe('PRODUCT');
     expect(component.activeFilterCount()).toBe(0);
@@ -388,14 +388,14 @@ describe('WarehouseMovementsPageComponent', () => {
   it('drops the warehouse filter when the optional query parameter disappears', () => {
     params.next(convertToParamMap({ warehouseId: 'wh-2' }));
     fixture.detectChanges();
-    expect(component.warehouseId()).toBe('wh-2');
+    expect((component.warehouseIds()[0] ?? null)).toBe('wh-2');
 
     params.next(convertToParamMap({}));
     fixture.detectChanges();
 
-    expect(component.warehouseId()).toBeNull();
+    expect((component.warehouseIds()[0] ?? null)).toBeNull();
     expect(api.getOverview).toHaveBeenLastCalledWith(
-      expect.objectContaining({ warehouseId: undefined, page: 0 }),
+      expect.objectContaining({ warehouseIds: [], page: 0 }),
     );
   });
 
@@ -464,7 +464,7 @@ describe('WarehouseMovementsPageComponent', () => {
     api.getOverview.mockReturnValueOnce(pending).mockReturnValue(of(overview()));
     fixture.detectChanges();
 
-    component.onProductChange('p1');
+    component.onProductChange(['p1']);
     const stale = overview();
     stale.summary.netQuantity = 999;
     pending.next(stale);

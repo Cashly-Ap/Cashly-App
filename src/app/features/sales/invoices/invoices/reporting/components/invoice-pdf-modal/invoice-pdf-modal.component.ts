@@ -63,6 +63,7 @@ export class InvoicePdfModalComponent {
 
   readonly dateFrom = signal<Date | null>(null);
   readonly dateTo = signal<Date | null>(null);
+  readonly status = signal<string | null>(null);
   readonly statuses = signal<string[]>([]);
   readonly productIds = signal<string[]>([]);
   readonly categoryIds = signal<string[]>([]);
@@ -76,6 +77,7 @@ export class InvoicePdfModalComponent {
   });
 
   readonly statusOptions: SelectOption[] = [
+    { value: null, label: 'Todos los estados' },
     { value: 'DRAFT', label: 'Borrador' },
     { value: 'PENDING_PAYMENT', label: 'Pendiente de Pago' },
     { value: 'PARTIALLY_PAID', label: 'Parcialmente Pagada' },
@@ -88,8 +90,12 @@ export class InvoicePdfModalComponent {
     { value: 'DETAILED', label: 'Detallado' },
   ];
 
-  readonly productOptions = signal<SelectOption[]>([]);
-  readonly categoryOptions = signal<SelectOption[]>([]);
+  readonly productOptions = signal<SelectOption[]>([
+    { value: null, label: 'Todos los productos' },
+  ]);
+  readonly categoryOptions = signal<SelectOption[]>([
+    { value: null, label: 'Todas las categorías' },
+  ]);
 
   loadFilters(): void {
     if (this.filtersLoaded) {
@@ -107,7 +113,10 @@ export class InvoicePdfModalComponent {
 
     this.productApi.getAllSimple().subscribe({
       next: (products) => {
-        this.productOptions.set(products.map((p) => ({ value: p.id, label: p.name })));
+        this.productOptions.set([
+          { value: null, label: 'Todos los productos' },
+          ...products.map((p) => ({ value: p.id, label: p.name })),
+        ]);
         done();
       },
       error: done,
@@ -115,9 +124,10 @@ export class InvoicePdfModalComponent {
 
     this.categoryApi.getAll({ size: 1000 }).subscribe({
       next: (response) => {
-        this.categoryOptions.set(
-          (response.content ?? []).map((c) => ({ value: c.id, label: c.name })),
-        );
+        this.categoryOptions.set([
+          { value: null, label: 'Todas las categorías' },
+          ...(response.content ?? []).map((c) => ({ value: c.id, label: c.name })),
+        ]);
         done();
       },
       error: done,

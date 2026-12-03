@@ -141,6 +141,9 @@ export class WarehouseMovementsPageComponent implements OnInit {
   readonly productIds = signal<string[]>([]);
   readonly categoryIds = signal<string[]>([]);
   readonly movementTypes = signal<MovementType[]>([]);
+  readonly warehouseId = computed(() => this.warehouseIds()[0] ?? null);
+  readonly productId = computed(() => this.productIds()[0] ?? null);
+  readonly movementType = computed(() => this.movementTypes()[0] ?? '');
   readonly search = signal('');
   readonly warehouses = signal<MovementOption[]>([]);
   readonly products = signal<MovementProductOption[]>([]);

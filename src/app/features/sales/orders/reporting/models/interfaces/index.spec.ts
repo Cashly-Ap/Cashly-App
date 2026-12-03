@@ -16,7 +16,7 @@ describe('OrdersPdfFilters interface', () => {
     };
 
     expect(filters.customerId).toBe('c1');
-    expect(filters.statuses).toBe('DRAFT');
+    expect(filters.statuses).toEqual(['DRAFT']);
     expect(filters.fromDate).toBe('2025-01-01');
     expect(filters.toDate).toBe('2025-01-31');
     expect(filters.createdBy).toBe('user-001');

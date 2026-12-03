@@ -191,7 +191,7 @@ describe('InvoicePdfModalComponent - with data', () => {
   it('should emit onGeneratePdf with formatted dates on generatePdf', () => {
     component.dateFrom.set(new Date('2025-01-15'));
     component.dateTo.set(new Date('2025-12-31'));
-    component.status.set('PAID');
+    component.statuses.set(['PAID']);
     component.productIds.set(['prod-1']);
     component.categoryIds.set(['cat-1']);
     component.mode.set('DETAILED');
@@ -201,7 +201,7 @@ describe('InvoicePdfModalComponent - with data', () => {
     expect(hostComponent.onGeneratePdf).toHaveBeenCalledWith({
       dateFrom: '2025-01-15',
       dateTo: '2025-12-31',
-      status: 'PAID',
+      statuses: ['PAID'],
       productIds: ['prod-1'],
       categoryIds: ['cat-1'],
       mode: 'DETAILED',

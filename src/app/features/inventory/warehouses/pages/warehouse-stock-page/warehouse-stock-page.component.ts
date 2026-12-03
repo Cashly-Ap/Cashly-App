@@ -102,6 +102,8 @@ export class WarehouseStockPageComponent implements OnInit {
 
   readonly warehouseIds = signal<string[]>([]);
   readonly categoryIds = signal<string[]>([]);
+  readonly warehouseId = computed(() => this.warehouseIds()[0] ?? null);
+  readonly categoryId = computed(() => this.categoryIds()[0] ?? null);
   readonly productIds = signal<string[]>([]);
   readonly warehouses = signal<{ id: string; name: string }[]>([]);
   readonly categories = signal<{ id: string; name: string }[]>([]);
