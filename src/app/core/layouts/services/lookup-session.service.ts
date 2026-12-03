@@ -71,7 +71,7 @@ interface LookupSessionStart {
 export class LookupSessionService {
   private readonly injector = inject(Injector);
   private readonly navigation = inject(ListNavigationService);
-  private readonly messages = inject(MessageService);
+  private readonly messages = inject(MessageService, { optional: true });
   private readonly registry = inject(LookupDefinitionRegistry);
 
   open(config: LookupSessionConfig): void {
@@ -211,7 +211,7 @@ export class LookupSessionService {
           items.set([]);
           total.set(0);
           loading.set(false);
-          this.messages.add({
+          this.messages?.add({
             severity: 'error',
             summary: label,
             detail: 'No se pudieron cargar los registros. Intente buscar de nuevo.',

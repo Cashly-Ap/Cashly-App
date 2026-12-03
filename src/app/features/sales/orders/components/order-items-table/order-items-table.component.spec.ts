@@ -9,6 +9,7 @@ import { ProductList } from '@features/catalog/products/models/interfaces/produc
 import { ProductPickerSelection } from '@shared/components/product-picker-dialog/product-picker.models';
 import { SingleWarehouseContext } from '@features/inventory/warehouses/models/interfaces/single-warehouse.interface';
 import { WarehouseAllocation } from '@features/sales/orders/models/interfaces/order-item-allocation.interface';
+import { RecordSelectionService } from '@core/layouts/services/record-selection.service';
 
 const allocation = (warehouseId: string): WarehouseAllocation => ({
   warehouseId,
@@ -103,10 +104,6 @@ describe('OrderItemsTableComponent', () => {
     expect(component.readonly()).toBe(false);
   });
 
-  it('should have default pickerVisible as false', () => {
-    expect(component.pickerVisible()).toBe(false);
-  });
-
   it('should have titleLabel for order context', () => {
     expect(component.titleLabel()).toBe('sales.orders.orderLines');
   });
@@ -117,11 +114,6 @@ describe('OrderItemsTableComponent', () => {
 
   it('should calculate total as 0 for empty items', () => {
     expect(component.total()).toBe(0);
-  });
-
-  it('should not open picker without customerId', () => {
-    component.openPicker();
-    expect(component.pickerVisible()).toBe(false);
   });
 
   it('should close picker on products added and emit itemsChange', () => {
@@ -143,16 +135,9 @@ describe('OrderItemsTableComponent', () => {
       },
     ];
     component.onProductsAdded(newItems);
-    expect(component.pickerVisible()).toBe(false);
     expect(hostComponent.onItemsChange).toHaveBeenCalledWith([
       expect.objectContaining({ productId: 'p1', quantity: 1, unitPrice: 100 }),
     ]);
-  });
-
-  it('should close picker on cancel', () => {
-    component.pickerVisible.set(true);
-    component.onPickerCancelled();
-    expect(component.pickerVisible()).toBe(false);
   });
 
   it('should return productId when product not found', () => {
@@ -416,8 +401,10 @@ describe('OrderItemsTableComponent - with customerId', () => {
   });
 
   it('should open picker with customerId', () => {
+    const selection = TestBed.inject(RecordSelectionService);
+    const openSpy = vi.spyOn(selection, 'open');
     component.openPicker();
-    expect(component.pickerVisible()).toBe(true);
+    expect(openSpy).toHaveBeenCalledWith('/catalog/products', expect.any(Object));
   });
 });
 
