@@ -25,7 +25,11 @@ import {
   ListNavigationSession,
   NavigationRecord,
 } from '@shared/components/list/list-navigation.service';
-import { LocalizedDatePipe } from '@core/i18n/localized-format.pipe';
+import {
+  LocalizedCurrencyPipe,
+  LocalizedDatePipe,
+  LocalizedNumberPipe,
+} from '@core/i18n/localized-format.pipe';
 
 import { ListFilterComponent } from '@shared/components/list/list-filter/list-filter.component';
 import { CancelButtonComponent } from '@shared/components/ui/cancel-button/cancel-button.component';
@@ -70,6 +74,8 @@ const STATUS_LABEL_KEYS: Record<string, string> = {
     DateInputComponent,
     MultiSelectComponent,
     LocalizedDatePipe,
+    LocalizedNumberPipe,
+    LocalizedCurrencyPipe,
   ],
   templateUrl: './list-navigation-picker.component.html',
 })
@@ -80,7 +86,13 @@ export class ListNavigationPickerComponent {
   readonly search = signal('');
   readonly accepting = signal(false);
   readonly columns = computed(() => this.navigation.session()?.columns?.() ?? null);
-  readonly columnCount = computed(() => (this.columns()?.length ?? 2) + 1);
+  readonly detailColumns = computed(() => this.navigation.session()?.detailColumns?.() ?? null);
+  readonly columnCount = computed(() => (this.columns()?.length ?? 2) + 2);
+  readonly expandedIds = signal<readonly string[]>([]);
+  readonly loadedDetails = signal<
+    Record<string, readonly Readonly<Record<string, string | number>>[]>
+  >({});
+  readonly loadingDetailsIds = signal<readonly string[]>([]);
   readonly activeFilterCount = computed(
     () =>
       (this.navigation.session()?.filters?.() ?? []).filter((filter) =>
@@ -172,6 +184,69 @@ export class ListNavigationPickerComponent {
     return record.cells?.[key];
   }
 
+  isExpanded(record: NavigationRecord): boolean {
+    return this.expandedIds().includes(this.recordId(record));
+  }
+
+  canExpand(record: NavigationRecord): boolean {
+    return !!record.details?.length || !!record.loadDetails;
+  }
+
+  isDetailsLoading(record: NavigationRecord): boolean {
+    return this.loadingDetailsIds().includes(this.recordId(record));
+  }
+
+  detailsFor(record: NavigationRecord): readonly Readonly<Record<string, string | number>>[] {
+    return this.loadedDetails()[this.recordId(record)] ?? record.details ?? [];
+  }
+
+  toggleDetails(record: NavigationRecord): void {
+    if (!this.canExpand(record)) return;
+    const id = this.recordId(record);
+    if (this.isExpanded(record)) {
+      this.expandedIds.update((ids) => ids.filter((current) => current !== id));
+      return;
+    }
+
+    this.expandedIds.update((ids) => [...ids, id]);
+    if (this.detailsFor(record).length > 0 || !record.loadDetails) return;
+    if (this.isDetailsLoading(record)) return;
+
+    this.loadingDetailsIds.update((ids) => [...ids, id]);
+    record.loadDetails().subscribe({
+      next: (details) => {
+        this.loadedDetails.update((current) => ({ ...current, [id]: details }));
+      },
+      error: () => {
+        this.loadingDetailsIds.update((ids) => ids.filter((current) => current !== id));
+        this.expandedIds.update((ids) => ids.filter((current) => current !== id));
+      },
+      complete: () => {
+        this.loadingDetailsIds.update((ids) => ids.filter((current) => current !== id));
+      },
+    });
+  }
+
+  detailValue(
+    row: Readonly<Record<string, string | number>>,
+    key: string,
+  ): string | number | undefined {
+    return row[key];
+  }
+
+  detailNumber(row: Readonly<Record<string, string | number>>, key: string): number {
+    const value = row[key];
+    return typeof value === 'number' ? value : Number(value) || 0;
+  }
+
+  detailClass(column: ListNavigationColumn): string {
+    const base = 'px-3 py-2 align-middle';
+    const align = column.alignRight ? ' text-right' : '';
+    if (column.emphasis) return `${base}${align} font-medium text-surface-900 dark:text-surface-0`;
+    if (column.mono) return `${base}${align} font-mono text-xs`;
+    return `${base}${align} text-surface-600 dark:text-surface-300`;
+  }
+
   translateCell(value: string | undefined): string {
     if (value === undefined || value === '') return '—';
     return this.displayDescription(value);
@@ -217,10 +292,14 @@ export class ListNavigationPickerComponent {
   onDialogShow(): void {
     this.search.set('');
     this.selection.set(null);
+    this.expandedIds.set([]);
+    this.loadedDetails.set({});
+    this.loadingDetailsIds.set([]);
   }
 
   changeFilter(change: (value: string | string[]) => void, value: string | string[]): void {
     this.selection.set(null);
+    this.expandedIds.set([]);
     change(value);
   }
 
@@ -257,11 +336,13 @@ export class ListNavigationPickerComponent {
     const session = this.navigation.session();
     if (!session || session.loading()) return;
     this.selection.set(null);
+    this.expandedIds.set([]);
     session.paginate({ first: event.first ?? 0, rows: event.rows ?? session.rows() });
   }
 
   onSearch(value: string): void {
     this.selection.set(null);
+    this.expandedIds.set([]);
     this.search.set(value);
     this.navigation.session()?.search(value);
   }

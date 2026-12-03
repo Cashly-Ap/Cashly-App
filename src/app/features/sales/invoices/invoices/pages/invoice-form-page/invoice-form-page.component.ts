@@ -45,16 +45,32 @@ import {
   invoiceErrorDetail,
 } from '@features/sales/invoices/invoices/messages/error-messages';
 import { ReceivablesApiService } from '@features/finance/treasury/receivables/services/api/receivables-api.service';
-import { CreditStatusResponse } from '@features/finance/treasury/receivables/models/interfaces/credit-status.interface';
-import { CustomerBalanceApiService } from '@features/partners/customers/services/api/customer-balance-api.service';
-import { CustomerApiService } from '@features/partners/customers/services/api/customer-api.service';
+import { CreditStatusSummary } from '@features/finance/treasury/receivables/models/interfaces/credit-status.interface';
 import { SingleWarehouseResolverService } from '@features/inventory/warehouses/services/application/single-warehouse-resolver.service';
 import { SingleWarehouseContext } from '@features/inventory/warehouses/models/interfaces/single-warehouse.interface';
-import { forkJoin } from 'rxjs';
+import { catchError, forkJoin, map, Observable, of, tap } from 'rxjs';
 import {
-  InvoiceSourcePickerDialogComponent,
+  LookupItem,
+  LookupQuery,
+  LookupResult,
+} from '@core/layouts/models/lookup-definition.model';
+import { OrderApiService } from '@features/sales/orders/services/api/order-api.service';
+import { QuoteApiService } from '@features/sales/quotes/services/api/quote-api.service';
+import { OrderList } from '@features/sales/orders/models/interfaces/order-list.interface';
+import { QuoteList } from '@features/sales/quotes/models/interfaces/quote-list.interface';
+import {
   InvoiceSourceSelection,
-} from '@features/sales/invoices/invoices/components/invoice-source-picker-dialog/invoice-source-picker-dialog.component';
+  orderItemsToForm,
+  orderLinesToForm,
+  orderLinesToLookupRows,
+  orderToLookupItem,
+  quoteItemsToForm,
+  quoteLinesToForm,
+  quoteLinesToLookupRows,
+  quoteToLookupItem,
+  SOURCE_DOCUMENT_COLUMNS,
+  SOURCE_LINE_COLUMNS,
+} from '@features/sales/invoices/invoices/models/invoice-source-lookup.mapper';
 import { InvoiceCreate } from '@features/sales/invoices/invoices/models/interfaces/invoice-create.interface';
 
 import { PanelCardComponent } from '@shared/components/ui/panel-card/panel-card.component';
@@ -80,7 +96,6 @@ import { DateInputComponent } from '@shared/components/ui/selection/date-input/d
     FormHeaderComponent,
     FormActionsComponent,
     OrderItemsTableComponent,
-    InvoiceSourcePickerDialogComponent,
   ],
   templateUrl: './invoice-form-page.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -96,11 +111,13 @@ export class InvoiceFormPageComponent implements OnInit, OnDestroy {
   private readonly messageService = inject(MessageService);
   private readonly pendingTabsService = inject(PendingTabsService);
   private readonly receivablesApi = inject(ReceivablesApiService);
-  private readonly balanceApi = inject(CustomerBalanceApiService);
-  private readonly customerApi = inject(CustomerApiService);
   private readonly singleWarehouseResolver = inject(SingleWarehouseResolverService);
   private readonly translations = inject(TranslationService);
   private readonly selection = inject(RecordSelectionService);
+  private readonly orderApi = inject(OrderApiService);
+  private readonly quoteApi = inject(QuoteApiService);
+  private readonly orderFormItemsCache = new Map<string, OrderItemFormData[]>();
+  private readonly quoteFormItemsCache = new Map<string, OrderItemFormData[]>();
 
   private autoSaveTimer: ReturnType<typeof setTimeout> | null = null;
   private isSubmitted = false;
@@ -111,7 +128,6 @@ export class InvoiceFormPageComponent implements OnInit, OnDestroy {
   readonly isSubmitting = signal<boolean>(false);
   readonly selectedCustomer = signal<CustomerList | null>(null);
   readonly selectedCustomerLabel = signal<{ alias: string; legalName: string } | null>(null);
-  readonly sourcePickerVisible = signal(false);
   readonly bulkMode = signal(false);
   readonly bulkCreationStarted = signal(false);
   readonly selectedCustomers = signal<CustomerList[]>([]);
@@ -124,9 +140,8 @@ export class InvoiceFormPageComponent implements OnInit, OnDestroy {
   readonly singleWarehouse = signal<SingleWarehouseContext | null>(null);
   readonly submitTooltip = signal('');
 
-  readonly creditStatus = signal<CreditStatusResponse | null>(null);
-  readonly creditStatusByCustomer = signal<Record<string, CreditStatusResponse>>({});
-  readonly customerBalance = signal(0);
+  readonly creditStatus = signal<CreditStatusSummary | null>(null);
+  readonly creditStatusByCustomer = signal<Record<string, CreditStatusSummary>>({});
   readonly customerCreditDays = signal<number | null>(null);
   readonly creditDaysByCustomer = signal<Record<string, number>>({});
   readonly dueDate = signal<Date | null>(null);
@@ -161,7 +176,7 @@ export class InvoiceFormPageComponent implements OnInit, OnDestroy {
     return this.buildCreditWarning(status, total);
   }
 
-  private buildCreditWarning(status: CreditStatusResponse, total: number) {
+  private buildCreditWarning(status: CreditStatusSummary, total: number) {
     return {
       hasOverdue: status.hasOverdue,
       canCreateCreditInvoice: status.canCreateCreditInvoice,
@@ -172,7 +187,7 @@ export class InvoiceFormPageComponent implements OnInit, OnDestroy {
     };
   }
 
-  private buildCreditWarningMessage(status: CreditStatusResponse, total: number): string {
+  private buildCreditWarningMessage(status: CreditStatusSummary, total: number): string {
     if (total <= status.availableCredit) return '';
     const deficit = total - status.availableCredit;
     return this.translations.t('finance.billing.invoices.theTotalExceedsTheAvailableCreditBy', {
@@ -244,11 +259,6 @@ export class InvoiceFormPageComponent implements OnInit, OnDestroy {
       this.isCreditPayment.set(paymentType === PaymentType.CREDIT);
       this.recalculateDueDate();
       this.recalculateAllCustomerDueDates();
-      const customerId = this.selectedCustomerId();
-      if (customerId) {
-        this.loadCreditStatus(customerId);
-        if (paymentType === PaymentType.CASH) this.loadCustomerBalance(customerId);
-      }
     });
   }
 
@@ -269,6 +279,8 @@ export class InvoiceFormPageComponent implements OnInit, OnDestroy {
       customerId: this.form.value.customerId ?? '',
       customerAlias: label?.alias ?? '',
       customerLegalName: label?.legalName ?? '',
+      paymentType: this.form.value.paymentType ?? PaymentType.CASH,
+      creditDays: this.customerCreditDays() ?? 0,
       notes: this.form.value.notes ?? '',
       issueDate: this.toIsoDate(this.form.value.issueDate),
       items: this.items(),
@@ -299,19 +311,30 @@ export class InvoiceFormPageComponent implements OnInit, OnDestroy {
     this.form.patchValue({
       customerId: tab.formData.customerId,
       notes: tab.formData.notes,
+      paymentType: tab.formData.paymentType ?? PaymentType.CASH,
       issueDate: tab.formData.issueDate ? this.fromIsoDate(tab.formData.issueDate) : new Date(),
     });
     this.items.set(tab.formData.items);
     this.updateSubmitTooltip();
     this.sourceOrderIds.set(tab.formData.orderIds ?? []);
     this.sourceQuoteIds.set(tab.formData.quoteIds ?? []);
+    this.isCreditPayment.set((tab.formData.paymentType ?? PaymentType.CASH) === PaymentType.CREDIT);
     if (tab.formData.customerId) {
       this.selectedCustomer.set({ id: tab.formData.customerId } as CustomerList);
       this.selectedCustomerLabel.set({
         alias: tab.formData.customerAlias,
         legalName: tab.formData.customerLegalName,
       });
-      this.loadCustomerDetails(tab.formData.customerId);
+      if (tab.formData.creditDays !== undefined) {
+        this.customerCreditDays.set(tab.formData.creditDays);
+        this.creditDaysByCustomer.update((current) => ({
+          ...current,
+          [tab.formData.customerId]: tab.formData.creditDays ?? 0,
+        }));
+        this.setCustomerDueDate(tab.formData.customerId, tab.formData.creditDays);
+        this.recalculateDueDate();
+      }
+      this.loadCreditStatus(tab.formData.customerId);
       this.resolveSingleWarehouse(tab.formData.customerId);
     }
   }
@@ -346,7 +369,7 @@ export class InvoiceFormPageComponent implements OnInit, OnDestroy {
         this.form.patchValue({ customerId: invoice.customerId });
         this.selectedCustomer.set({ id: invoice.customerId } as CustomerList);
         this.dueDate.set(invoice.dueDate ? this.fromIsoDate(invoice.dueDate) : null);
-        this.loadCustomerDetails(invoice.customerId);
+        this.loadCreditStatus(invoice.customerId);
         this.resolveSingleWarehouse(invoice.customerId);
         const loadedItems: OrderItemFormData[] = invoice.lines.map((item) => ({
           productId: item.productId,
@@ -381,7 +404,7 @@ export class InvoiceFormPageComponent implements OnInit, OnDestroy {
   }
 
   private loadCreditStatus(customerId: string): void {
-    this.receivablesApi.getCreditStatus(customerId).subscribe({
+    this.receivablesApi.getCreditSummary(customerId).subscribe({
       next: (status) => {
         this.creditStatus.set(status);
         this.creditStatusByCustomer.update((current) => ({ ...current, [customerId]: status }));
@@ -399,10 +422,10 @@ export class InvoiceFormPageComponent implements OnInit, OnDestroy {
 
   private loadCreditStatusForBulk(customers: CustomerList[]): void {
     forkJoin(
-      customers.map((customer) => this.receivablesApi.getCreditStatus(customer.id)),
+      customers.map((customer) => this.receivablesApi.getCreditSummary(customer.id)),
     ).subscribe({
       next: (statuses) => {
-        const statusByCustomer = statuses.reduce<Record<string, CreditStatusResponse>>(
+        const statusByCustomer = statuses.reduce<Record<string, CreditStatusSummary>>(
           (result, status) => {
             result[status.customerId] = status;
             return result;
@@ -419,36 +442,14 @@ export class InvoiceFormPageComponent implements OnInit, OnDestroy {
     });
   }
 
-  private loadCustomerBalance(customerId: string): void {
-    this.balanceApi.getBalance(customerId).subscribe({
-      next: (balance) => this.customerBalance.set(balance.totalBalance),
-      error: () => this.customerBalance.set(0),
-    });
-  }
-
-  private loadCustomerDetails(customerId: string): void {
-    this.customerApi.getById(customerId).subscribe({
-      next: (customer) => {
-        this.customerCreditDays.set(customer.creditDays ?? 0);
-        this.creditDaysByCustomer.update((current) => ({
-          ...current,
-          [customerId]: customer.creditDays ?? 0,
-        }));
-        this.applyCustomerPaymentType(customer.paymentType);
-        this.recalculateDueDate();
-        this.setCustomerDueDate(customerId, customer.creditDays ?? 0);
-      },
-      error: () => {
-        this.customerCreditDays.set(null);
-        this.creditDaysByCustomer.update((current) => {
-          const next = { ...current };
-          delete next[customerId];
-          return next;
-        });
-        this.dueDate.set(null);
-        this.removeCustomerDueDate(customerId);
-      },
-    });
+  private applyCustomerCreditDays(customerId: string, creditDays: number): void {
+    this.customerCreditDays.set(creditDays);
+    this.creditDaysByCustomer.update((current) => ({
+      ...current,
+      [customerId]: creditDays,
+    }));
+    this.recalculateDueDate();
+    this.setCustomerDueDate(customerId, creditDays);
   }
 
   private applyCustomerPaymentType(paymentType: string | undefined): void {
@@ -463,21 +464,13 @@ export class InvoiceFormPageComponent implements OnInit, OnDestroy {
     return paymentType === 'CREDIT' ? PaymentType.CREDIT : PaymentType.CASH;
   }
 
-  private loadCustomerDetailsForBulk(customers: CustomerList[]): void {
-    forkJoin(customers.map((customer) => this.customerApi.getById(customer.id))).subscribe({
-      next: (details) => {
-        const creditDaysByCustomer = details.reduce<Record<string, number>>((result, customer) => {
-          result[customer.id] = customer.creditDays ?? 0;
-          return result;
-        }, {});
-        this.creditDaysByCustomer.set(creditDaysByCustomer);
-        this.recalculateAllCustomerDueDates();
-      },
-      error: () => {
-        this.creditDaysByCustomer.set({});
-        this.dueDatesByCustomer.set({});
-      },
-    });
+  private applyBulkCreditDays(customers: CustomerList[]): void {
+    const creditDaysByCustomer = customers.reduce<Record<string, number>>((result, customer) => {
+      result[customer.id] = customer.creditDays ?? 0;
+      return result;
+    }, {});
+    this.creditDaysByCustomer.set(creditDaysByCustomer);
+    this.recalculateAllCustomerDueDates();
   }
 
   private setCustomerDueDate(customerId: string, creditDays: number): void {
@@ -558,10 +551,192 @@ export class InvoiceFormPageComponent implements OnInit, OnDestroy {
     });
   }
 
-  openSourcePicker(): void {
-    if (this.selectedCustomerId() && !this.bulkMode() && !this.isEditMode()) {
-      this.sourcePickerVisible.set(true);
+  openOrdersPicker(): void {
+    if (!this.selectedCustomerId() || this.bulkMode() || this.isEditMode()) return;
+    this.selection.open('/sales/orders', {
+      title: 'finance.billing.invoices.loadOrders',
+      multiple: true,
+      selectedIds: this.sourceOrderIds(),
+      confirmLabel: 'finance.billing.invoices.loadSelected',
+      selectedLabel: 'finance.billing.invoices.selectedDocuments',
+      loader: (query) => this.loadOrderSources(query),
+      columns: SOURCE_DOCUMENT_COLUMNS,
+      detailColumns: SOURCE_LINE_COLUMNS,
+      filterDefinitions: () => [
+        { key: 'dateFrom', label: 'shared.dateFrom', kind: 'date', defaultValue: '' },
+        { key: 'dateTo', label: 'shared.dateTo', kind: 'date', defaultValue: '' },
+      ],
+      onConfirm: (items) => this.onOrdersConfirmed(items),
+    });
+  }
+
+  openQuotesPicker(): void {
+    if (!this.selectedCustomerId() || this.bulkMode() || this.isEditMode()) return;
+    this.selection.open('/sales/quotes', {
+      title: 'finance.billing.invoices.loadQuotes',
+      multiple: true,
+      selectedIds: this.sourceQuoteIds(),
+      confirmLabel: 'finance.billing.invoices.loadSelected',
+      selectedLabel: 'finance.billing.invoices.selectedDocuments',
+      loader: (query) => this.loadQuoteSources(query),
+      columns: SOURCE_DOCUMENT_COLUMNS,
+      detailColumns: SOURCE_LINE_COLUMNS,
+      filterDefinitions: () => [
+        { key: 'dateFrom', label: 'shared.dateFrom', kind: 'date', defaultValue: '' },
+        { key: 'dateTo', label: 'shared.dateTo', kind: 'date', defaultValue: '' },
+      ],
+      onConfirm: (items) => this.onQuotesConfirmed(items),
+    });
+  }
+
+  private loadOrderSources(query: LookupQuery): Observable<LookupResult> {
+    const customerId = this.selectedCustomerId();
+    if (!customerId) return of({ items: [], total: 0 });
+    return this.orderApi
+      .getAll({
+        customerId,
+        statuses: ['CONFIRMED'],
+        dateFrom: this.textFilter(query.filters['dateFrom']),
+        dateTo: this.textFilter(query.filters['dateTo']),
+        search: query.search || undefined,
+        includeLines: true,
+        page: query.page,
+        size: query.size,
+        orderBy: 'createdAt',
+        orderDir: 'desc',
+      })
+      .pipe(
+        map((response) => ({
+          items: response.content.map((order) =>
+            orderToLookupItem(order, () => this.loadOrderDetailRows(order.id)),
+          ),
+          total: response.totalElements,
+        })),
+      );
+  }
+
+  private loadQuoteSources(query: LookupQuery): Observable<LookupResult> {
+    const customerId = this.selectedCustomerId();
+    if (!customerId) return of({ items: [], total: 0 });
+    return this.quoteApi
+      .getAll({
+        customerId,
+        statuses: ['CONFIRMED'],
+        dateFrom: this.textFilter(query.filters['dateFrom']),
+        dateTo: this.textFilter(query.filters['dateTo']),
+        search: query.search || undefined,
+        includeLines: true,
+        page: query.page,
+        size: query.size,
+        orderBy: 'createdAt',
+        orderDir: 'desc',
+      })
+      .pipe(
+        map((response) => ({
+          items: response.content.map((quote) =>
+            quoteToLookupItem(quote, () => this.loadQuoteDetailRows(quote.id)),
+          ),
+          total: response.totalElements,
+        })),
+      );
+  }
+
+  private textFilter(value: string | readonly string[] | undefined): string | undefined {
+    return typeof value === 'string' && value ? value : undefined;
+  }
+
+  private loadOrderFormItems(orderId: string): Observable<OrderItemFormData[]> {
+    const cached = this.orderFormItemsCache.get(orderId);
+    if (cached) return of(cached);
+    return this.orderApi.getLines(orderId).pipe(
+      catchError(() => this.orderApi.getById(orderId).pipe(map((detail) => detail.items))),
+      map((lines) => orderLinesToForm(lines)),
+      tap((items) => this.orderFormItemsCache.set(orderId, items)),
+    );
+  }
+
+  private loadQuoteFormItems(quoteId: string): Observable<OrderItemFormData[]> {
+    const cached = this.quoteFormItemsCache.get(quoteId);
+    if (cached) return of(cached);
+    return this.quoteApi.getLines(quoteId).pipe(
+      catchError(() => this.quoteApi.getById(quoteId).pipe(map((detail) => detail.lines))),
+      map((lines) => quoteLinesToForm(lines)),
+      tap((items) => this.quoteFormItemsCache.set(quoteId, items)),
+    );
+  }
+
+  private loadOrderDetailRows(
+    orderId: string,
+  ): Observable<readonly Readonly<Record<string, string | number>>[]> {
+    return this.orderApi.getLines(orderId).pipe(
+      catchError(() => this.orderApi.getById(orderId).pipe(map((detail) => detail.items))),
+      tap((lines) => this.orderFormItemsCache.set(orderId, orderLinesToForm(lines))),
+      map((lines) => orderLinesToLookupRows(lines)),
+    );
+  }
+
+  private loadQuoteDetailRows(
+    quoteId: string,
+  ): Observable<readonly Readonly<Record<string, string | number>>[]> {
+    return this.quoteApi.getLines(quoteId).pipe(
+      catchError(() => this.quoteApi.getById(quoteId).pipe(map((detail) => detail.lines))),
+      tap((lines) => this.quoteFormItemsCache.set(quoteId, quoteLinesToForm(lines))),
+      map((lines) => quoteLinesToLookupRows(lines)),
+    );
+  }
+
+  private onOrdersConfirmed(items: readonly LookupItem[]): void {
+    const orders = items.map((item) => item.data).filter((order): order is OrderList => !!order);
+    const newOrders = orders.filter(
+      (order) => order.status === 'CONFIRMED' && !this.sourceOrderIds().includes(order.id),
+    );
+    if (newOrders.length === 0) return;
+
+    const orderIds = newOrders.map((order) => order.id);
+    const embedded = newOrders.filter((order) => order.lines?.length);
+    const missing = newOrders.filter((order) => !order.lines?.length);
+    const baseItems = embedded.flatMap(orderItemsToForm);
+    if (missing.length === 0) {
+      this.onSourcesSelected({ orderIds, quoteIds: [], items: baseItems });
+      return;
     }
+
+    forkJoin(missing.map((order) => this.loadOrderFormItems(order.id))).subscribe({
+      next: (items) => {
+        this.onSourcesSelected({
+          orderIds,
+          quoteIds: [],
+          items: [...baseItems, ...items.flat()],
+        });
+      },
+      error: () => this.onSourcesSelected({ orderIds, quoteIds: [], items: baseItems }),
+    });
+  }
+
+  private onQuotesConfirmed(items: readonly LookupItem[]): void {
+    const quotes = items.map((item) => item.data).filter((quote): quote is QuoteList => !!quote);
+    const newQuotes = quotes.filter((quote) => !this.sourceQuoteIds().includes(quote.id));
+    if (newQuotes.length === 0) return;
+
+    const quoteIds = newQuotes.map((quote) => quote.id);
+    const embedded = newQuotes.filter((quote) => quote.lines?.length);
+    const missing = newQuotes.filter((quote) => !quote.lines?.length);
+    const baseItems = embedded.flatMap(quoteItemsToForm);
+    if (missing.length === 0) {
+      this.onSourcesSelected({ orderIds: [], quoteIds, items: baseItems });
+      return;
+    }
+
+    forkJoin(missing.map((quote) => this.loadQuoteFormItems(quote.id))).subscribe({
+      next: (items) => {
+        this.onSourcesSelected({
+          orderIds: [],
+          quoteIds,
+          items: [...baseItems, ...items.flat()],
+        });
+      },
+      error: () => this.onSourcesSelected({ orderIds: [], quoteIds, items: baseItems }),
+    });
   }
 
   onCustomerSelected(customer: CustomerList): void {
@@ -570,10 +745,9 @@ export class InvoiceFormPageComponent implements OnInit, OnDestroy {
     this.form.patchValue({ customerId: customer.id });
     this.selectedCustomer.set(customer);
     this.selectedCustomerLabel.set({ alias: customer.alias, legalName: customer.legalName });
+    this.applyCustomerCreditDays(customer.id, customer.creditDays ?? 0);
     this.scheduleAutoSave();
     this.loadCreditStatus(customer.id);
-    this.loadCustomerBalance(customer.id);
-    this.loadCustomerDetails(customer.id);
     this.resolveSingleWarehouse(customer.id);
   }
 
@@ -587,10 +761,9 @@ export class InvoiceFormPageComponent implements OnInit, OnDestroy {
     this.selectedCustomers.set(customers);
     this.selectedCustomer.set(primary);
     this.selectedCustomerLabel.set({ alias: primary.alias, legalName: primary.legalName });
+    this.applyBulkCreditDays(customers);
     this.scheduleAutoSave();
-    this.loadCustomerBalance(primary.id);
     this.loadCreditStatusForBulk(customers);
-    this.loadCustomerDetailsForBulk(customers);
   }
 
   private resolveSingleWarehouse(customerId: string): void {
@@ -610,6 +783,8 @@ export class InvoiceFormPageComponent implements OnInit, OnDestroy {
 
     this.items.set([]);
     this.updateSubmitTooltip();
+    this.orderFormItemsCache.clear();
+    this.quoteFormItemsCache.clear();
     this.sourceOrderIds.set([]);
     this.sourceQuoteIds.set([]);
     this.selectedCustomers.set([]);
@@ -618,7 +793,6 @@ export class InvoiceFormPageComponent implements OnInit, OnDestroy {
     this.singleWarehouse.set(null);
     this.creditStatus.set(null);
     this.creditStatusByCustomer.set({});
-    this.customerBalance.set(0);
     this.customerCreditDays.set(null);
     this.creditDaysByCustomer.set({});
     this.dueDate.set(null);
@@ -645,9 +819,75 @@ export class InvoiceFormPageComponent implements OnInit, OnDestroy {
   onSourcesSelected(selection: InvoiceSourceSelection): void {
     this.sourceOrderIds.update((ids) => [...new Set([...ids, ...selection.orderIds])]);
     this.sourceQuoteIds.update((ids) => [...new Set([...ids, ...selection.quoteIds])]);
-    this.items.update((items) => [...items, ...selection.items]);
-    this.sourcePickerVisible.set(false);
+    this.items.update((items) => this.mergeSourceItems(items, selection.items));
     this.scheduleAutoSave();
+  }
+
+  private mergeSourceItems(
+    current: OrderItemFormData[],
+    incoming: OrderItemFormData[],
+  ): OrderItemFormData[] {
+    const merged = new Map(current.map((item) => [item.productId, this.cloneItem(item)]));
+
+    for (const item of incoming) {
+      const existing = merged.get(item.productId);
+      if (!existing) {
+        merged.set(item.productId, this.cloneItem(item));
+        continue;
+      }
+
+      existing.quantity += item.quantity;
+      if (!existing.unitPrice) existing.unitPrice = item.unitPrice;
+      existing.stock = this.mergeStock(existing.stock, item.stock);
+      existing.warehouseAllocations = this.mergeAllocations(
+        existing.warehouseAllocations,
+        item.warehouseAllocations,
+      );
+    }
+
+    return [...merged.values()];
+  }
+
+  private cloneItem(item: OrderItemFormData): OrderItemFormData {
+    return {
+      ...item,
+      stock: item.stock.map((stock) => ({ ...stock })),
+      warehouseAllocations: item.warehouseAllocations.map((allocation) => ({
+        ...allocation,
+      })),
+    };
+  }
+
+  private mergeStock(
+    current: OrderItemFormData['stock'],
+    incoming: OrderItemFormData['stock'],
+  ): OrderItemFormData['stock'] {
+    const merged = new Map(current.map((stock) => [stock.warehouseId, { ...stock }]));
+    for (const stock of incoming) {
+      if (!merged.has(stock.warehouseId)) {
+        merged.set(stock.warehouseId, { ...stock });
+      }
+    }
+    return [...merged.values()];
+  }
+
+  private mergeAllocations(
+    current: OrderItemFormData['warehouseAllocations'],
+    incoming: OrderItemFormData['warehouseAllocations'],
+  ): OrderItemFormData['warehouseAllocations'] {
+    const merged = new Map(
+      current.map((allocation) => [allocation.warehouseId, { ...allocation }]),
+    );
+    for (const allocation of incoming) {
+      const existing = merged.get(allocation.warehouseId);
+      if (!existing) {
+        merged.set(allocation.warehouseId, { ...allocation });
+        continue;
+      }
+      existing.allocated += allocation.allocated;
+      existing.available = Math.max(existing.available, allocation.available);
+    }
+    return [...merged.values()];
   }
 
   private hasInvalidSourceAllocation(): boolean {
@@ -678,9 +918,6 @@ export class InvoiceFormPageComponent implements OnInit, OnDestroy {
     });
   }
 
-  onSourcePickerCancelled(): void {
-    this.sourcePickerVisible.set(false);
-  }
   onItemsChange(updated: OrderItemFormData[]): void {
     this.items.set(updated);
     this.form.markAsDirty();
@@ -756,8 +993,8 @@ export class InvoiceFormPageComponent implements OnInit, OnDestroy {
     const formValue = this.form.value;
     const baseData: InvoiceCreate = {
       customerId: formValue.customerId ?? '',
-      orderIds: this.sourceOrderIds(),
-      quoteIds: this.sourceQuoteIds(),
+      orders: this.sourceOrderIds(),
+      quotes: this.sourceQuoteIds(),
       paymentType: formValue.paymentType as PaymentType,
       issueDate: this.toIsoDate(formValue.issueDate),
       notes: formValue.notes ?? '',
@@ -790,8 +1027,8 @@ export class InvoiceFormPageComponent implements OnInit, OnDestroy {
             ...baseData,
             customerId: customer.id,
             paymentType: this.resolvePaymentType(customer.paymentType),
-            orderIds: [],
-            quoteIds: [],
+            orders: [],
+            quotes: [],
           }),
         ),
       ).subscribe({

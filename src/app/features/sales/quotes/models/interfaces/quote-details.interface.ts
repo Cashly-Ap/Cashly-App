@@ -36,6 +36,10 @@ export interface QuoteDetails {
   status: QuoteStatus;
   notes: string | null;
   subtotal: number;
+  orderId?: string | null;
+  orderNumber?: string | null;
+  invoiceId?: string | null;
+  invoiceNumber?: string | null;
   lines: QuoteLineDetail[];
   createdAt: string;
   updatedAt: string;

@@ -3,6 +3,8 @@ import { Observable } from 'rxjs';
 import { LookupSessionService } from '@core/layouts/services/lookup-session.service';
 import {
   LookupColumn,
+  LookupFilterDefinition,
+  LookupFilterSources,
   LookupItem,
   LookupQuery,
   LookupResult,
@@ -18,6 +20,8 @@ export interface RecordSelectionOptions {
   filters?: Record<string, string | string[]>;
   loader?: (query: LookupQuery) => Observable<LookupResult>;
   columns?: readonly LookupColumn[];
+  detailColumns?: readonly LookupColumn[];
+  filterDefinitions?: (sources: LookupFilterSources) => readonly LookupFilterDefinition[];
   onConfirm: (items: readonly LookupItem[]) => void;
   onCancel?: () => void;
 }
@@ -38,6 +42,8 @@ export class RecordSelectionService {
       filters: options.filters,
       loader: options.loader,
       columns: options.columns,
+      detailColumns: options.detailColumns,
+      filterDefinitions: options.filterDefinitions,
       confirmLabel:
         options.confirmLabel ?? (options.multiple ? 'sales.orders.useSelected' : 'shared.accept'),
       selectedLabel: options.selectedLabel,

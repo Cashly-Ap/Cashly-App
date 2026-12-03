@@ -1,4 +1,5 @@
 import { DestroyRef, Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
+import { Observable } from 'rxjs';
 import { ActivatedRoute, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AuthorizationService } from '@features/platform/auth/authorization/services/authorization.service';
@@ -40,7 +41,7 @@ export interface ListNavigationColumn {
   key: string;
   label: string;
   width?: string;
-  format?: 'text' | 'date';
+  format?: 'text' | 'date' | 'number' | 'currency';
   translate?: boolean;
   mono?: boolean;
   muted?: boolean;
@@ -63,6 +64,8 @@ export interface NavigationRecord {
   label: string;
   description: string;
   cells?: Readonly<Record<string, string>>;
+  details?: readonly Readonly<Record<string, string | number>>[];
+  loadDetails?: () => Observable<readonly Readonly<Record<string, string | number>>[]>;
   data?: unknown;
   action: () => ListAction | undefined;
 }
@@ -70,6 +73,7 @@ export interface NavigationRecord {
 export interface ListNavigationSession {
   filters?: () => readonly ListNavigationFilter[];
   columns?: () => readonly ListNavigationColumn[];
+  detailColumns?: () => readonly ListNavigationColumn[];
   selection?: ListNavigationSelection;
   owner: object;
   title: string;

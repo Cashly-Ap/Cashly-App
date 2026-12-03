@@ -113,6 +113,8 @@ interface InvoiceDetailApiResponse {
   }[];
   returnedTotal: number;
   returnStatus: string | null;
+  linkedOrders?: { id: string; number: string }[];
+  linkedQuotes?: { id: string; number: string }[];
   returns: {
     id: string;
     returnNumber: string;
@@ -304,6 +306,14 @@ export class InvoiceApiService {
       })),
       returnedTotal: r.returnedTotal ?? 0,
       returnStatus: r.returnStatus as 'PARTIAL' | 'FULL' | null,
+      linkedOrders: (r.linkedOrders ?? []).map((document) => ({
+        id: document.id,
+        number: document.number,
+      })),
+      linkedQuotes: (r.linkedQuotes ?? []).map((document) => ({
+        id: document.id,
+        number: document.number,
+      })),
       returns: (r.returns ?? []).map((ret) => ({
         id: ret.id,
         returnNumber: ret.returnNumber,

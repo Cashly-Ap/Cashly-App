@@ -38,11 +38,19 @@
               @if (selectedCustomerId() && !bulkMode()) {
                 <p-button
                   type="button"
-                  [label]="'finance.billing.invoices.loadOrdersAndQuotes' | translate"
-                  icon="pi pi-download"
+                  [label]="'finance.billing.invoices.loadOrders' | translate"
+                  icon="pi pi-shopping-cart"
                   severity="secondary"
                   [outlined]="true"
-                  (onClick)="openSourcePicker()"
+                  (onClick)="openOrdersPicker()"
+                />
+                <p-button
+                  type="button"
+                  [label]="'finance.billing.invoices.loadQuotes' | translate"
+                  icon="pi pi-file-edit"
+                  severity="secondary"
+                  [outlined]="true"
+                  (onClick)="openQuotesPicker()"
                 />
               }
             </div>
@@ -390,12 +398,3 @@
     </app-panel-card>
   </form>
 </app-form-container>
-
-<app-invoice-source-picker-dialog
-  [visible]="sourcePickerVisible()"
-  [customerId]="selectedCustomerId()"
-  [loadedOrderIds]="sourceOrderIds()"
-  [loadedQuoteIds]="sourceQuoteIds()"
-  (sourceSelected)="onSourcesSelected($event)"
-  (cancelled)="onSourcePickerCancelled()"
-/>

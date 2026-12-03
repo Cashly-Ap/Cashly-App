@@ -94,6 +94,20 @@
                 [value]="'#' + currentOrder.orderNumber"
                 type="code"
               />
+              @if (currentOrder.invoiceId && currentOrder.invoiceNumber) {
+                <app-details-info-field
+                  [label]="'finance.billing.invoices.linkedInvoice' | translate"
+                  type="code"
+                >
+                  <p-button
+                    [label]="'#' + currentOrder.invoiceNumber"
+                    icon="pi pi-file"
+                    [link]="true"
+                    styleClass="justify-start p-0"
+                    (onClick)="goToInvoice(currentOrder.invoiceId)"
+                  />
+                </app-details-info-field>
+              }
               <app-details-info-field
                 [label]="'finance.billing.invoices.status' | translate"
                 type="badge"

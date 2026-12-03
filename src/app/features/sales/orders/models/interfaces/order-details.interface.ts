@@ -36,6 +36,8 @@ export interface OrderDetails {
   status: OrderStatus;
   notes: string | null;
   totalAmount: number;
+  invoiceId?: string | null;
+  invoiceNumber?: string | null;
   creditLimit?: number;
   availableCredit?: number;
   items: OrderItemDetail[];

@@ -16,6 +16,7 @@ import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { CustomerList } from '@features/partners/customers/models/interfaces/customer-list.interface';
 import { CreditStatusResponse } from '@features/finance/treasury/receivables/models/interfaces/credit-status.interface';
 import { LanguageService } from '@core/i18n/language.service';
+import { RecordSelectionService } from '@core/layouts/services/record-selection.service';
 
 describe('InvoiceFormPageComponent', () => {
   let component: InvoiceFormPageComponent;
@@ -235,8 +236,51 @@ describe('InvoiceFormPageComponent', () => {
   describe('customer picker', () => {
     it('should open picker', () => {
       fixture.detectChanges();
+      const selection = TestBed.inject(RecordSelectionService);
+      const openSpy = vi.spyOn(selection, 'open');
+
       component.openPicker();
-      expect(component.pickerVisible()).toBe(true);
+
+      expect(openSpy).toHaveBeenCalledWith(
+        '/partners/customers',
+        expect.objectContaining({ title: 'shared.customer' }),
+      );
+    });
+
+    it('should open the orders lookup with paginated source loader', () => {
+      fixture.detectChanges();
+      const selection = TestBed.inject(RecordSelectionService);
+      const openSpy = vi.spyOn(selection, 'open');
+      component.selectedCustomer.set({ id: 'c1' } as CustomerList);
+
+      component.openOrdersPicker();
+
+      expect(openSpy).toHaveBeenCalledWith(
+        '/sales/orders',
+        expect.objectContaining({
+          multiple: true,
+          detailColumns: expect.any(Array),
+          loader: expect.any(Function),
+        }),
+      );
+    });
+
+    it('should open the quotes lookup with paginated source loader', () => {
+      fixture.detectChanges();
+      const selection = TestBed.inject(RecordSelectionService);
+      const openSpy = vi.spyOn(selection, 'open');
+      component.selectedCustomer.set({ id: 'c1' } as CustomerList);
+
+      component.openQuotesPicker();
+
+      expect(openSpy).toHaveBeenCalledWith(
+        '/sales/quotes',
+        expect.objectContaining({
+          multiple: true,
+          detailColumns: expect.any(Array),
+          loader: expect.any(Function),
+        }),
+      );
     });
 
     it('should set selected customer on selection', () => {
@@ -244,7 +288,6 @@ describe('InvoiceFormPageComponent', () => {
       component.onCustomerSelected({ id: 'c1', alias: 'Test', legalName: 'Test C.A.' } as any);
       expect(component.selectedCustomer()?.id).toBe('c1');
       expect(component.form.get('customerId')?.value).toBe('c1');
-      expect(component.pickerVisible()).toBe(false);
     });
 
     it('should calculate and show the due date from the issue date and customer credit days', () => {
@@ -252,21 +295,18 @@ describe('InvoiceFormPageComponent', () => {
       const issueDate = new Date(2026, 0, 1);
       component.form.controls.issueDate.setValue(issueDate);
 
-      component.onCustomerSelected({ id: 'c1', alias: 'Test', legalName: 'Test C.A.' } as any);
-      httpMock.expectOne('/api/customers/c1').flush({ creditDays: 29 });
+      component.onCustomerSelected({
+        id: 'c1',
+        alias: 'Test',
+        legalName: 'Test C.A.',
+        creditDays: 29,
+      } as any);
 
       expect(component.selectedCustomer()?.id).toBe('c1');
       expect(component.form.controls.issueDate.value).toEqual(issueDate);
       expect(component.dueDate()?.getFullYear()).toBe(2026);
       expect(component.dueDate()?.getMonth()).toBe(0);
       expect(component.dueDate()?.getDate()).toBe(30);
-    });
-
-    it('should close picker on cancel', () => {
-      fixture.detectChanges();
-      component.pickerVisible.set(true);
-      component.onPickerCancelled();
-      expect(component.pickerVisible()).toBe(false);
     });
 
     it('should apply the credit payment type from the selected customer', () => {
@@ -281,10 +321,10 @@ describe('InvoiceFormPageComponent', () => {
         active: true,
         deletable: false,
         paymentType: 'CREDIT',
+        creditDays: 120,
       };
 
       component.onCustomerSelected(customer);
-      httpMock.expectOne('/api/customers/c1').flush({ creditDays: 120, paymentType: 'CREDIT' });
 
       expect(component.form.controls.paymentType.value).toBe(PaymentType.CREDIT);
       expect(component.isCreditPayment()).toBe(true);
@@ -304,10 +344,10 @@ describe('InvoiceFormPageComponent', () => {
         active: true,
         deletable: false,
         paymentType: 'CREDIT',
+        creditDays: 120,
       };
 
       component.onCustomerSelected(customer);
-      httpMock.expectOne('/api/customers/c1').flush({ creditDays: 120, paymentType: 'CREDIT' });
       fixture.detectChanges();
 
       expect(component.dueDate()?.getDate()).toBe(1);
@@ -327,10 +367,10 @@ describe('InvoiceFormPageComponent', () => {
         active: true,
         deletable: false,
         paymentType: 'CASH',
+        creditDays: 0,
       };
 
       component.onCustomerSelected(customer);
-      httpMock.expectOne('/api/customers/c2').flush({ creditDays: 0, paymentType: 'CASH' });
 
       expect(component.form.controls.paymentType.value).toBe(PaymentType.CASH);
       expect(component.isCreditPayment()).toBe(false);

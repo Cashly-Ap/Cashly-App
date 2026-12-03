@@ -117,6 +117,34 @@
                 [value]="'#' + currentQuote.quoteNumber"
                 type="code"
               />
+              @if (currentQuote.orderId && currentQuote.orderNumber) {
+                <app-details-info-field
+                  [label]="'finance.billing.invoices.linkedOrder' | translate"
+                  type="code"
+                >
+                  <p-button
+                    [label]="'#' + currentQuote.orderNumber"
+                    icon="pi pi-shopping-cart"
+                    [link]="true"
+                    styleClass="justify-start p-0"
+                    (onClick)="goToOrder(currentQuote.orderId)"
+                  />
+                </app-details-info-field>
+              }
+              @if (currentQuote.invoiceId && currentQuote.invoiceNumber) {
+                <app-details-info-field
+                  [label]="'finance.billing.invoices.linkedInvoice' | translate"
+                  type="code"
+                >
+                  <p-button
+                    [label]="'#' + currentQuote.invoiceNumber"
+                    icon="pi pi-file"
+                    [link]="true"
+                    styleClass="justify-start p-0"
+                    (onClick)="goToInvoice(currentQuote.invoiceId)"
+                  />
+                </app-details-info-field>
+              }
               <app-details-info-field
                 [label]="'finance.billing.invoices.status' | translate"
                 type="badge"

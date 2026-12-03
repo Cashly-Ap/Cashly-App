@@ -196,6 +196,14 @@ export class QuoteDetailPageComponent implements OnInit {
     );
   }
 
+  goToOrder(orderId: string): void {
+    this.router.navigate(['/sales/orders', orderId]);
+  }
+
+  goToInvoice(invoiceId: string): void {
+    this.router.navigate(['/sales/invoices', invoiceId]);
+  }
+
   onBack(): void {
     this.navigationHistory.back(['/sales/quotes']);
   }

@@ -38,11 +38,13 @@ export interface LookupQuery {
   filters: Readonly<Record<string, LookupFilterValue>>;
 }
 
+export type LookupDetailValue = string | number;
+
 export interface LookupColumn {
   key: string;
   label: string;
   width?: string;
-  format?: 'text' | 'date';
+  format?: 'text' | 'date' | 'number' | 'currency';
   translate?: boolean;
   mono?: boolean;
   muted?: boolean;
@@ -55,6 +57,8 @@ export interface LookupItem {
   label: string;
   description: string;
   cells?: Readonly<Record<string, string>>;
+  details?: readonly Readonly<Record<string, LookupDetailValue>>[];
+  loadDetails?: () => Observable<readonly Readonly<Record<string, LookupDetailValue>>[]>;
   data?: unknown;
 }
 

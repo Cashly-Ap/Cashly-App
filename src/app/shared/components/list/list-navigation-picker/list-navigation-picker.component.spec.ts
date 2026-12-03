@@ -95,6 +95,25 @@ describe('ListNavigationPickerComponent acceptance', () => {
     expect(select).not.toHaveBeenCalled();
   });
 
+  it('expands and collapses detail lines without changing the selection', () => {
+    const expandable: NavigationRecord = {
+      ...record,
+      id: 'order-1',
+      details: [
+        { product: 'PRD-1 — Café', quantity: 2, unitPrice: 6, subtotal: 12 },
+        { product: 'PRD-2 — Té', quantity: 1, unitPrice: 3, subtotal: 3 },
+      ],
+    };
+    records.set([expandable]);
+
+    component.toggleDetails(expandable);
+    expect(component.isExpanded(expandable)).toBe(true);
+    expect(component.isSelected(expandable)).toBe(false);
+
+    component.toggleDetails(expandable);
+    expect(component.isExpanded(expandable)).toBe(false);
+  });
+
   it('does not select a record when its requested action is unavailable', () => {
     vi.spyOn(TestBed.inject(ListNavigationService), 'available').mockReturnValue(false);
 

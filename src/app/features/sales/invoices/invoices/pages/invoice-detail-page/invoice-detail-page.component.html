@@ -187,6 +187,51 @@
           </div>
         </app-panel-card>
 
+        @if (
+          (currentInvoice.linkedOrders?.length ?? 0) > 0 ||
+          (currentInvoice.linkedQuotes?.length ?? 0) > 0
+        ) {
+          <app-panel-card
+            [title]="'finance.billing.invoices.linkedDocuments' | translate"
+            icon="pi pi-link"
+          >
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div class="flex flex-col gap-2">
+                <span class="text-xs font-semibold uppercase text-surface-500">
+                  {{ 'finance.billing.invoices.linkedOrders' | translate }}
+                </span>
+                @for (document of currentInvoice.linkedOrders ?? []; track document.id) {
+                  <p-button
+                    [label]="'#' + document.number"
+                    icon="pi pi-shopping-cart"
+                    [link]="true"
+                    styleClass="justify-start"
+                    (onClick)="goToOrder(document.id)"
+                  />
+                } @empty {
+                  <span class="text-sm text-surface-400">—</span>
+                }
+              </div>
+              <div class="flex flex-col gap-2">
+                <span class="text-xs font-semibold uppercase text-surface-500">
+                  {{ 'finance.billing.invoices.linkedQuotes' | translate }}
+                </span>
+                @for (document of currentInvoice.linkedQuotes ?? []; track document.id) {
+                  <p-button
+                    [label]="'#' + document.number"
+                    icon="pi pi-file-edit"
+                    [link]="true"
+                    styleClass="justify-start"
+                    (onClick)="goToQuote(document.id)"
+                  />
+                } @empty {
+                  <span class="text-sm text-surface-400">—</span>
+                }
+              </div>
+            </div>
+          </app-panel-card>
+        }
+
         @if (currentInvoice.notes) {
           <app-panel-card
             [title]="'finance.billing.invoices.notes' | translate"

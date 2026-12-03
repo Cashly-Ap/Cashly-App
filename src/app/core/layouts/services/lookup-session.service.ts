@@ -9,7 +9,9 @@ import { NavigationActionDefinition } from '@core/layouts/config/list-navigation
 import {
   LookupColumn,
   LookupDefinition,
+  LookupFilterDefinition,
   LookupFilterOption,
+  LookupFilterSources,
   LookupFilterValue,
   LookupItem,
   LookupQuery,
@@ -39,6 +41,8 @@ export interface LookupSelectionConfig {
   filters?: Record<string, LookupFilterValue>;
   loader?: (query: LookupQuery) => Observable<LookupResult>;
   columns?: readonly LookupColumn[];
+  detailColumns?: readonly LookupColumn[];
+  filterDefinitions?: (sources: LookupFilterSources) => readonly LookupFilterDefinition[];
   onConfirm: (items: readonly LookupItem[]) => void;
   onCancel?: () => void;
 }
@@ -54,6 +58,8 @@ interface LookupSessionStart {
     filters?: Record<string, LookupFilterValue>;
     loader?: (query: LookupQuery) => Observable<LookupResult>;
     columns?: readonly LookupColumn[];
+    detailColumns?: readonly LookupColumn[];
+    filterDefinitions?: (sources: LookupFilterSources) => readonly LookupFilterDefinition[];
     onConfirm: (items: readonly LookupItem[]) => void;
     onCancel?: () => void;
   };
@@ -96,6 +102,8 @@ export class LookupSessionService {
         filters: config.filters,
         loader: config.loader,
         columns: config.columns,
+        detailColumns: config.detailColumns,
+        filterDefinitions: config.filterDefinitions,
         onConfirm,
         onCancel,
       },
@@ -115,8 +123,12 @@ export class LookupSessionService {
     const total = signal(0);
     const first = signal(0);
     const rows = signal(10);
+    const filterDefinitions = (sources: LookupFilterSources) =>
+      options.selection?.filterDefinitions
+        ? options.selection.filterDefinitions(sources)
+        : definition.filters(sources);
     const filterValues = signal<Record<string, LookupFilterValue>>({
-      ...this.defaultsFor(definition),
+      ...this.defaultsFor(filterDefinitions),
       ...(options.selection?.filters ?? {}),
     });
     const filterSources: {
@@ -131,7 +143,7 @@ export class LookupSessionService {
       roles: [],
     };
     const filters = () =>
-      definition.filters({ ...filterSources, values: filterValues() }).map((filter) => ({
+      filterDefinitions({ ...filterSources, values: filterValues() }).map((filter) => ({
         label: filter.label,
         kind: filter.kind ?? 'select',
         value: filterValues()[filter.key] ?? filter.defaultValue,
@@ -160,6 +172,8 @@ export class LookupSessionService {
         label: item.label,
         description: item.description,
         cells: item.cells,
+        details: item.details,
+        loadDetails: item.loadDetails,
         data: item.data,
         action: options.action
           ? () => ({
@@ -213,6 +227,9 @@ export class LookupSessionService {
         : definition.columns
           ? () => definition.columns ?? []
           : undefined,
+      detailColumns: options.selection?.detailColumns
+        ? () => options.selection!.detailColumns ?? []
+        : undefined,
       selection: options.selection
         ? {
             multiple: options.selection.multiple,
@@ -249,7 +266,7 @@ export class LookupSessionService {
       resetFilters: () => {
         filterValues.update((values) => {
           const next = { ...values };
-          for (const filter of definition.filters({ ...filterSources, values })) {
+          for (const filter of filterDefinitions({ ...filterSources, values })) {
             next[filter.key] = Array.isArray(filter.defaultValue)
               ? [...filter.defaultValue]
               : filter.defaultValue;
@@ -264,9 +281,11 @@ export class LookupSessionService {
     load();
   }
 
-  private defaultsFor(definition: LookupDefinition): Record<string, LookupFilterValue> {
+  private defaultsFor(
+    definitions: (sources: LookupFilterSources) => readonly LookupFilterDefinition[],
+  ): Record<string, LookupFilterValue> {
     const defaults: Record<string, LookupFilterValue> = {};
-    for (const filter of definition.filters({
+    for (const filter of definitions({
       values: {},
       categories: [],
       registers: [],

@@ -37,6 +37,11 @@ export interface NoteInfo {
   applicationDate: string;
 }
 
+export interface LinkedInvoiceDocument {
+  id: string;
+  number: string;
+}
+
 export interface InvoiceDetails {
   id: string;
   invoiceNumber: string;
@@ -66,6 +71,8 @@ export interface InvoiceDetails {
   returnedTotal: number;
   returnStatus: 'PARTIAL' | 'FULL' | null;
   returns: ReturnDetail[];
+  linkedOrders?: LinkedInvoiceDocument[];
+  linkedQuotes?: LinkedInvoiceDocument[];
 }
 
 export interface ReturnDetail {

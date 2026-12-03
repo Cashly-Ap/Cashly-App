@@ -7,6 +7,7 @@ import { OrderDetails } from '@features/sales/orders/models/interfaces/order-det
 import { OrderCreate } from '@features/sales/orders/models/interfaces/order-create.interface';
 import { OrderEdit } from '@features/sales/orders/models/interfaces/order-edit.interface';
 import { OrderProduct } from '@features/sales/orders/models/interfaces/order-product.interface';
+import { OrderItemDetail } from '@features/sales/orders/models/interfaces/order-details.interface';
 import { OrderStatus } from '@features/sales/orders/models/enums/order-status.enum';
 import { PagedResponse } from '@shared/models/interfaces/paged-response.interface';
 
@@ -48,8 +49,34 @@ export interface OrderFilters {
   categoryId?: string;
   orderBy?: string;
   orderDir?: 'asc' | 'desc';
+  includeLines?: boolean;
   page?: number;
   size?: number;
+}
+
+interface OrderLineApiResponse {
+  id: string;
+  productId: string;
+  productName: string;
+  productCode: string;
+  quantity: number;
+  unitPrice: number;
+  lineTotal: number;
+  warehouseAllocations?: {
+    warehouseId: string;
+    warehouseCode: string;
+    warehouseName: string;
+    availableStock: number;
+    allocated: number;
+  }[];
+  warehouseStocks?: {
+    warehouseId: string;
+    warehouseCode: string;
+    warehouseName: string;
+    quantity: number;
+    reserved: number;
+    available: number;
+  }[];
 }
 
 interface OrderListApiResponse {
@@ -63,6 +90,7 @@ interface OrderListApiResponse {
   lineCount: number;
   invoiceId: string | null;
   createdAt: string;
+  lines?: OrderLineApiResponse[];
 }
 
 interface OrderDetailApiResponse {
@@ -85,30 +113,7 @@ interface OrderDetailApiResponse {
   updatedAt: string;
   creditLimit?: number;
   availableCredit?: number;
-  lines: {
-    id: string;
-    productId: string;
-    productName: string;
-    productCode: string;
-    quantity: number;
-    unitPrice: number;
-    lineTotal: number;
-    warehouseAllocations?: {
-      warehouseId: string;
-      warehouseCode: string;
-      warehouseName: string;
-      availableStock: number;
-      allocated: number;
-    }[];
-    warehouseStocks?: {
-      warehouseId: string;
-      warehouseCode: string;
-      warehouseName: string;
-      quantity: number;
-      reserved: number;
-      available: number;
-    }[];
-  }[];
+  lines: OrderLineApiResponse[];
 }
 
 @Injectable({ providedIn: 'root' })
@@ -131,6 +136,9 @@ export class OrderApiService {
     if (filters?.categoryId) params = params.set('categoryId', filters.categoryId);
     if (filters?.orderBy) params = params.set('orderBy', filters.orderBy);
     if (filters?.orderDir) params = params.set('orderDir', filters.orderDir);
+    if (filters?.includeLines !== undefined) {
+      params = params.set('includeLines', String(filters.includeLines));
+    }
     params = params.set('page', String(filters?.page ?? 0));
     params = params.set('size', String(filters?.size ?? 10));
     return this.http.get<PagedResponse<OrderListApiResponse>>(this.baseUrl, { params }).pipe(
@@ -150,6 +158,7 @@ export class OrderApiService {
       status: r.status as OrderStatus,
       totalAmount: r.subtotal,
       createdAt: r.createdAt,
+      lines: r.lines?.map((line) => this.toOrderItemDetail(line)),
     };
   }
 
@@ -157,6 +166,12 @@ export class OrderApiService {
     return this.http
       .get<OrderDetailApiResponse>(`${this.baseUrl}/${id}`)
       .pipe(map((r) => this.toOrderDetails(r)));
+  }
+
+  getLines(id: string): Observable<OrderItemDetail[]> {
+    return this.http
+      .get<OrderLineApiResponse[]>(`${this.baseUrl}/${id}/lines`)
+      .pipe(map((lines) => lines.map((line) => this.toOrderItemDetail(line))));
   }
 
   create(data: OrderCreate): Observable<OrderDetails> {
@@ -217,34 +232,40 @@ export class OrderApiService {
       status: r.status as OrderStatus,
       notes: r.notes,
       totalAmount: r.subtotal,
+      invoiceId: r.invoiceId ?? null,
+      invoiceNumber: r.invoiceNumber ?? null,
       creditLimit: r.creditLimit,
       availableCredit: r.availableCredit,
-      items: r.lines.map((l) => ({
-        id: l.id,
-        productId: l.productId,
-        productName: l.productName,
-        productCode: l.productCode,
-        quantity: l.quantity,
-        unitPrice: l.unitPrice,
-        subtotal: l.lineTotal,
-        warehouseAllocations: (l.warehouseAllocations ?? []).map((a) => ({
-          warehouseId: a.warehouseId,
-          warehouseCode: a.warehouseCode,
-          warehouseName: a.warehouseName,
-          available: a.availableStock,
-          allocated: a.allocated,
-        })),
-        warehouseStocks: (l.warehouseStocks ?? []).map((s) => ({
-          warehouseId: s.warehouseId,
-          warehouseCode: s.warehouseCode,
-          warehouseName: s.warehouseName,
-          quantity: s.quantity,
-          reserved: s.reserved,
-          available: s.available,
-        })),
-      })),
+      items: r.lines.map((line) => this.toOrderItemDetail(line)),
       createdAt: r.createdAt,
       updatedAt: r.updatedAt,
+    };
+  }
+
+  private toOrderItemDetail(l: OrderLineApiResponse): OrderItemDetail {
+    return {
+      id: l.id,
+      productId: l.productId,
+      productName: l.productName,
+      productCode: l.productCode,
+      quantity: l.quantity,
+      unitPrice: l.unitPrice,
+      subtotal: l.lineTotal,
+      warehouseAllocations: (l.warehouseAllocations ?? []).map((a) => ({
+        warehouseId: a.warehouseId,
+        warehouseCode: a.warehouseCode,
+        warehouseName: a.warehouseName,
+        available: a.availableStock,
+        allocated: a.allocated,
+      })),
+      warehouseStocks: (l.warehouseStocks ?? []).map((s) => ({
+        warehouseId: s.warehouseId,
+        warehouseCode: s.warehouseCode,
+        warehouseName: s.warehouseName,
+        quantity: s.quantity,
+        reserved: s.reserved,
+        available: s.available,
+      })),
     };
   }
 }

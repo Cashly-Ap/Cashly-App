@@ -208,6 +208,14 @@ export class InvoiceDetailPageComponent implements OnInit {
     );
   }
 
+  goToOrder(orderId: string): void {
+    this.router.navigate(['/sales/orders', orderId]);
+  }
+
+  goToQuote(quoteId: string): void {
+    this.router.navigate(['/sales/quotes', quoteId]);
+  }
+
   onBack(): void {
     this.navigationHistory.back(['/sales/invoices']);
   }

@@ -224,6 +224,10 @@ export class OrderDetailPageComponent implements OnInit {
     );
   }
 
+  goToInvoice(invoiceId: string): void {
+    this.router.navigate(['/sales/invoices', invoiceId]);
+  }
+
   onBack(): void {
     this.navigationHistory.back(['/sales/orders']);
   }
