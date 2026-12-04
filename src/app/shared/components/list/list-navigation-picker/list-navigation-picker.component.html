@@ -140,6 +140,13 @@
                   {{ 'shared.information' | translate }}
                 </th>
               }
+              @if (hasStockControls()) {
+                <th
+                  class="w-56 px-3 py-4 text-left text-[0.7rem] font-semibold text-surface-600 dark:text-surface-300 uppercase tracking-wider whitespace-nowrap"
+                >
+                  {{ 'shared.quantity' | translate }}
+                </th>
+              }
               <th class="w-12 px-4 py-4" aria-hidden="true"></th>
             </tr>
           </thead>
@@ -209,6 +216,65 @@
                     </td>
                     <td class="px-5 py-4 text-xs text-surface-600 dark:text-surface-300">
                       {{ displayDescription(record.description) }}
+                    </td>
+                  }
+                  @if (hasStockControls()) {
+                    <td class="px-3 py-4">
+                      @if (record.stock; as stock) {
+                        @if (stock.mode === 'inline') {
+                          <div class="flex items-center gap-1.5" (click)="$event.stopPropagation()">
+                            <span class="text-[0.65rem] text-surface-500 dark:text-surface-400">
+                              {{ stock.labelKey | translate }}
+                            </span>
+                            <p-inputNumber
+                              [locale]="locale()"
+                              [ngModel]="stock.value ?? 0"
+                              (ngModelChange)="onStockChange(record, $event)"
+                              [min]="stock.min ?? 0"
+                              [max]="stock.max ?? 999999"
+                              [disabled]="stock.disabled ?? false"
+                              [maxFractionDigits]="4"
+                              [showButtons]="true"
+                              buttonLayout="horizontal"
+                              incrementButtonIcon="pi pi-plus"
+                              decrementButtonIcon="pi pi-minus"
+                              inputStyleClass="w-16 text-right text-sm font-mono"
+                            />
+                            @if (stock.action) {
+                              <p-button
+                                type="button"
+                                size="small"
+                                severity="secondary"
+                                [text]="true"
+                                icon="pi pi-warehouse"
+                                [pTooltip]="stock.actionLabelKey ?? stock.labelKey | translate"
+                                [disabled]="stock.disabled ?? false"
+                                (onClick)="runStockAction(record, $event)"
+                              />
+                            }
+                          </div>
+                        } @else {
+                          <div class="flex items-center gap-2" (click)="$event.stopPropagation()">
+                            @if (stock.value !== undefined) {
+                              <span
+                                class="text-xs font-mono text-surface-700 dark:text-surface-200"
+                              >
+                                {{ stock.value | localizedNumber: '1.0-4' }}
+                              </span>
+                            }
+                            <p-button
+                              type="button"
+                              size="small"
+                              severity="secondary"
+                              [outlined]="true"
+                              icon="pi pi-warehouse"
+                              [label]="stock.actionLabelKey ?? stock.labelKey | translate"
+                              [disabled]="stock.disabled ?? false"
+                              (onClick)="runStockAction(record, $event)"
+                            />
+                          </div>
+                        }
+                      }
                     </td>
                   }
                   <td class="px-4 py-4 w-12 text-right">

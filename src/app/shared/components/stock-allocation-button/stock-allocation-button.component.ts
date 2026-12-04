@@ -38,6 +38,7 @@ export class StockAllocationButtonComponent {
   readonly unlimited = input<boolean>(false);
   readonly emptyMessageKey = input('procurement.purchases.noWarehousesAvailableForThisProduct');
   readonly singleWarehouse = input<SingleWarehouseContext | null>(null);
+  readonly stockMultiplier = input<number>(1);
 
   readonly saved = output<WarehouseStockEntry[]>();
 
@@ -62,11 +63,14 @@ export class StockAllocationButtonComponent {
     );
   });
 
+  readonly allocationMultiplier = computed(() => Math.max(this.stockMultiplier(), 1));
+
   readonly singleAllocated = computed(() => this.singleEntry()?.allocated ?? 0);
 
   readonly singleMax = computed(() => {
     if (this.unlimited()) return 999999;
-    return this.singleEntry()?.available ?? 0;
+    const available = this.singleEntry()?.available ?? 0;
+    return this.roundAllocation(available / this.allocationMultiplier());
   });
 
   open(event: MouseEvent): void {
@@ -85,5 +89,9 @@ export class StockAllocationButtonComponent {
 
     const allocated = Math.max(0, Math.min(value ?? 0, this.singleMax()));
     this.saved.emit([{ ...entry, allocated }]);
+  }
+
+  private roundAllocation(value: number): number {
+    return Number(value.toFixed(4));
   }
 }

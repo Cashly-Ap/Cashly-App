@@ -35,15 +35,29 @@
               entry.warehouseName
             }}</span>
             @if (showStockDetails()) {
+              <div
+                class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-surface-500 dark:text-surface-400"
+              >
+                <span>
+                  {{ 'shared.availableStock' | translate }}:
+                  <strong class="font-mono text-surface-700 dark:text-surface-200">{{
+                    entry.available | localizedNumber: '1.0-3'
+                  }}</strong>
+                </span>
+                <span>
+                  {{ 'shared.reservedStock' | translate }}:
+                  <strong class="font-mono text-surface-700 dark:text-surface-200">{{
+                    entry.reserved | localizedNumber: '1.0-3'
+                  }}</strong>
+                </span>
+              </div>
+            }
+            @if (allocationMultiplier() > 1) {
               <span class="text-xs text-surface-500 dark:text-surface-400">
-                {{ 'sales.orders.availablePrefix' | translate }}
-                {{ entry.available | localizedNumber: '1.0-3' }}
-                @if (entry.reserved > 0) {
-                  <span class="text-amber-500 dark:text-amber-400 ml-1"
-                    >{{ 'sales.orders.reserved' | translate }}
-                    {{ entry.reserved | localizedNumber: '1.0-3' }}</span
-                  >
-                }
+                {{ 'shared.requiredStock' | translate }}:
+                <strong class="font-mono text-surface-700 dark:text-surface-200">{{
+                  requiredFor(entry) | localizedNumber: '1.0-3'
+                }}</strong>
               </span>
             }
           </div>
@@ -52,8 +66,8 @@
             [ngModel]="entry.allocated"
             (ngModelChange)="updateAllocation(i, $event ?? 0)"
             [min]="0"
-            [max]="unlimited() ? 999999 : entry.available"
-            [maxFractionDigits]="3"
+            [max]="maxFor(entry)"
+            [maxFractionDigits]="4"
             [showButtons]="true"
             buttonLayout="horizontal"
             incrementButtonIcon="pi pi-plus"
@@ -64,14 +78,26 @@
       }
 
       <div
-        class="flex items-center justify-between rounded-lg bg-surface-100 dark:bg-surface-800 px-4 py-2.5 text-sm"
+        class="flex flex-col gap-1 rounded-lg bg-surface-100 dark:bg-surface-800 px-4 py-2.5 text-sm"
       >
-        <span class="font-medium text-surface-600 dark:text-surface-300">{{
-          'shared.total' | translate
-        }}</span>
-        <strong class="font-mono text-surface-900 dark:text-surface-0">
-          {{ total() | localizedNumber: '1.0-3' }}
-        </strong>
+        <div class="flex items-center justify-between">
+          <span class="font-medium text-surface-600 dark:text-surface-300">{{
+            'shared.total' | translate
+          }}</span>
+          <strong class="font-mono text-surface-900 dark:text-surface-0">
+            {{ total() | localizedNumber: '1.0-3' }}
+          </strong>
+        </div>
+        @if (allocationMultiplier() > 1) {
+          <div class="flex items-center justify-between">
+            <span class="font-medium text-surface-600 dark:text-surface-300">{{
+              'shared.stockRequiredTotal' | translate
+            }}</span>
+            <strong class="font-mono text-surface-900 dark:text-surface-0">
+              {{ totalRequired() | localizedNumber: '1.0-3' }}
+            </strong>
+          </div>
+        }
       </div>
     }
   </div>

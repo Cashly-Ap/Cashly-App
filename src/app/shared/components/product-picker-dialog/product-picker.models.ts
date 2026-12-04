@@ -21,6 +21,8 @@ export interface ProductPickerItem {
   price: number;
   totalStock: number;
   stockItems: ProductPickerStockItem[];
+  quantity?: number;
+  allocations?: ProductPickerAllocation[];
 }
 
 export interface ProductPickerFilters {

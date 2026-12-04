@@ -44,8 +44,11 @@ export class WarehouseStockDialogComponent {
   readonly emptyMessageKey = input('procurement.purchases.noWarehousesAvailableForThisProduct');
   readonly showStockDetails = input<boolean>(true);
   readonly unlimited = input<boolean>(false);
+  readonly stockMultiplier = input<number>(1);
 
   readonly saved = output<WarehouseStockEntry[]>();
+
+  readonly allocationMultiplier = computed(() => Math.max(this.stockMultiplier(), 1));
 
   readonly draft = linkedSignal(() =>
     this.entries().map((entry) => ({ ...entry, allocated: entry.allocated ?? 0 })),
@@ -55,13 +58,24 @@ export class WarehouseStockDialogComponent {
     this.draft().reduce((sum, entry) => sum + (entry.allocated ?? 0), 0),
   );
 
+  readonly totalRequired = computed(() => this.total() * this.allocationMultiplier());
+
   readonly hasEntries = computed(() => this.draft().length > 0);
+
+  maxFor(entry: WarehouseStockEntry): number {
+    if (this.unlimited()) return 999999;
+    return Number((entry.available / this.allocationMultiplier()).toFixed(4));
+  }
+
+  requiredFor(entry: WarehouseStockEntry): number {
+    return (entry.allocated ?? 0) * this.allocationMultiplier();
+  }
 
   updateAllocation(index: number, value: number): void {
     this.draft.update((entries) =>
       entries.map((entry, current) => {
         if (current !== index) return entry;
-        const max = this.unlimited() ? Number.POSITIVE_INFINITY : entry.available;
+        const max = this.unlimited() ? Number.POSITIVE_INFINITY : this.maxFor(entry);
         const allocated = Math.max(0, Math.min(value ?? 0, max));
         return { ...entry, allocated };
       }),
@@ -83,8 +97,11 @@ export class WarehouseStockDialogComponent {
     }
     this.saved.emit(
       this.draft().map((entry) => {
-        const max = this.unlimited() ? Number.POSITIVE_INFINITY : entry.available;
-        return { ...entry, allocated: Math.max(0, Math.min(entry.allocated ?? 0, max)) };
+        const max = this.unlimited() ? Number.POSITIVE_INFINITY : this.maxFor(entry);
+        return {
+          ...entry,
+          allocated: Math.max(0, Math.min(entry.allocated ?? 0, max)),
+        };
       }),
     );
     this.close();

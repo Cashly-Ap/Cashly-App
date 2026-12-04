@@ -189,3 +189,11 @@
     </app-empty-state>
   }
 </div>
+
+<app-warehouse-stock-dialog
+  [(visible)]="lookupStockVisible"
+  [entries]="lookupStockEntries()"
+  [productLabel]="null"
+  [unlimited]="true"
+  (saved)="onLookupStockSaved($event)"
+/>

@@ -37,6 +37,10 @@
   "shared.description": "Description",
   "shared.products": "Products",
   "shared.stock": "Stock",
+  "shared.quantity": "Quantity",
+  "shared.availableStock": "Available",
+  "shared.reservedStock": "Reserved",
+  "shared.requiredStock": "Required",
   "shared.legalName": "Legal Name",
   "shared.rif": "Tax ID",
   "shared.noRecordsFound": "No records found",
@@ -229,5 +233,7 @@
   "finance.treasury.cashregister.movementDescription.invoiceConfirmed": "Invoice confirmed ${number}",
   "finance.treasury.cashregister.movementDescription.creditNoteMovement": "Credit note ${number}",
   "finance.treasury.cashregister.movementDescription.debitNoteMovement": "Debit note ${number}",
-  "finance.treasury.cashregister.movementTypeExpense": "Expense"
+  "finance.treasury.cashregister.movementTypeExpense": "Expense",
+  "shared.stockPerInvoice": "Per invoice: {{quantity}}",
+  "shared.stockRequiredTotal": "Total required:"
 }

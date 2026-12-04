@@ -32,6 +32,7 @@ const entries: WarehouseStockEntry[] = [
     [productLabel]="productLabel"
     [showStockDetails]="showStockDetails"
     [unlimited]="unlimited"
+    [stockMultiplier]="stockMultiplier"
     (saved)="onSaved($event)"
   />`,
   imports: [WarehouseStockDialogComponent],
@@ -42,6 +43,7 @@ class HostComponent {
   productLabel: string | null = 'P001 — Product One';
   showStockDetails = true;
   unlimited = false;
+  stockMultiplier = 1;
   onSaved = vi.fn();
 }
 
@@ -128,5 +130,25 @@ describe('WarehouseStockDialogComponent', () => {
     dialog.onKeydown(new KeyboardEvent('keydown', { key: 'Enter' }));
 
     expect(host.onSaved).toHaveBeenCalled();
+  });
+
+  it('should divide the maximum allocation by the stock multiplier', () => {
+    host.stockMultiplier = 3;
+    fixture.detectChanges();
+
+    expect(dialog.maxFor(entries[0])).toBe(8.333);
+
+    dialog.updateAllocation(0, 999);
+
+    expect(dialog.draft()[0].allocated).toBe(8.333);
+  });
+
+  it('should expose the required total for the batch', () => {
+    host.stockMultiplier = 3;
+    fixture.detectChanges();
+
+    expect(dialog.total()).toBe(5);
+    expect(dialog.totalRequired()).toBe(15);
+    expect(dialog.requiredFor(entries[0])).toBe(15);
   });
 });

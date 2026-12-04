@@ -56,6 +56,18 @@ export interface LookupColumn {
   alignRight?: boolean;
 }
 
+export interface LookupStockControl {
+  mode: 'inline' | 'button';
+  labelKey: string;
+  value?: number;
+  min?: number;
+  max?: number;
+  disabled?: boolean;
+  change?: (value: number) => void;
+  action?: () => void | Promise<void>;
+  actionLabelKey?: string;
+}
+
 export interface LookupItem {
   id: string;
   label: string;
@@ -64,6 +76,7 @@ export interface LookupItem {
   details?: readonly Readonly<Record<string, LookupDetailValue>>[];
   loadDetails?: () => Observable<readonly Readonly<Record<string, LookupDetailValue>>[]>;
   disabled?: boolean;
+  stock?: LookupStockControl;
   data?: unknown;
 }
 

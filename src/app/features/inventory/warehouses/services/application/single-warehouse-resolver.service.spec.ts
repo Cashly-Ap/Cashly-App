@@ -103,4 +103,41 @@ describe('SingleWarehouseResolverService', () => {
     expect(result).toBeNull();
     expect(warehouseApi.getOptions).not.toHaveBeenCalled();
   });
+
+  it('should resolve the shared single warehouse for several customers', async () => {
+    customerApi.getWarehouseAccess.mockReturnValue(of([assignment('wh-1', 'Principal')]));
+
+    const result = await firstValueFrom(service.resolveForCustomers(['customer-1', 'customer-2']));
+
+    expect(result).toEqual({ id: 'wh-1', code: '', name: 'Principal' });
+    expect(customerApi.getWarehouseAccess).toHaveBeenCalledTimes(2);
+  });
+
+  it('should return null when the customers have different warehouses', async () => {
+    customerApi.getWarehouseAccess.mockImplementation((customerId: string) =>
+      of([assignment(customerId === 'customer-1' ? 'wh-1' : 'wh-2', 'Warehouse')]),
+    );
+
+    const result = await firstValueFrom(service.resolveForCustomers(['customer-1', 'customer-2']));
+
+    expect(result).toBeNull();
+  });
+
+  it('should return null when any customer has several warehouses', async () => {
+    customerApi.getWarehouseAccess.mockReturnValue(
+      of([assignment('wh-1', 'Principal'), assignment('wh-2', 'Secundario')]),
+    );
+
+    const result = await firstValueFrom(service.resolveForCustomers(['customer-1', 'customer-2']));
+
+    expect(result).toBeNull();
+  });
+
+  it('should reuse the single customer resolution', async () => {
+    customerApi.getWarehouseAccess.mockReturnValue(of([assignment('wh-2', 'Secundario')]));
+
+    const result = await firstValueFrom(service.resolveForCustomers(['customer-1']));
+
+    expect(result).toEqual({ id: 'wh-2', code: '', name: 'Secundario' });
+  });
 });

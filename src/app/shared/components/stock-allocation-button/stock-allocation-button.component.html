@@ -12,7 +12,7 @@
       (ngModelChange)="onInlineChange($event)"
       [min]="0"
       [max]="singleMax()"
-      [maxFractionDigits]="3"
+      [maxFractionDigits]="4"
       [showButtons]="true"
       buttonLayout="horizontal"
       incrementButtonIcon="pi pi-plus"
@@ -24,6 +24,12 @@
         <span class="text-xs text-surface-400 dark:text-surface-500">
           {{ entry.available | localizedNumber: '1.0-3' }}
         </span>
+        @if (allocationMultiplier() > 1) {
+          <span class="text-xs text-surface-400 dark:text-surface-500">
+            {{ 'sales.orders.required' | translate }}
+            {{ singleAllocated() * allocationMultiplier() | localizedNumber: '1.0-3' }}
+          </span>
+        }
       }
     }
   </div>
@@ -44,6 +50,7 @@
   [productLabel]="productLabel()"
   [showStockDetails]="showStockDetails()"
   [unlimited]="unlimited()"
+  [stockMultiplier]="stockMultiplier()"
   [emptyMessageKey]="emptyMessageKey()"
   (saved)="onSaved($event)"
 />

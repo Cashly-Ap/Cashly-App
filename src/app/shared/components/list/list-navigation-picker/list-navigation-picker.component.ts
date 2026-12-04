@@ -3,6 +3,7 @@ import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { TranslationService } from '@core/i18n/translation.service';
 import {
   ChangeDetectionStrategy,
+  ChangeDetectorRef,
   Component,
   computed,
   effect,
@@ -21,6 +22,9 @@ import { SearchFieldComponent } from '@shared/components/ui/search-field/search-
 import { DateInputComponent } from '@shared/components/ui/selection/date-input/date-input.component';
 import { MultiSelectComponent } from '@shared/components/ui/selection/multi-select/multi-select.component';
 import { LookupMultiSelectComponent } from '@shared/components/ui/selection/lookup-multi-select/lookup-multi-select.component';
+import { InputNumberModule } from 'primeng/inputnumber';
+import { TooltipModule } from 'primeng/tooltip';
+import { LanguageService } from '@core/i18n/language.service';
 import {
   ListNavigationColumn,
   ListNavigationService,
@@ -76,6 +80,8 @@ const STATUS_LABEL_KEYS: Record<string, string> = {
     DateInputComponent,
     MultiSelectComponent,
     LookupMultiSelectComponent,
+    InputNumberModule,
+    TooltipModule,
     LocalizedDatePipe,
     LocalizedNumberPipe,
     LocalizedCurrencyPipe,
@@ -84,13 +90,20 @@ const STATUS_LABEL_KEYS: Record<string, string> = {
 })
 export class ListNavigationPickerComponent {
   readonly navigation = inject(ListNavigationService);
+  readonly changeDetector = inject(ChangeDetectorRef);
+  readonly locale = inject(LanguageService).locale;
   private readonly translations = inject(TranslationService);
   private readonly descriptionCache = new Map<string, string>();
   readonly search = signal('');
   readonly accepting = signal(false);
   readonly columns = computed(() => this.navigation.session()?.columns?.() ?? null);
   readonly detailColumns = computed(() => this.navigation.session()?.detailColumns?.() ?? null);
-  readonly columnCount = computed(() => (this.columns()?.length ?? 2) + 2);
+  readonly hasStockControls = computed(() =>
+    (this.navigation.session()?.records() ?? []).some((record) => !!record.stock),
+  );
+  readonly columnCount = computed(
+    () => (this.columns()?.length ?? 2) + 2 + (this.hasStockControls() ? 1 : 0),
+  );
   readonly expandedIds = signal<readonly string[]>([]);
   readonly loadedDetails = signal<
     Record<string, readonly Readonly<Record<string, string | number>>[]>
@@ -158,6 +171,18 @@ export class ListNavigationPickerComponent {
     effect(() => {
       if (this.selection() && !this.selectedRecord()) this.selection.set(null);
     });
+  }
+
+  onStockChange(record: NavigationRecord, value: number | null): void {
+    record.stock?.change?.(value ?? 0);
+  }
+
+  runStockAction(record: NavigationRecord, event: Event): void {
+    event.stopPropagation();
+    const result = record.stock?.action?.();
+    if (result instanceof Promise) {
+      void result.then(() => this.changeDetector.detectChanges());
+    }
   }
 
   selectRecord(record: NavigationRecord): void {

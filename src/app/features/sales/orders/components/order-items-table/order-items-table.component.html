@@ -40,23 +40,23 @@
                 </span>
                 @if (item.stock && item.stock.length > 0) {
                   <span class="text-xs text-surface-400 dark:text-surface-500 leading-snug">
-                    {{ 'sales.orders.availablePrefix' | translate }}
+                    {{ 'shared.availableStock' | translate }}:
                     {{ getItemTotalAvailable(item) | localizedNumber: '1.0-3' }}
+                    <span class="mx-1">·</span>
+                    {{ 'shared.reservedStock' | translate }}:
+                    {{ getItemTotalReserved(item) | localizedNumber: '1.0-3' }}
                     @if (stockMultiplier() > 1) {
+                      <span class="ml-1">
+                        {{ 'shared.stockPerInvoice' | translate: { quantity: item.quantity } }}
+                      </span>
                       <span
                         class="ml-1"
                         [class.text-red-600]="isItemOverAllocated(item)"
                         [class.dark:text-red-400]="isItemOverAllocated(item)"
                       >
-                        {{ 'sales.orders.required' | translate }}
+                        {{ 'shared.stockRequiredTotal' | translate }}
                         {{ getItemRequiredStock(item) | localizedNumber: '1.0-3' }}
                       </span>
-                    }
-                    @if (getItemTotalReserved(item) > 0) {
-                      <span class="text-amber-500 dark:text-amber-400 ml-1"
-                        >{{ 'sales.orders.reserved' | translate }}
-                        {{ getItemTotalReserved(item) | localizedNumber: '1.0-3' }}</span
-                      >
                     }
                   </span>
                 }
@@ -82,6 +82,7 @@
                   [productLabel]="resolveProductName(item.productId)"
                   [showStockDetails]="true"
                   [unlimited]="context() === 'quote'"
+                  [stockMultiplier]="stockMultiplier()"
                   [singleWarehouse]="warehouseForItem(item)"
                   (saved)="onAllocationSaved(itemIdx, $event)"
                 />
@@ -141,14 +142,11 @@
                 </span>
                 @if (item.stock && item.stock.length > 0) {
                   <span class="text-xs text-surface-400 dark:text-surface-500 leading-snug">
-                    {{ 'sales.orders.availablePrefix' | translate }}
+                    {{ 'shared.availableStock' | translate }}:
                     {{ getItemTotalAvailable(item) | localizedNumber: '1.0-3' }}
-                    @if (getItemTotalReserved(item) > 0) {
-                      <span class="text-amber-500 dark:text-amber-400 ml-1"
-                        >{{ 'sales.orders.reserved' | translate }}
-                        {{ getItemTotalReserved(item) | localizedNumber: '1.0-3' }}</span
-                      >
-                    }
+                    <span class="mx-1">·</span>
+                    {{ 'shared.reservedStock' | translate }}:
+                    {{ getItemTotalReserved(item) | localizedNumber: '1.0-3' }}
                   </span>
                 }
               </div>
@@ -233,3 +231,11 @@
     </app-empty-state>
   }
 </div>
+
+<app-warehouse-stock-dialog
+  [(visible)]="lookupStockVisible"
+  [entries]="lookupStockEntries()"
+  [productLabel]="null"
+  [stockMultiplier]="stockMultiplier()"
+  (saved)="onLookupStockSaved($event)"
+/>
