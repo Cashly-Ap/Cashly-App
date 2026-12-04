@@ -33,13 +33,15 @@
         optionValue="value"
       />
 
-      <app-select
+      <app-multi-select
+        inputId="movement-type"
         label="inventory.warehouses.movementType"
         [options]="movementTypeOptions"
-        [(ngModel)]="movementType"
+        [(ngModel)]="movementTypes"
         optionLabel="label"
         optionValue="value"
         placeholder="finance.billing.invoices.allTypes"
+        [maxSelectedLabels]="2"
       />
 
       <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">

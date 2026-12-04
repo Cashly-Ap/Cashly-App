@@ -21,7 +21,7 @@ import { MovementsPdfFilters } from '@features/inventory/warehouses/reporting/mo
 import { LoadingSpinnerComponent } from '@shared/components/ui/loading-spinner/loading-spinner.component';
 import { ReportPdfModalComponent } from '@shared/components/ui/report-pdf-modal/report-pdf-modal.component';
 import { LookupMultiSelectComponent } from '@shared/components/ui/selection/lookup-multi-select/lookup-multi-select.component';
-import { SelectComponent } from '@shared/components/ui/selection/select/select.component';
+import { MultiSelectComponent } from '@shared/components/ui/selection/multi-select/multi-select.component';
 import { DateInputComponent } from '@shared/components/ui/selection/date-input/date-input.component';
 @Component({
   selector: 'app-movements-pdf-modal',
@@ -32,7 +32,7 @@ import { DateInputComponent } from '@shared/components/ui/selection/date-input/d
     ReportPdfModalComponent,
     LoadingSpinnerComponent,
     LookupMultiSelectComponent,
-    SelectComponent,
+    MultiSelectComponent,
     TranslatePipe,
     PermissionDirective,
     CommonModule,
@@ -53,7 +53,7 @@ export class MovementsPdfModalComponent {
 
   readonly warehouseIds = signal<string[]>([]);
   readonly categoryIds = signal<string[]>([]);
-  readonly movementType = signal<string | null>(null);
+  readonly movementTypes = signal<string[]>([]);
   readonly from = signal<Date | null>(null);
   readonly to = signal<Date | null>(null);
   readonly loading = signal(true);
@@ -63,7 +63,6 @@ export class MovementsPdfModalComponent {
   });
 
   readonly movementTypeOptions = [
-    { value: null, label: 'Todos los tipos' },
     { value: 'ENTRY', label: 'Entrada' },
     { value: 'EXIT', label: 'Salida' },
     { value: 'ADJUSTMENT', label: 'Ajuste' },
@@ -110,7 +109,7 @@ export class MovementsPdfModalComponent {
     return {
       warehouseIds: this.warehouseIds().length ? this.warehouseIds() : undefined,
       categoryIds: this.categoryIds().length ? this.categoryIds() : undefined,
-      movementType: this.movementType() ?? undefined,
+      movementTypes: this.movementTypes().length ? this.movementTypes() : undefined,
       from: this.from() ? formatDate(this.from()!) : undefined,
       to: this.to() ? formatDate(this.to()!) : undefined,
     };

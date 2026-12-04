@@ -77,8 +77,8 @@ describe('MovementsPdfModalComponent', () => {
     expect(component.warehouseIds()).toEqual([]);
   });
 
-  it('should have default movementType signal as null', () => {
-    expect(component.movementType()).toBeNull();
+  it('should have default movementTypes signal as empty', () => {
+    expect(component.movementTypes()).toEqual([]);
   });
 
   it('should have default from signal as null', () => {
@@ -91,7 +91,7 @@ describe('MovementsPdfModalComponent', () => {
 
   it('should have movementTypeOptions with all types', () => {
     const values = component.movementTypeOptions.map((o) => o.value);
-    expect(values).toContain(null);
+    expect(values).not.toContain(null);
     expect(values).toContain('ENTRY');
     expect(values).toContain('EXIT');
     expect(values).toContain('ADJUSTMENT');
@@ -158,7 +158,7 @@ describe('MovementsPdfModalComponent - visible', () => {
 
   it('should emit onGeneratePdf with filter values on generatePdf', () => {
     component.warehouseIds.set(['wh-1']);
-    component.movementType.set('ENTRY');
+    component.movementTypes.set(['ENTRY', 'EXIT']);
     component.from.set(new Date(2025, 0, 1));
     component.to.set(new Date(2025, 11, 31));
 
@@ -167,7 +167,7 @@ describe('MovementsPdfModalComponent - visible', () => {
     expect(hostComponent.onGeneratePdf).toHaveBeenCalledWith({
       warehouseIds: ['wh-1'],
       categoryIds: undefined,
-      movementType: 'ENTRY',
+      movementTypes: ['ENTRY', 'EXIT'],
       from: '2025-01-01',
       to: '2025-12-31',
     });
@@ -178,7 +178,7 @@ describe('MovementsPdfModalComponent - visible', () => {
     expect(hostComponent.onGeneratePdf).toHaveBeenCalledWith({
       warehouseIds: undefined,
       categoryIds: undefined,
-      movementType: undefined,
+      movementTypes: undefined,
       from: undefined,
       to: undefined,
     });

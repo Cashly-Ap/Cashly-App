@@ -2,7 +2,7 @@ export interface MovementsPdfFilters {
   warehouseIds?: string[];
   productId?: string;
   categoryIds?: string[];
-  movementType?: string;
+  movementTypes?: string[];
   from?: string;
   to?: string;
 }

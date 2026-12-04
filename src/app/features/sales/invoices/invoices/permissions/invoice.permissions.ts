@@ -39,14 +39,6 @@ export const INVOICE_PERMISSIONS = [
     labelKey: 'platform.auth.permissions.sales_invoices_invoices.report_pdf',
   },
   {
-    code: InvoicePermission.REPORT_SALES,
-    labelKey: 'platform.auth.permissions.sales_invoices_invoices.report_sales',
-  },
-  {
-    code: InvoicePermission.REPORT_TOP_PRODUCTS,
-    labelKey: 'platform.auth.permissions.sales_invoices_invoices.report_top_products',
-  },
-  {
     code: InvoicePermission.DOWNLOAD_PDF,
     labelKey: 'platform.auth.permissions.sales_invoices_invoices.download_pdf',
   },

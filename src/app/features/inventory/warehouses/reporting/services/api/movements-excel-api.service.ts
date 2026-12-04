@@ -17,7 +17,9 @@ export class MovementsExcelApiService {
     for (const categoryId of filters.categoryIds ?? []) {
       params = params.append('categoryIds', categoryId);
     }
-    if (filters.movementType) params = params.set('movementType', filters.movementType);
+    for (const movementType of filters.movementTypes ?? []) {
+      params = params.append('movementType', movementType);
+    }
     if (filters.from) params = params.set('dateFrom', filters.from);
     if (filters.to) params = params.set('dateTo', filters.to);
     return this.http.get(this.baseUrl, { params, responseType: 'blob' });

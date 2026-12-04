@@ -509,7 +509,7 @@
   "platform.auth.permissions.sales_invoices_invoices.create.description": "Registrar nuevas facturas",
   "platform.auth.permissions.sales_invoices_invoices.report_pdf": "Reporte de Facturas PDF",
   "platform.auth.permissions.sales_invoices_invoices.report_pdf.description": "Generar el reporte de facturas en PDF",
-  "platform.auth.permissions.sales_invoices_invoices.report_sales": "Reporte de Ventas",
+  "platform.auth.permissions.sales_invoices_invoices.report_sales": "Ventas por cliente",
   "platform.auth.permissions.sales_invoices_invoices.report_sales.description": "Generar el reporte de ventas por cliente en PDF y Excel",
   "platform.auth.permissions.sales_invoices_invoices.report_top_products": "Productos más vendidos",
   "platform.auth.permissions.sales_invoices_invoices.report_top_products.description": "Generar el reporte de productos más vendidos en PDF y Excel",
