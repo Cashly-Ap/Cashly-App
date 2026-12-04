@@ -26,6 +26,9 @@ export class MultiSelectComponent extends SelectionValueAccessor<unknown[]> {
   readonly options = input<unknown[]>([]);
   readonly optionLabel = input('label');
   readonly optionValue = input<string | undefined>(undefined);
+  readonly optionGroupLabel = input<string>('');
+  readonly optionGroupChildren = input<string>('');
+  readonly optionDisabled = input<string>('');
   readonly placeholder = input('');
   readonly filter = input(true);
   readonly filterBy = input<string | undefined>(undefined);

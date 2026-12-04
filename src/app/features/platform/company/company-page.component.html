@@ -98,7 +98,13 @@
                       'platform.company.checkTheFormatAndLengthOfThisField' | translate
                     "
                   />
-                }</app-tab-content></p-tabpanel
+                }
+                <div class="md:col-span-full mt-2">
+                  <app-company-units-section
+                    (selectionChange)="onUnitsSelectionChange($event)"
+                    (dirtyChange)="unitsDirty.set($event)"
+                  />
+                </div></app-tab-content></p-tabpanel
             ><p-tabpanel value="address"
               ><app-tab-content [columns]="2">
                 @for (field of addressFields; track field.key) {

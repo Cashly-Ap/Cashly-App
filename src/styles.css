@@ -1031,6 +1031,38 @@ app-user-avatar .p-avatar img {
   padding: 0.35rem 0.5rem;
 }
 
+.company-units-select .cashly-select.p-select,
+.company-units-multiselect .cashly-multi-select.p-multiselect {
+  min-height: 3.2rem;
+}
+
+.company-units-select .cashly-select.p-select .p-select-label,
+.company-units-multiselect .cashly-multi-select.p-multiselect .p-multiselect-label {
+  min-height: 3.2rem;
+  padding: 0.8rem 1rem;
+}
+
+.product-composition-row .cashly-select.p-select,
+.product-composition-row .cashly-select .p-select-label {
+  min-height: 2.9rem;
+}
+
+.product-composition-row .cashly-select .p-select-label {
+  padding: 0.7rem 0.875rem;
+  font-size: 0.8125rem;
+}
+
+.product-composition-row .p-inputnumber,
+.product-composition-row .p-inputnumber-input {
+  min-height: 2.9rem;
+  height: 2.9rem;
+}
+
+.product-composition-row .p-inputnumber-input {
+  padding: 0.7rem 0.875rem;
+  font-size: 0.8125rem;
+}
+
 .cashly-select.p-select .p-select-dropdown,
 .cashly-multi-select.p-multiselect .p-multiselect-dropdown {
   width: 2.6rem !important;

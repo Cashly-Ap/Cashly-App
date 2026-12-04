@@ -17,7 +17,7 @@ import { Router } from '@angular/router';
 import { MessageService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
 import { TabsModule } from 'primeng/tabs';
-import { switchMap, of, finalize, Subscription } from 'rxjs';
+import { switchMap, of, finalize, Subscription, map } from 'rxjs';
 import {
   FormContainerComponent,
   FormHeaderComponent,
@@ -28,6 +28,9 @@ import {
   CountryInputComponent,
 } from '@core/forms/components';
 import { CompanyService } from '@features/platform/company/company.service';
+import { CompanyUnitsSectionComponent } from '@features/platform/company/units/components/company-units-section/company-units-section.component';
+import { CompanyUnitsService } from '@core/units/company-units.service';
+import { UpdateCompanyUnits } from '@core/units/models/unit.models';
 import { AuditTrailActionComponent } from '@features/platform/audit/components/audit-trail-action/audit-trail-action.component';
 import { PanelCardComponent } from '@shared/components/ui/panel-card/panel-card.component';
 @Component({
@@ -48,6 +51,7 @@ import { PanelCardComponent } from '@shared/components/ui/panel-card/panel-card.
     CountryInputComponent,
     PdfViewerModalComponent,
     AuditTrailActionComponent,
+    CompanyUnitsSectionComponent,
   ],
   templateUrl: './company-page.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -55,6 +59,9 @@ import { PanelCardComponent } from '@shared/components/ui/panel-card/panel-card.
 export class CompanyPageComponent {
   private readonly navigationHistory = inject(NavigationHistoryService);
   readonly service = inject(CompanyService);
+  private readonly unitsService = inject(CompanyUnitsService);
+  readonly unitsDirty = signal(false);
+  private readonly unitsSelection = signal<UpdateCompanyUnits | null>(null);
   private readonly messages = inject(MessageService);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
@@ -80,7 +87,12 @@ export class CompanyPageComponent {
     initialValue: this.pdfPhoto.value,
   });
   readonly hasExternalChanges = computed(
-    () => !!this.photoFile() || !!this.pdfPhotoFile() || this.removeLogo() || this.removePdfLogo(),
+    () =>
+      !!this.photoFile() ||
+      !!this.pdfPhotoFile() ||
+      this.removeLogo() ||
+      this.removePdfLogo() ||
+      this.unitsDirty(),
   );
   readonly fields = [
     { key: 'legalName', label: 'Razón social' },
@@ -138,6 +150,10 @@ export class CompanyPageComponent {
         },
       });
   }
+  onUnitsSelectionChange(selection: UpdateCompanyUnits): void {
+    this.unitsSelection.set(selection);
+  }
+
   save(): void {
     if (this.saving() || this.logoOptimizing() || this.pdfLogoOptimizing() || this.form.invalid) {
       this.form.markAllAsTouched();
@@ -177,6 +193,11 @@ export class CompanyPageComponent {
               ? this.service.removePdfLogo()
               : of(company),
         ),
+        switchMap((company) => {
+          const units = this.unitsSelection();
+          if (!units || !this.unitsDirty()) return of(company);
+          return this.unitsService.update(units).pipe(map(() => company));
+        }),
         finalize(() => this.saving.set(false)),
         takeUntilDestroyed(this.destroyRef),
       )
@@ -186,6 +207,8 @@ export class CompanyPageComponent {
           this.pdfPhoto.reset();
           this.removePdfLogo.set(false);
           this.removeLogo.set(false);
+          this.unitsDirty.set(false);
+          this.unitsSelection.set(null);
           void this.router.navigate(['/platform/company']);
           this.messages.add({
             severity: 'success',
