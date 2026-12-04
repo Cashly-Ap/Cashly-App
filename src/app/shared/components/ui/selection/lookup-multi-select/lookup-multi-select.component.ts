@@ -43,6 +43,7 @@ export class LookupMultiSelectComponent extends SelectionValueAccessor<readonly 
   readonly options = input<readonly unknown[] | undefined>([]);
   readonly optionLabel = input('label');
   readonly optionValue = input('value');
+  readonly inputId = input<string | undefined>(undefined);
   readonly disabled = input(false);
 
   readonly value = this.valueSignal.asReadonly();

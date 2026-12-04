@@ -59,15 +59,15 @@ describe('Permission editor', () => {
     expect(component.allPermissions()).toContain('FINANCE_TREASURY_RECEIVABLES_VIEW_LIST');
   });
 
-  it('places the sales report under Dashboard and grants its invoice root', () => {
+  it('places the sales report under invoices and keeps its root', () => {
     fixture.detectChanges();
-    const dashboard = component
+    const invoices = component
       .filteredCatalog()
-      .find((area) => area.areaKey === 'navigation.labels.analytics')
+      .find((area) => area.areaKey === 'navigation.labels.sales')
       ?.sections.flatMap((section) => section.modules)
-      .find((module) => module.moduleKey === 'navigation.labels.dashboard');
+      .find((module) => module.moduleKey === 'platform.auth.domains.sales_invoices_invoices');
 
-    expect(dashboard?.permissions.map((permission) => permission.code)).toContain(
+    expect(invoices?.permissions.map((permission) => permission.code)).toContain(
       'SALES_INVOICES_INVOICES_REPORT_SALES',
     );
 
@@ -75,7 +75,6 @@ describe('Permission editor', () => {
 
     expect(emitted.at(-1)).toEqual(
       expect.arrayContaining([
-        'DASHBOARD_VIEW',
         'SALES_INVOICES_INVOICES_VIEW_LIST',
         'SALES_INVOICES_INVOICES_REPORT_SALES',
       ]),

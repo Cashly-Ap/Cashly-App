@@ -46,8 +46,8 @@ describe('SalesReportActionComponent', () => {
 
     component.generatePdf(filters);
 
-    expect(viewer.showLoading).toHaveBeenCalledWith('Reporte de Ventas');
-    expect(viewer.open).toHaveBeenCalledWith(blob, 'Reporte de Ventas');
+    expect(viewer.showLoading).toHaveBeenCalledWith('Ventas por cliente');
+    expect(viewer.open).toHaveBeenCalledWith(blob, 'Ventas por cliente');
   });
 
   it('shows a permission message and closes the viewer on 403', () => {
@@ -59,7 +59,7 @@ describe('SalesReportActionComponent', () => {
     expect(messages.add).toHaveBeenCalledWith(
       expect.objectContaining({
         severity: 'error',
-        detail: 'No tienes permiso para generar el reporte de ventas.',
+        detail: 'No tienes permiso para generar el reporte de ventas por cliente.',
       }),
     );
   });
@@ -72,7 +72,7 @@ describe('SalesReportActionComponent', () => {
     expect(messages.add).toHaveBeenCalledWith(
       expect.objectContaining({
         severity: 'error',
-        detail: 'No se pudo generar el reporte de ventas. Intente nuevamente.',
+        detail: 'No se pudo generar el reporte de ventas por cliente. Intente nuevamente.',
       }),
     );
   });

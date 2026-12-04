@@ -253,6 +253,7 @@ describe('MainLayoutComponent', () => {
         openInvoicesPdfModal: vi.fn(),
         openQuotesPdfModal: vi.fn(),
         openSalesReportModal: vi.fn(),
+        openTopProductsReportModal: vi.fn(),
         openAccountsReceivablePdfModal: vi.fn(),
         openAccountsPayablePdfModal: vi.fn(),
         openPurchasesPdfModal: vi.fn(),

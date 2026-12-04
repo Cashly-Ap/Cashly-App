@@ -18,6 +18,7 @@ export interface MenuCallbacks {
   openInvoicesPdfModal: () => void;
   openQuotesPdfModal: () => void;
   openSalesReportModal: () => void;
+  openTopProductsReportModal: () => void;
   openAccountsReceivablePdfModal: () => void;
   openAccountsPayablePdfModal: () => void;
   openPurchasesPdfModal: () => void;
@@ -100,7 +101,8 @@ export function buildMenuItems(callbacks: MenuCallbacks): MenuItem[] {
           'Reporte de stock': 'REPORT_STOCK',
           'Reporte de movimientos': 'REPORT_MOVEMENTS',
           'Reporte de facturas': 'REPORT_INVOICES',
-          'Reporte de ventas': 'REPORT_SALES',
+          'Ventas por cliente': 'REPORT_SALES',
+          'Productos más vendidos': 'REPORT_TOP_PRODUCTS',
           'Reporte de cuentas por cobrar': 'REPORT_RECEIVABLES',
           'Reporte de cuentas por pagar': 'REPORT_PAYABLES',
         } as Record<
@@ -292,12 +294,20 @@ export function buildMenuItems(callbacks: MenuCallbacks): MenuItem[] {
         ]),
         group('Análisis', 'pi pi-chart-line', [
           page('Dashboard', 'pi pi-chart-line', '/analytics/dashboard', BusinessModule.DASHBOARD),
-          report(
-            'Reporte de ventas',
-            'pi pi-chart-bar',
-            callbacks.openSalesReportModal,
-            BusinessModule.SALES_INVOICES_INVOICES,
-          ),
+          group('Reportes', 'pi pi-chart-bar', [
+            report(
+              'Ventas por cliente',
+              'pi pi-chart-bar',
+              callbacks.openSalesReportModal,
+              BusinessModule.SALES_INVOICES_INVOICES,
+            ),
+            report(
+              'Productos más vendidos',
+              'pi pi-star',
+              callbacks.openTopProductsReportModal,
+              BusinessModule.SALES_INVOICES_INVOICES,
+            ),
+          ]),
         ]),
         group('Plataforma', 'pi pi-cog', [
           page('Usuarios', 'pi pi-user', '/platform/users', BusinessModule.USERS),

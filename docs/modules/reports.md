@@ -21,6 +21,7 @@ Reporting is distributed across the features that own the underlying data. Each 
 | Movements report        | `inventory/warehouses/reporting`           | Movimientos                 |
 | Invoices PDF            | `sales/invoices/reporting`                 | Reporte de Facturas PDF     |
 | Sales report PDF/Excel  | `analytics/dashboard/reporting`            | Reporte de ventas           |
+| Top products PDF/Excel  | `analytics/dashboard/reporting`            | Productos más vendidos      |
 | Cash-register reports   | `finance/treasury/cash-register/reporting` | Reportes de Caja            |
 | Accounts receivable PDF | `finance/treasury/receivables/reporting`   | Cuentas por Cobrar PDF      |
 | Payment reports         | `finance/treasury/payments/reporting`      | —                           |

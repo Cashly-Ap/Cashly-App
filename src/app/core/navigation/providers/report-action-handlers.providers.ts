@@ -127,4 +127,15 @@ export const REPORT_ACTION_HANDLER_PROVIDERS: Provider[] = [
         ).then((module) => module.SalesReportActionComponent),
     },
   },
+  {
+    provide: REPORT_ACTION_HANDLERS,
+    multi: true,
+    useValue: {
+      key: 'topProducts',
+      load: () =>
+        import(
+          '@features/analytics/dashboard/reporting/components/top-products-report-action/top-products-report-action.component'
+        ).then((module) => module.TopProductsReportActionComponent),
+    },
+  },
 ];

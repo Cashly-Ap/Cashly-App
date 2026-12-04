@@ -1,5 +1,5 @@
 <app-report-pdf-modal
-  titleKey="analytics.dashboard.salesReport"
+  titleKey="analytics.dashboard.salesByCustomerReport"
   width="560px"
   [visible]="visible()"
   [loading]="false"
@@ -33,122 +33,45 @@
       </div>
     </div>
 
-    <div class="grid grid-cols-2 gap-4">
-      <app-select
-        inputId="salesReportMode"
-        label="analytics.dashboard.salesReportMode"
-        [options]="modeOptions | translateOptions"
-        [(ngModel)]="mode"
-        optionLabel="label"
-        optionValue="value"
+    <app-select
+      inputId="salesReportMode"
+      label="analytics.dashboard.salesReportMode"
+      [options]="modeOptions | translateOptions"
+      [(ngModel)]="mode"
+      optionLabel="label"
+      optionValue="value"
+    />
+
+    <div class="flex flex-col gap-2">
+      <span class="cashly-selection-label">
+        {{ 'analytics.dashboard.salesReportCustomers' | translate }}
+      </span>
+      <p-button
+        type="button"
+        [label]="'analytics.dashboard.salesReportSelectCustomers' | translate"
+        icon="pi pi-users"
+        severity="secondary"
+        [outlined]="true"
+        styleClass="w-full"
+        (onClick)="openCustomerPicker()"
       />
-
-      <app-select
-        inputId="salesReportGroupBy"
-        label="analytics.dashboard.salesReportGroupBy"
-        [options]="groupByOptions | translateOptions"
-        [(ngModel)]="groupBy"
-        optionLabel="label"
-        optionValue="value"
-      />
-    </div>
-
-    <div class="flex flex-col gap-4">
-      <div class="flex flex-col gap-2">
-        <span class="cashly-selection-label">
-          {{ 'analytics.dashboard.salesReportCustomers' | translate }}
-        </span>
-        <p-button
-          type="button"
-          [label]="'analytics.dashboard.salesReportSelectCustomers' | translate"
-          icon="pi pi-users"
-          severity="secondary"
-          [outlined]="true"
-          styleClass="w-full"
-          (onClick)="openCustomerPicker()"
-        />
-        @if (customers().length) {
-          <div class="flex flex-wrap gap-2">
-            @for (customer of customers(); track customer.id) {
-              <span
-                class="inline-flex items-center gap-2 rounded-full bg-surface-100 px-3 py-1 text-xs text-surface-700 dark:bg-surface-800 dark:text-surface-200"
-              >
-                {{ customer.label }}
-                <i
-                  class="pi pi-times cursor-pointer text-[0.65rem]"
-                  role="button"
-                  [attr.aria-label]="'analytics.dashboard.salesReportRemove' | translate"
-                  (click)="removeCustomer(customer.id)"
-                ></i>
-              </span>
-            }
-          </div>
-        }
-      </div>
-
-      <div class="flex flex-col gap-2">
-        <span class="cashly-selection-label">
-          {{ 'analytics.dashboard.salesReportProducts' | translate }}
-        </span>
-        <p-button
-          type="button"
-          [label]="'analytics.dashboard.salesReportSelectProducts' | translate"
-          icon="pi pi-box"
-          severity="secondary"
-          [outlined]="true"
-          styleClass="w-full"
-          (onClick)="openProductPicker()"
-        />
-        @if (products().length) {
-          <div class="flex flex-wrap gap-2">
-            @for (product of products(); track product.id) {
-              <span
-                class="inline-flex items-center gap-2 rounded-full bg-surface-100 px-3 py-1 text-xs text-surface-700 dark:bg-surface-800 dark:text-surface-200"
-              >
-                {{ product.label }}
-                <i
-                  class="pi pi-times cursor-pointer text-[0.65rem]"
-                  role="button"
-                  [attr.aria-label]="'analytics.dashboard.salesReportRemove' | translate"
-                  (click)="removeProduct(product.id)"
-                ></i>
-              </span>
-            }
-          </div>
-        }
-      </div>
-
-      <div class="flex flex-col gap-2">
-        <span class="cashly-selection-label">
-          {{ 'analytics.dashboard.salesReportCategories' | translate }}
-        </span>
-        <p-button
-          type="button"
-          [label]="'analytics.dashboard.salesReportSelectCategories' | translate"
-          icon="pi pi-tags"
-          severity="secondary"
-          [outlined]="true"
-          styleClass="w-full"
-          (onClick)="openCategoryPicker()"
-        />
-        @if (categories().length) {
-          <div class="flex flex-wrap gap-2">
-            @for (category of categories(); track category.id) {
-              <span
-                class="inline-flex items-center gap-2 rounded-full bg-surface-100 px-3 py-1 text-xs text-surface-700 dark:bg-surface-800 dark:text-surface-200"
-              >
-                {{ category.label }}
-                <i
-                  class="pi pi-times cursor-pointer text-[0.65rem]"
-                  role="button"
-                  [attr.aria-label]="'analytics.dashboard.salesReportRemove' | translate"
-                  (click)="removeCategory(category.id)"
-                ></i>
-              </span>
-            }
-          </div>
-        }
-      </div>
+      @if (customers().length) {
+        <div class="flex flex-wrap gap-2">
+          @for (customer of customers(); track customer.id) {
+            <span
+              class="inline-flex items-center gap-2 rounded-full bg-surface-100 px-3 py-1 text-xs text-surface-700 dark:bg-surface-800 dark:text-surface-200"
+            >
+              {{ customer.label }}
+              <i
+                class="pi pi-times cursor-pointer text-[0.65rem]"
+                role="button"
+                [attr.aria-label]="'analytics.dashboard.salesReportRemove' | translate"
+                (click)="removeCustomer(customer.id)"
+              ></i>
+            </span>
+          }
+        </div>
+      }
     </div>
   </div>
 

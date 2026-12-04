@@ -5,7 +5,8 @@
 
   <p-button
     type="button"
-    [label]="buttonLabel() || label() | translate"
+    [id]="inputId()"
+    [label]="(buttonLabel() || label()) | translate"
     [icon]="icon()"
     severity="secondary"
     [outlined]="true"

@@ -29,16 +29,9 @@ export class SalesReportApiService {
     if (filters.dateFrom) params = params.set('dateFrom', filters.dateFrom);
     if (filters.dateTo) params = params.set('dateTo', filters.dateTo);
     params = params.set('mode', filters.mode);
-    params = params.set('groupBy', filters.groupBy);
 
     for (const customerId of filters.customerIds ?? []) {
       params = params.append('customerIds', customerId);
-    }
-    for (const productId of filters.productIds ?? []) {
-      params = params.append('productIds', productId);
-    }
-    for (const categoryId of filters.categoryIds ?? []) {
-      params = params.append('categoryIds', categoryId);
     }
 
     return params;

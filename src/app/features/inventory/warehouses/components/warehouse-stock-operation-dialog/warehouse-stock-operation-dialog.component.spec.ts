@@ -10,7 +10,8 @@ import { ProductApplicationService } from '@features/catalog/products/services/a
 import { ProductApiService } from '@features/catalog/products/services/api/product-api.service';
 import { WarehouseApplicationService } from '@features/inventory/warehouses/services/application/warehouse-application.service';
 import { StockOverviewApiService } from '@features/inventory/warehouses/services/api/stock-overview-api.service';
-import { ProductPickerSelection } from '@shared/components/product-picker-dialog/product-picker.models';
+import { ProductPickerItem } from '@shared/components/product-picker-dialog/product-picker.models';
+import { LookupItem } from '@core/layouts/models/lookup-definition.model';
 
 describe('WarehouseStockOperationDialogComponent', () => {
   let fixture: ComponentFixture<WarehouseStockOperationDialogComponent>;
@@ -128,24 +129,24 @@ describe('WarehouseStockOperationDialogComponent', () => {
   });
 
   it('adds several selected products to separate lines', () => {
-    const selections = ['p1', 'p2'].map(
-      (id) =>
-        ({
-          product: {
-            id,
-            code: id,
-            name: id,
-            categoryName: '',
-            active: true,
-            price: 10,
-            totalStock: 20,
-            stockItems: [],
-          },
-          quantity: 1,
-          unitPrice: 10,
-          allocations: [],
-        }) as ProductPickerSelection,
-    );
+    const selections: LookupItem[] = ['p1', 'p2'].map((id) => {
+      const product: ProductPickerItem = {
+        id,
+        code: id,
+        name: id,
+        categoryName: '',
+        active: true,
+        price: 10,
+        totalStock: 20,
+        stockItems: [],
+      };
+      return {
+        id,
+        label: id,
+        description: id,
+        data: product,
+      };
+    });
 
     component.onProductsPicked(selections);
 

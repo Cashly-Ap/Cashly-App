@@ -3,6 +3,7 @@ import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
 import { BehaviorSubject, Subject, of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { NavigationHistoryService } from '@core/navigation/navigation-history.service';
+import { CategoryApiService } from '@features/catalog/categories/services/api/category-api.service';
 import { WarehouseMovementsPageComponent } from '@features/inventory/warehouses/pages/warehouse-movements-page/warehouse-movements-page.component';
 import {
   MovementGroupBy,
@@ -172,6 +173,7 @@ describe('WarehouseMovementsPageComponent', () => {
   let component: WarehouseMovementsPageComponent;
   let params: BehaviorSubject<ReturnType<typeof convertToParamMap>>;
   const api = { getOverview: vi.fn() };
+  const categoryApi = { getAll: vi.fn().mockReturnValue(of({ content: [] })) };
   const history = { back: vi.fn() };
   const router = { navigate: vi.fn().mockResolvedValue(true), events: of(), url: '/' };
 
@@ -184,6 +186,7 @@ describe('WarehouseMovementsPageComponent', () => {
       providers: [
         { provide: ActivatedRoute, useValue: { queryParamMap: params } },
         { provide: MovementOverviewApiService, useValue: api },
+        { provide: CategoryApiService, useValue: categoryApi },
         { provide: NavigationHistoryService, useValue: history },
         { provide: Router, useValue: router },
       ],
@@ -272,6 +275,7 @@ describe('WarehouseMovementsPageComponent', () => {
     api.getOverview.mockReturnValue(of(overview('WAREHOUSE')));
 
     component.onGroupByChange('WAREHOUSE');
+    component.applyFilters();
     fixture.detectChanges();
 
     expect(api.getOverview).toHaveBeenLastCalledWith(
@@ -289,6 +293,7 @@ describe('WarehouseMovementsPageComponent', () => {
     api.getOverview.mockReturnValue(of(overview('MOVEMENT_TYPE')));
 
     component.onGroupByChange('MOVEMENT_TYPE');
+    component.applyFilters();
     fixture.detectChanges();
 
     expect(api.getOverview).toHaveBeenLastCalledWith(
@@ -304,6 +309,7 @@ describe('WarehouseMovementsPageComponent', () => {
     api.getOverview.mockReturnValue(of(overview('NONE')));
 
     component.onGroupByChange('NONE');
+    component.applyFilters();
     fixture.detectChanges();
 
     expect(component.groups()).toEqual([]);
@@ -322,6 +328,7 @@ describe('WarehouseMovementsPageComponent', () => {
     component.onWarehouseChange(['wh-2']);
     component.onMovementTypeChange(['EXIT']);
     component.onGroupByChange('NONE');
+    component.applyFilters();
 
     expect(api.getOverview).toHaveBeenLastCalledWith({
       groupBy: 'NONE',
@@ -390,7 +397,8 @@ describe('WarehouseMovementsPageComponent', () => {
     fixture.detectChanges();
     expect((component.warehouseIds()[0] ?? null)).toBe('wh-2');
 
-    params.next(convertToParamMap({}));
+    component.onWarehouseChange([]);
+    component.applyFilters();
     fixture.detectChanges();
 
     expect((component.warehouseIds()[0] ?? null)).toBeNull();
@@ -465,6 +473,7 @@ describe('WarehouseMovementsPageComponent', () => {
     fixture.detectChanges();
 
     component.onProductChange(['p1']);
+    component.applyFilters();
     const stale = overview();
     stale.summary.netQuantity = 999;
     pending.next(stale);

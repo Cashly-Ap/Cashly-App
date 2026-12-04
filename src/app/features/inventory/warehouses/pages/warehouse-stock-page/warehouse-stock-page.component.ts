@@ -292,10 +292,10 @@ export class WarehouseStockPageComponent implements OnInit {
       groupBy: this.groupBy(),
       warehouseIds: this.warehouseIds(),
       categoryIds: this.categoryIds(),
-      productIds: this.productIds(),
       search: this.search() || undefined,
       page: this.page(),
       size: this.rows(),
+      ...(this.productIds().length > 0 ? { productIds: this.productIds() } : {}),
     });
   }
 

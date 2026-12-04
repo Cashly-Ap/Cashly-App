@@ -22,12 +22,12 @@ export class SalesReportActionComponent {
   private readonly messages = inject(MessageService);
 
   generatePdf(filters: SalesReportFilters): void {
-    this.viewer.showLoading('Reporte de Ventas');
+    this.viewer.showLoading('Ventas por cliente');
     this.api
       .downloadPdf(filters)
       .pipe(finalize(() => this.viewer.loading.set(false)))
       .subscribe({
-        next: (blob) => this.viewer.open(blob, 'Reporte de Ventas'),
+        next: (blob) => this.viewer.open(blob, 'Ventas por cliente'),
         error: (error: unknown) => {
           this.viewer.close();
           this.notifyError(error);
@@ -50,10 +50,10 @@ export class SalesReportActionComponent {
     const status = (error as { status?: number }).status;
     const detail =
       status === 403
-        ? 'No tienes permiso para generar el reporte de ventas.'
+        ? 'No tienes permiso para generar el reporte de ventas por cliente.'
         : status === 400
           ? 'Las fechas ingresadas no son válidas.'
-          : 'No se pudo generar el reporte de ventas. Intente nuevamente.';
+          : 'No se pudo generar el reporte de ventas por cliente. Intente nuevamente.';
 
     this.messages.add({
       severity: 'error',

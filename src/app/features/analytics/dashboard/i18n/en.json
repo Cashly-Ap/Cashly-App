@@ -64,6 +64,7 @@
   "analytics.dashboard.utilityChartTitle": "Utility (profit - spent)",
   "analytics.dashboard.utilityChartSubtitle": "Difference between profit and spent for the period",
   "analytics.dashboard.salesReport": "Sales Report",
+  "analytics.dashboard.salesByCustomerReport": "Sales by customer",
   "analytics.dashboard.salesReportFrom": "From",
   "analytics.dashboard.salesReportTo": "To",
   "analytics.dashboard.salesReportStartDate": "Start date",
@@ -80,5 +81,12 @@
   "analytics.dashboard.salesReportSelectProducts": "Select products",
   "analytics.dashboard.salesReportCategories": "Categories",
   "analytics.dashboard.salesReportSelectCategories": "Select categories",
-  "analytics.dashboard.salesReportRemove": "Remove selection"
+  "analytics.dashboard.salesReportRemove": "Remove selection",
+  "analytics.dashboard.topProductsReport": "Best-selling products",
+  "analytics.dashboard.topProductsReportFrom": "From",
+  "analytics.dashboard.topProductsReportTo": "To",
+  "analytics.dashboard.topProductsReportStartDate": "Start date",
+  "analytics.dashboard.topProductsReportEndDate": "End date",
+  "analytics.dashboard.topProductsReportLimit": "Limit",
+  "analytics.dashboard.topProductsReportAll": "All"
 }

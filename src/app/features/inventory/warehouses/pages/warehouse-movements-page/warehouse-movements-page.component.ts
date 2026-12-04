@@ -359,11 +359,11 @@ export class WarehouseMovementsPageComponent implements OnInit {
       groupBy: this.groupBy(),
       warehouseIds: this.warehouseIds(),
       productIds: this.productIds(),
-      categoryIds: this.categoryIds(),
       movementTypes: this.movementTypes(),
       search: this.search() || undefined,
       page: this.page(),
       size: this.rows(),
+      ...(this.categoryIds().length > 0 ? { categoryIds: this.categoryIds() } : {}),
     });
   }
 

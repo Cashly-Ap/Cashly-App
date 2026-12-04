@@ -24,45 +24,39 @@ describe('SalesReportApiService', () => {
     httpMock.verify();
   });
 
-  it('should request the PDF report with every filter', () => {
+  it('requests the PDF report with dates, mode and customers', () => {
     service
       .downloadPdf({
-        dateFrom: '2025-01-01',
-        dateTo: '2025-12-31',
+        dateFrom: '2026-01-01',
+        dateTo: '2026-12-31',
         mode: 'DETAILED',
-        groupBy: 'PRODUCT',
         customerIds: ['customer-1', 'customer-2'],
-        productIds: ['product-1'],
-        categoryIds: ['category-1'],
       })
       .subscribe((result) => expect(result).toBeInstanceOf(Blob));
 
     const req = httpMock.expectOne((request) => request.url === '/api/reports/sales/pdf');
     expect(req.request.method).toBe('GET');
     expect(req.request.responseType).toBe('blob');
-    expect(req.request.params.get('dateFrom')).toBe('2025-01-01');
-    expect(req.request.params.get('dateTo')).toBe('2025-12-31');
+    expect(req.request.params.get('dateFrom')).toBe('2026-01-01');
+    expect(req.request.params.get('dateTo')).toBe('2026-12-31');
     expect(req.request.params.get('mode')).toBe('DETAILED');
-    expect(req.request.params.get('groupBy')).toBe('PRODUCT');
     expect(req.request.params.getAll('customerIds')).toEqual(['customer-1', 'customer-2']);
-    expect(req.request.params.getAll('productIds')).toEqual(['product-1']);
-    expect(req.request.params.getAll('categoryIds')).toEqual(['category-1']);
+    expect(req.request.params.has('groupBy')).toBe(false);
+    expect(req.request.params.has('productIds')).toBe(false);
+    expect(req.request.params.has('categoryIds')).toBe(false);
     req.flush(mockBlob);
   });
 
-  it('should request the Excel report with the shared filters', () => {
+  it('requests the Excel report with the shared filters', () => {
     service
-      .downloadExcel({ mode: 'SIMPLE', groupBy: 'CUSTOMER' })
+      .downloadExcel({ mode: 'SIMPLE' })
       .subscribe((result) => expect(result).toBeInstanceOf(Blob));
 
     const req = httpMock.expectOne((request) => request.url === '/api/reports/sales/excel');
     expect(req.request.method).toBe('GET');
     expect(req.request.responseType).toBe('blob');
     expect(req.request.params.get('mode')).toBe('SIMPLE');
-    expect(req.request.params.get('groupBy')).toBe('CUSTOMER');
     expect(req.request.params.has('customerIds')).toBe(false);
-    expect(req.request.params.has('productIds')).toBe(false);
-    expect(req.request.params.has('categoryIds')).toBe(false);
     req.flush(mockBlob);
   });
 });

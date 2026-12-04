@@ -19,6 +19,7 @@ function createCallbacks(): MenuCallbacks {
     openInvoicesPdfModal: vi.fn(),
     openQuotesPdfModal: vi.fn(),
     openSalesReportModal: vi.fn(),
+    openTopProductsReportModal: vi.fn(),
     openAccountsReceivablePdfModal: vi.fn(),
     openAccountsPayablePdfModal: vi.fn(),
     openPurchasesPdfModal: vi.fn(),
@@ -170,7 +171,7 @@ describe('ERP navigation', () => {
     const menu = buildMenuItems(createCallbacks());
     const all = flatten(menu);
     const reportGroups = all.filter((item) => item.label === 'Reportes');
-    expect(reportGroups).toHaveLength(8);
+    expect(reportGroups).toHaveLength(9);
     expect(reportGroups.every((item) => !!item.children?.length)).toBe(true);
     expect(all.some((item) => item.routerLink === '/analytics/reports/inventory')).toBe(false);
 
@@ -183,6 +184,7 @@ describe('ERP navigation', () => {
       ['Almacenes', ['Reporte de stock', 'Reporte de movimientos']],
       ['Cuentas por cobrar', ['Reporte de cuentas por cobrar']],
       ['Cuentas por pagar', ['Reporte de cuentas por pagar']],
+      ['Análisis', ['Ventas por cliente', 'Productos más vendidos']],
     ] as const) {
       const sections = all.filter((item) => item.label === owner && item.children);
       const reportSection = sections
@@ -230,7 +232,7 @@ describe('ERP navigation', () => {
     const actions = flatten(buildMenuItems(callbacks)).filter((item) =>
       Object.values(reports).some((callback) => callback === item.command),
     );
-    expect(actions).toHaveLength(10);
+    expect(actions).toHaveLength(11);
     actions.forEach((item) => item.command?.());
     Object.values(reports).forEach((callback) => expect(callback).toHaveBeenCalledOnce());
   });
