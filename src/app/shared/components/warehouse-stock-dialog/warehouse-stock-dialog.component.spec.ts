@@ -136,11 +136,11 @@ describe('WarehouseStockDialogComponent', () => {
     host.stockMultiplier = 3;
     fixture.detectChanges();
 
-    expect(dialog.maxFor(entries[0])).toBe(8.333);
+    expect(dialog.maxFor(entries[0])).toBe(8.3333);
 
     dialog.updateAllocation(0, 999);
 
-    expect(dialog.draft()[0].allocated).toBe(8.333);
+    expect(dialog.draft()[0].allocated).toBe(8.3333);
   });
 
   it('should expose the required total for the batch', () => {

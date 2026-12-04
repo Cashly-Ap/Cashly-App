@@ -119,12 +119,12 @@ describe('StockAllocationButtonComponent', () => {
     host.stockMultiplier = 3;
     fixture.detectChanges();
 
-    expect(button.singleMax()).toBe(8.333);
+    expect(button.singleMax()).toBe(8.3333);
 
     button.onInlineChange(999);
 
     expect(host.onSaved).toHaveBeenCalledWith([
-      expect.objectContaining({ warehouseId: 'wh1', allocated: 8.333 }),
+      expect.objectContaining({ warehouseId: 'wh1', allocated: 8.3333 }),
     ]);
   });
 });
