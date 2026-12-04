@@ -221,7 +221,72 @@ export class CompanyUnitsApiService {
 
 ---
 
-## 7. Criterios de aceptación
+## 7. Venta por lote
+
+Solo aplica a productos con `baseUnit = "UNIT"`.
+
+El producto puede configurarse para venderse también por lote:
+
+```json
+{
+  "sellByLot": true,
+  "lotType": "BOX",
+  "unitsPerLot": 5
+}
+```
+
+Significa: `1 caja = 5 unidades`.
+
+### Tipos de lote
+
+| Código | Nombre |
+|---|---|
+| `BOX` | Caja |
+| `BAG` | Bolsa |
+| `PACK` | Bulto |
+| `SACK` | Saco |
+| `CASE` | Caja máster |
+| `ROLL` | Rollo |
+| `PALLET` | Pallet |
+| `CONTAINER` | Contenedor |
+| `DOZEN` | Docena |
+| `PAIR` | Par |
+| `OTHER` | Otro |
+
+Reglas:
+
+- `sellByLot = true` solo si `baseUnit = "UNIT"`.
+- `lotType` es obligatorio cuando `sellByLot = true`.
+- `unitsPerLot` debe ser mayor que cero.
+- Si `sellByLot = false`, `lotType` y `unitsPerLot` se ignoran.
+
+### En el formulario de producto
+
+- Si la unidad es `UNIT`, mostrar:
+  ```text
+  [x] Vender también por lote
+      Tipo de lote: [Caja ▼]
+      Unidades por lote: [5]
+  ```
+- Si la unidad no es `UNIT`, no mostrar esa opción.
+
+### En las líneas de venta
+
+El producto sigue manejándose en unidades base. Para vender 2 cajas de 5:
+
+```text
+cantidad enviada al backend = 2 × 5 = 10 unidades
+```
+
+La UI puede mostrar:
+
+```text
+2 cajas (10 unidades)
+```
+
+No se crean productos compuestos para los lotes. El lote es solo una configuración del mismo producto.
+
+## 8. Criterios de aceptación
 
 - [ ] La empresa puede elegir un preset y ve sus unidades pre-marcadas.
 - [ ] La empresa puede marcar/desmarcar cualquier unidad del catálogo.
@@ -232,4 +297,7 @@ export class CompanyUnitsApiService {
 - [ ] El listado y detalle muestran la unidad.
 - [ ] Las cantidades de productos `UNIT` son enteras en la UI.
 - [ ] Las cantidades de productos de medida permiten decimales.
-- [ ] Los empaques siguen creándose como productos compuestos.
+- [ ] Solo los productos `UNIT` permiten configurar venta por lote.
+- [ ] Se puede elegir tipo de lote (`BOX`, `BAG`, `PACK`, etc.) y unidades por lote.
+- [ ] Al vender por lote, se envía al backend la cantidad convertida a unidades.
+- [ ] No se crean productos compuestos para los lotes.
