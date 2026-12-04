@@ -93,6 +93,8 @@
   "shared.selectedProducts": "Selected products ({{count}})",
   "shared.selectedCategories": "Selected categories ({{count}})",
   "shared.selectedWarehouses": "Selected warehouses ({{count}})",
+  "shared.selectedUsers": "Selected users ({{count}})",
+  "shared.selectedRoles": "Selected roles ({{count}})",
   "shared.selectedRecords": "Selected records ({{count}})",
   "shared.page": "Page",
   "shared.theSelectedRecordIsNoLongerAvailableSearchAgain": "The selected record is no longer available. Search again.",

@@ -22,6 +22,7 @@ import { EmptyStateComponent } from '@shared/components/ui/empty-state/empty-sta
 import { PaginatorComponent } from '@shared/components/ui/paginator/paginator.component';
 import { FilterFieldComponent } from '@shared/components/ui/filter-field/filter-field.component';
 import { ListFilterComponent } from '@shared/components/list/list-filter/list-filter.component';
+import { LookupMultiSelectComponent } from '@shared/components/ui/selection/lookup-multi-select/lookup-multi-select.component';
 import { MultiSelectComponent } from '@shared/components/ui/selection/multi-select/multi-select.component';
 import { AuditTrailDialogService } from '@shared/services/audit-trail-dialog.service';
 import { AuditAction, AuditFilters, AuditTrailRequest } from '@features/platform/audit/models';
@@ -49,6 +50,7 @@ interface AuditOption<T> {
     PaginatorComponent,
     FilterFieldComponent,
     ListFilterComponent,
+    LookupMultiSelectComponent,
     MultiSelectComponent,
     AuditTrailListComponent,
   ],

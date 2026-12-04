@@ -52,16 +52,15 @@
 
       @if (actorOptions().length > 0) {
         <app-filter-field labelKey="audit.filters.actor">
-          <app-multi-select
+          <app-lookup-multi-select
+            route="/platform/users"
+            title="audit.filters.actor"
+            selectedLabel="shared.selectedUsers"
             [options]="actorOptions()"
             [ngModel]="selectedActorIds()"
             (ngModelChange)="onActorsChange($event)"
             optionLabel="label"
             optionValue="value"
-            [filter]="true"
-            [showClear]="true"
-            placeholder="audit.filters.actor"
-            [maxSelectedLabels]="2"
           />
         </app-filter-field>
       }

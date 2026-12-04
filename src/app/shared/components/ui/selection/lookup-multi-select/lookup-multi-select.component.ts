@@ -33,6 +33,7 @@ interface SelectedLookupItem {
 })
 export class LookupMultiSelectComponent extends SelectionValueAccessor<readonly string[]> {
   private readonly selection = inject(RecordSelectionService);
+  private readonly labels = new Map<string, string>();
 
   readonly route = input.required<string>();
   readonly title = input('');
@@ -56,6 +57,8 @@ export class LookupMultiSelectComponent extends SelectionValueAccessor<readonly 
     if (route.includes('/catalog/products')) return 'shared.selectedProducts';
     if (route.includes('/inventory/warehouses')) return 'shared.selectedWarehouses';
     if (route.includes('/partners/customers')) return 'shared.selectedCustomers';
+    if (route.includes('/platform/users')) return 'shared.selectedUsers';
+    if (route.includes('/platform/roles')) return 'shared.selectedRoles';
     return 'shared.selectedRecords';
   });
 
@@ -69,7 +72,9 @@ export class LookupMultiSelectComponent extends SelectionValueAccessor<readonly 
       const option = options.find((item) => String(item[valueKey]) === String(value));
       return {
         value: String(value),
-        label: option ? String(option[labelKey]) : String(value),
+        label: option
+          ? String(option[labelKey])
+          : (this.labels.get(String(value)) ?? String(value)),
       };
     });
   });
@@ -80,7 +85,10 @@ export class LookupMultiSelectComponent extends SelectionValueAccessor<readonly 
       multiple: true,
       selectedIds: this.value() ?? [],
       selectedLabel: this.effectiveSelectedLabel(),
-      onConfirm: (items) => this.commit(items.map((item) => item.id)),
+      onConfirm: (items) => {
+        for (const item of items) this.labels.set(item.id, item.label);
+        this.commit(items.map((item) => item.id));
+      },
     });
   }
 

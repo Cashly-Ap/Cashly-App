@@ -8,10 +8,10 @@ import { UserApiService } from '@features/platform/auth/user/services/api/user-a
 import { AccessManagementService } from '@features/platform/auth/authorization/services/access-management.service';
 import { documentListAction } from '@shared/models/document-list-action';
 import {
+  arrayLookupFilter,
   booleanLookupFilter,
   lookupOption,
   pageLookupResult,
-  textLookupFilter,
 } from '@shared/utils/navigation-lookup';
 
 const ACTIVE_OPTIONS = [lookupOption('Activos', 'true'), lookupOption('Inactivos', 'false')];
@@ -35,7 +35,7 @@ export const USER_LOOKUP: LookupDefinition = {
         action: action === 'DELETE' ? 'DELETE' : undefined,
         page: query.page,
         size: query.size,
-        role: textLookupFilter(query.filters['role']),
+        roleIds: arrayLookupFilter(query.filters['roleIds']),
         active: booleanLookupFilter(query.filters['active']),
         orderBy: 'userName',
         orderDir: 'asc',
@@ -64,10 +64,12 @@ export const USER_LOOKUP: LookupDefinition = {
       defaultValue: 'true',
     },
     {
-      key: 'role',
+      key: 'roleIds',
       label: 'navigation.filters.role',
-      options: [lookupOption('Todos los roles', ''), ...sources.roles],
-      defaultValue: '',
+      kind: 'multiselect',
+      options: sources.roles,
+      defaultValue: [],
+      lookup: { route: '/platform/roles', title: 'platform.auth.user.role' },
     },
   ],
   loadFilterSources: (injector, sources) => {
