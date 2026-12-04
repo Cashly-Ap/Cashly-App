@@ -23,6 +23,7 @@ import {
 import {
   findPermissionModule,
   isRootPermission,
+  normalizePermissionSelection,
   replaceModulePermissions,
   rootPermission,
   togglePermission,
@@ -225,7 +226,11 @@ export class PermissionEditorComponent {
         if (preset === 'read') return isRootPermission(code);
         return this.authorization.can(code);
       });
-    const next = replaceModulePermissions(this.permissions(), module, selected);
+    const next = normalizePermissionSelection(
+      this.modules,
+      replaceModulePermissions(this.permissions(), module, selected),
+      (code) => this.authorization.can(code),
+    );
     this.permissionsChange.emit(next);
   }
 
@@ -245,7 +250,9 @@ export class PermissionEditorComponent {
           return this.authorization.can(code);
         });
     });
-    this.permissionsChange.emit(selected);
+    this.permissionsChange.emit(
+      normalizePermissionSelection(this.modules, selected, (code) => this.authorization.can(code)),
+    );
   }
 
   toggle(code: AppPermission): void {

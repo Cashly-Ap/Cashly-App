@@ -54,7 +54,7 @@ import { SubmitButtonComponent } from '@shared/components/ui/submit-button/submi
 import { PageHeaderComponent } from '@shared/components/ui/page-header/page-header.component';
 import { FilterFieldComponent } from '@shared/components/ui/filter-field/filter-field.component';
 import { PaginatorComponent } from '@shared/components/ui/paginator/paginator.component';
-import { MultiSelectComponent } from '@shared/components/ui/selection/multi-select/multi-select.component';
+import { LookupMultiSelectComponent } from '@shared/components/ui/selection/lookup-multi-select/lookup-multi-select.component';
 import { SelectComponent } from '@shared/components/ui/selection/select/select.component';
 @Component({
   selector: 'app-products-list-page',
@@ -80,7 +80,7 @@ import { SelectComponent } from '@shared/components/ui/selection/select/select.c
     InputIconModule,
     ConfirmDialogModule,
     PopoverModule,
-    MultiSelectComponent,
+    LookupMultiSelectComponent,
     SelectComponent,
     TooltipModule,
     ToggleSwitchModule,

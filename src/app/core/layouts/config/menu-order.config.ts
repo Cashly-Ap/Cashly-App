@@ -28,6 +28,7 @@ const contractCallbacks: MenuCallbacks = {
   openOrdersPdfModal: noop,
   openInvoicesPdfModal: noop,
   openQuotesPdfModal: noop,
+  openSalesReportModal: noop,
   openAccountsReceivablePdfModal: noop,
   openAccountsPayablePdfModal: noop,
   openPurchasesPdfModal: noop,

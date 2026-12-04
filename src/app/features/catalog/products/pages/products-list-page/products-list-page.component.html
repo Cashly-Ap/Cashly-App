@@ -25,14 +25,14 @@
               (apply)="applyFilters()"
             >
               <app-filter-field labelKey="finance.billing.invoices.category">
-                <app-multi-select
+                <app-lookup-multi-select
+                  route="/catalog/categories"
+                  title="finance.billing.invoices.category"
                   [options]="categoryOptions()"
                   [ngModel]="filterCategoryIds()"
                   (ngModelChange)="onCategoryFilterChange($event)"
                   optionLabel="label"
                   optionValue="value"
-                  placeholder="finance.billing.invoices.allCategories"
-                  [maxSelectedLabels]="2"
                 />
               </app-filter-field>
               <app-filter-field labelKey="shared.type">

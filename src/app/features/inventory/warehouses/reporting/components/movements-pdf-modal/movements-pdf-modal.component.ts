@@ -20,7 +20,7 @@ import { MovementsPdfFilters } from '@features/inventory/warehouses/reporting/mo
 
 import { LoadingSpinnerComponent } from '@shared/components/ui/loading-spinner/loading-spinner.component';
 import { ReportPdfModalComponent } from '@shared/components/ui/report-pdf-modal/report-pdf-modal.component';
-import { MultiSelectComponent } from '@shared/components/ui/selection/multi-select/multi-select.component';
+import { LookupMultiSelectComponent } from '@shared/components/ui/selection/lookup-multi-select/lookup-multi-select.component';
 import { SelectComponent } from '@shared/components/ui/selection/select/select.component';
 import { DateInputComponent } from '@shared/components/ui/selection/date-input/date-input.component';
 @Component({
@@ -31,7 +31,7 @@ import { DateInputComponent } from '@shared/components/ui/selection/date-input/d
     DateInputComponent,
     ReportPdfModalComponent,
     LoadingSpinnerComponent,
-    MultiSelectComponent,
+    LookupMultiSelectComponent,
     SelectComponent,
     TranslatePipe,
     PermissionDirective,

@@ -44,6 +44,7 @@ export class ModalComponent {
   readonly showHeader = input(true);
   readonly closeAriaLabel = input<string | undefined>(undefined);
   readonly maskStyleClass = input<string | undefined>(undefined);
+  readonly focusOnShow = input(true);
 
   readonly visibleChange = output<boolean>();
   readonly onShow = output<void>();
@@ -103,6 +104,9 @@ export class ModalComponent {
 
   onDialogShow(): void {
     this.shown.set(true);
+    if (!this.focusOnShow() && this.document.activeElement instanceof HTMLElement) {
+      this.document.activeElement.blur();
+    }
     this.onShow.emit();
     if (!this.maximizable()) return;
     if (!this.document.documentElement.classList.contains('cashly-modal-large')) return;

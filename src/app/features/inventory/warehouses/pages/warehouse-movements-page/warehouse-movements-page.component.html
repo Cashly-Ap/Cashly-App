@@ -24,49 +24,40 @@
               (apply)="applyFilters()"
             >
               <div data-testid="movement-filters-panel" class="contents">
-                <app-multi-select
-                  inputId="movement-product"
+                <app-lookup-multi-select
+                  route="/catalog/products"
+                  title="finance.billing.returns.product"
                   label="finance.billing.returns.product"
+                  icon="pi pi-box"
                   [options]="products()"
                   optionLabel="name"
                   optionValue="id"
                   [ngModel]="productIds()"
                   (ngModelChange)="onProductChange($event)"
-                  placeholder="inventory.warehouses.allProducts"
-                  [showClear]="true"
-                  [filter]="true"
-                  filterBy="name,code"
-                  [maxSelectedLabels]="2"
                 />
 
-                <app-multi-select
-                  inputId="movement-warehouse"
+                <app-lookup-multi-select
+                  route="/inventory/warehouses"
+                  title="inventory.warehouses.warehouse"
                   label="inventory.warehouses.warehouse"
+                  icon="pi pi-warehouse"
                   [options]="warehouses()"
                   optionLabel="name"
                   optionValue="id"
                   [ngModel]="warehouseIds()"
                   (ngModelChange)="onWarehouseChange($event)"
-                  placeholder="inventory.warehouses.allWarehouses"
-                  [showClear]="true"
-                  [filter]="true"
-                  filterBy="name"
-                  [maxSelectedLabels]="2"
                 />
 
-                <app-multi-select
-                  inputId="movement-category"
+                <app-lookup-multi-select
+                  route="/catalog/categories"
+                  title="finance.billing.invoices.category"
                   label="finance.billing.invoices.category"
+                  icon="pi pi-tags"
                   [options]="categories()"
                   optionLabel="name"
                   optionValue="id"
                   [ngModel]="categoryIds()"
                   (ngModelChange)="onCategoryChange($event)"
-                  placeholder="finance.billing.invoices.allCategories"
-                  [showClear]="true"
-                  [filter]="true"
-                  filterBy="name"
-                  [maxSelectedLabels]="2"
                 />
 
                 <app-multi-select

@@ -116,6 +116,7 @@ export const PRODUCT_LOOKUP: LookupDefinition = {
       kind: 'multiselect',
       options: sources.categories,
       defaultValue: [],
+      lookup: { route: '/catalog/categories', title: 'finance.billing.invoices.category' },
     },
     {
       key: 'composite',

@@ -17,6 +17,10 @@ export interface LookupFilterDefinition {
   options?: readonly LookupFilterOption[];
   defaultValue: LookupFilterValue;
   resetKeys?: readonly string[];
+  lookup?: {
+    route: string;
+    title?: string;
+  };
 }
 
 export interface LookupFilterValueMap {

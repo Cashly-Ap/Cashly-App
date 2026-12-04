@@ -20,22 +20,26 @@
         />
       </div>
 
-      <app-multi-select
+      <app-lookup-multi-select
+        route="/catalog/categories"
+        title="finance.billing.invoices.category"
         label="finance.billing.invoices.category"
+        icon="pi pi-tags"
         [options]="categoryOptions()"
         [(ngModel)]="categoryIds"
         optionLabel="label"
         optionValue="value"
-        placeholder="finance.billing.invoices.allCategories"
       />
 
-      <app-multi-select
+      <app-lookup-multi-select
+        route="/inventory/warehouses"
+        title="inventory.warehouses.warehouse"
         label="inventory.warehouses.warehouse"
+        icon="pi pi-warehouse"
         [options]="warehouseOptions()"
         [(ngModel)]="warehouseIds"
         optionLabel="label"
         optionValue="value"
-        placeholder="inventory.warehouses.allWarehouses"
       />
 
       <app-select

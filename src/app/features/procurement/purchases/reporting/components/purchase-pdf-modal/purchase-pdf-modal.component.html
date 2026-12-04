@@ -69,30 +69,26 @@
         [maxSelectedLabels]="2"
       />
 
-      <app-multi-select
-        inputId="product"
+      <app-lookup-multi-select
+        route="/catalog/products"
+        title="finance.billing.returns.product"
         label="finance.billing.returns.product"
+        icon="pi pi-box"
         [options]="productOptions()"
         [(ngModel)]="productIds"
         optionLabel="label"
         optionValue="value"
-        placeholder="finance.billing.invoices.allProducts"
-        [filter]="true"
-        filterPlaceholder="finance.billing.invoices.searchProducts"
-        [maxSelectedLabels]="2"
       />
 
-      <app-multi-select
-        inputId="category"
+      <app-lookup-multi-select
+        route="/catalog/categories"
+        title="finance.billing.invoices.category"
         label="finance.billing.invoices.category"
+        icon="pi pi-tags"
         [options]="categoryOptions()"
         [(ngModel)]="categoryIds"
         optionLabel="label"
         optionValue="value"
-        placeholder="finance.billing.invoices.allCategories"
-        [filter]="true"
-        filterPlaceholder="finance.billing.invoices.searchCategories"
-        [maxSelectedLabels]="2"
       />
     </div>
   }

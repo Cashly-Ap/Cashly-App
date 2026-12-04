@@ -151,6 +151,7 @@ export class LookupSessionService {
         kind: filter.kind ?? 'select',
         value: filterValues()[filter.key] ?? filter.defaultValue,
         options: [...(filter.options ?? [])],
+        lookup: filter.lookup,
         change: (value: string | string[]) => {
           filterValues.update((values) => {
             const next = { ...values, [filter.key]: value };

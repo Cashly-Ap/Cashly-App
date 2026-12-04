@@ -20,6 +20,7 @@ import { PaginatorState } from 'primeng/paginator';
 import { SearchFieldComponent } from '@shared/components/ui/search-field/search-field.component';
 import { DateInputComponent } from '@shared/components/ui/selection/date-input/date-input.component';
 import { MultiSelectComponent } from '@shared/components/ui/selection/multi-select/multi-select.component';
+import { LookupMultiSelectComponent } from '@shared/components/ui/selection/lookup-multi-select/lookup-multi-select.component';
 import {
   ListNavigationColumn,
   ListNavigationService,
@@ -74,6 +75,7 @@ const STATUS_LABEL_KEYS: Record<string, string> = {
     SearchFieldComponent,
     DateInputComponent,
     MultiSelectComponent,
+    LookupMultiSelectComponent,
     LocalizedDatePipe,
     LocalizedNumberPipe,
     LocalizedCurrencyPipe,
@@ -350,6 +352,12 @@ export class ListNavigationPickerComponent {
     this.expandedIds.set([]);
     change(value);
   }
+
+  multiValue(value: string | readonly string[] | null): readonly string[] {
+    return Array.isArray(value) ? value : this.emptyMultiValue;
+  }
+
+  private readonly emptyMultiValue: readonly string[] = [];
 
   private readonly dateValueCache = new Map<string, Date>();
 

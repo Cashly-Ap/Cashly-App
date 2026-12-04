@@ -45,14 +45,24 @@
                 >{{ filter.label | translate }}</span
               >
               @if (filter.kind === 'multiselect') {
-                <app-multi-select
-                  [options]="filter.options ?? [] | translateOptions"
-                  optionLabel="label"
-                  optionValue="value"
-                  [ngModel]="filter.value"
-                  (ngModelChange)="changeFilter(filter.change, $event)"
-                  [placeholder]="filter.label | translate"
-                />
+                @if (filter.lookup) {
+                  <app-lookup-multi-select
+                    [route]="filter.lookup.route"
+                    [title]="filter.lookup.title ?? filter.label"
+                    [options]="filter.options"
+                    [ngModel]="multiValue(filter.value)"
+                    (ngModelChange)="changeFilter(filter.change, $event)"
+                  />
+                } @else {
+                  <app-multi-select
+                    [options]="filter.options ?? [] | translateOptions"
+                    optionLabel="label"
+                    optionValue="value"
+                    [ngModel]="filter.value"
+                    (ngModelChange)="changeFilter(filter.change, $event)"
+                    [placeholder]="filter.label | translate"
+                  />
+                }
               } @else if (filter.kind === 'date') {
                 <app-date-input
                   [ngModel]="dateValue(filter.value)"
@@ -75,24 +85,28 @@
         </app-list-filter>
       </div>
 
-      @if (selectionMode()?.multiple && selectedSelectionRecords().length > 0) {
+      @if (selectionMode()?.multiple) {
         <div class="rounded-lg p-3 border border-primary/30 bg-primary/5">
           <div class="flex items-center gap-2 text-sm font-semibold text-primary mb-2">
             <i class="pi pi-check-circle"></i>
             <span>
               {{
-                selectionMode()?.selectedLabel ?? 'shared.selectedCustomers'
+                selectionMode()?.selectedLabel ?? 'shared.selectedRecords'
                   | translate: { count: selectedSelectionRecords().length }
               }}
             </span>
           </div>
-          <div class="flex flex-wrap gap-2">
+          <div class="flex flex-wrap items-center gap-2 min-h-7">
             @for (record of selectedSelectionRecords(); track $index) {
               <span
                 class="inline-flex items-center gap-1.5 px-2 py-1 rounded-md bg-white dark:bg-surface-800 border border-primary/30 text-xs"
               >
                 <i class="pi pi-check text-primary"></i>
                 {{ record.label }}
+              </span>
+            } @empty {
+              <span class="text-xs text-surface-500 dark:text-surface-400">
+                {{ 'shared.noRecordsSelected' | translate }}
               </span>
             }
           </div>

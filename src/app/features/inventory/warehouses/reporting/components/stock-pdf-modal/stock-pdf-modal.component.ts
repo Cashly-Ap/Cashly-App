@@ -20,7 +20,7 @@ import { StockPdfFilters } from '@features/inventory/warehouses/reporting/models
 
 import { LoadingSpinnerComponent } from '@shared/components/ui/loading-spinner/loading-spinner.component';
 import { ReportPdfModalComponent } from '@shared/components/ui/report-pdf-modal/report-pdf-modal.component';
-import { MultiSelectComponent } from '@shared/components/ui/selection/multi-select/multi-select.component';
+import { LookupMultiSelectComponent } from '@shared/components/ui/selection/lookup-multi-select/lookup-multi-select.component';
 import { SelectComponent } from '@shared/components/ui/selection/select/select.component';
 @Component({
   selector: 'app-stock-pdf-modal',
@@ -29,7 +29,7 @@ import { SelectComponent } from '@shared/components/ui/selection/select/select.c
   imports: [
     ReportPdfModalComponent,
     LoadingSpinnerComponent,
-    MultiSelectComponent,
+    LookupMultiSelectComponent,
     SelectComponent,
     TranslatePipe,
     PermissionDirective,

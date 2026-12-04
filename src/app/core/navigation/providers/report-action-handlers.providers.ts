@@ -116,4 +116,15 @@ export const REPORT_ACTION_HANDLER_PROVIDERS: Provider[] = [
         ).then((module) => module.PayableReportActionComponent),
     },
   },
+  {
+    provide: REPORT_ACTION_HANDLERS,
+    multi: true,
+    useValue: {
+      key: 'sales',
+      load: () =>
+        import(
+          '@features/analytics/dashboard/reporting/components/sales-report-action/sales-report-action.component'
+        ).then((module) => module.SalesReportActionComponent),
+    },
+  },
 ];

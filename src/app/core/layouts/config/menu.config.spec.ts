@@ -18,6 +18,7 @@ function createCallbacks(): MenuCallbacks {
     openOrdersPdfModal: vi.fn(),
     openInvoicesPdfModal: vi.fn(),
     openQuotesPdfModal: vi.fn(),
+    openSalesReportModal: vi.fn(),
     openAccountsReceivablePdfModal: vi.fn(),
     openAccountsPayablePdfModal: vi.fn(),
     openPurchasesPdfModal: vi.fn(),
@@ -205,7 +206,8 @@ describe('ERP navigation', () => {
       ['Compras', 'Reporte de listados de compras'],
     ] as const) {
       const section = all.find(
-        (item) => item.label === owner && item.children?.some((child) => child.label === 'Reportes'),
+        (item) =>
+          item.label === owner && item.children?.some((child) => child.label === 'Reportes'),
       );
       const reports = section?.children?.find((item) => item.label === 'Reportes');
       expect(reports?.children?.map((item) => item.label)).toContain(download);
@@ -228,7 +230,7 @@ describe('ERP navigation', () => {
     const actions = flatten(buildMenuItems(callbacks)).filter((item) =>
       Object.values(reports).some((callback) => callback === item.command),
     );
-    expect(actions).toHaveLength(9);
+    expect(actions).toHaveLength(10);
     actions.forEach((item) => item.command?.());
     Object.values(reports).forEach((callback) => expect(callback).toHaveBeenCalledOnce());
   });

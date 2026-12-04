@@ -3,6 +3,7 @@
   [loading]="loading()"
   [header]="titleKey() | translate"
   [style]="{ width: width() }"
+  [focusOnShow]="focusOnShow()"
   (visibleChange)="visibleChange.emit($event)"
   (onShow)="show.emit()"
 >

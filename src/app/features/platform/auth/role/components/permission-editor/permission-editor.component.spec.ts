@@ -59,6 +59,29 @@ describe('Permission editor', () => {
     expect(component.allPermissions()).toContain('FINANCE_TREASURY_RECEIVABLES_VIEW_LIST');
   });
 
+  it('places the sales report under Dashboard and grants its invoice root', () => {
+    fixture.detectChanges();
+    const dashboard = component
+      .filteredCatalog()
+      .find((area) => area.areaKey === 'navigation.labels.analytics')
+      ?.sections.flatMap((section) => section.modules)
+      .find((module) => module.moduleKey === 'navigation.labels.dashboard');
+
+    expect(dashboard?.permissions.map((permission) => permission.code)).toContain(
+      'SALES_INVOICES_INVOICES_REPORT_SALES',
+    );
+
+    component.toggle('SALES_INVOICES_INVOICES_REPORT_SALES' as AppPermission);
+
+    expect(emitted.at(-1)).toEqual(
+      expect.arrayContaining([
+        'DASHBOARD_VIEW',
+        'SALES_INVOICES_INVOICES_VIEW_LIST',
+        'SALES_INVOICES_INVOICES_REPORT_SALES',
+      ]),
+    );
+  });
+
   it('includes Company under Platform', () => {
     fixture.detectChanges();
     expect(component.allPermissions()).toContain('COMPANY_VIEW');

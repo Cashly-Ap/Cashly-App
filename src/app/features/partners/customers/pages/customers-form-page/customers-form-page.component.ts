@@ -9,7 +9,7 @@ import { TabsModule } from 'primeng/tabs';
 import { MessageService } from 'primeng/api';
 import { InputTextModule } from 'primeng/inputtext';
 import { ButtonModule } from 'primeng/button';
-import { MultiSelectComponent } from '@shared/components/ui/selection/multi-select/multi-select.component';
+import { LookupMultiSelectComponent } from '@shared/components/ui/selection/lookup-multi-select/lookup-multi-select.component';
 import {
   FormContainerComponent,
   FormHeaderComponent,
@@ -71,7 +71,7 @@ import { PanelCardComponent } from '@shared/components/ui/panel-card/panel-card.
     TabsModule,
     InputTextModule,
     ButtonModule,
-    MultiSelectComponent,
+    LookupMultiSelectComponent,
     FormContainerComponent,
     FormHeaderComponent,
     FormActionsComponent,

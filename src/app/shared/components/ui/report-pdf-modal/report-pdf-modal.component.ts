@@ -14,6 +14,7 @@ export class ReportPdfModalComponent {
   readonly loading = input(false);
   readonly titleKey = input.required<string>();
   readonly width = input('500px');
+  readonly focusOnShow = input(false);
 
   readonly visibleChange = output<boolean>();
   readonly show = output<void>();

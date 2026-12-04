@@ -15,6 +15,10 @@ export interface ListNavigationFilter {
   kind?: 'select' | 'multiselect' | 'date';
   value: string | readonly string[] | null;
   options?: readonly { label: string; value: string }[];
+  lookup?: {
+    route: string;
+    title?: string;
+  };
   change: (value: string | string[]) => void;
 }
 

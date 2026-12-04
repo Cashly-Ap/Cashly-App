@@ -208,7 +208,6 @@ describe('MainLayoutComponent', () => {
     expect(component).toBeTruthy();
   });
 
-
   it('opens every report modal from desktop and mobile without changing the current route', () => {
     const collect = (items: import('primeng/api').MenuItem[]): import('primeng/api').MenuItem[] =>
       items.flatMap((item) => [item, ...collect(item.items ?? [])]);
@@ -253,6 +252,7 @@ describe('MainLayoutComponent', () => {
         openOrdersPdfModal: vi.fn(),
         openInvoicesPdfModal: vi.fn(),
         openQuotesPdfModal: vi.fn(),
+        openSalesReportModal: vi.fn(),
         openAccountsReceivablePdfModal: vi.fn(),
         openAccountsPayablePdfModal: vi.fn(),
         openPurchasesPdfModal: vi.fn(),

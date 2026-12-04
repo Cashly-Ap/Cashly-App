@@ -24,6 +24,7 @@ const REPORT_ACTIONS: ReadonlyArray<readonly [label: string, action: string]> = 
   ['Reporte de catálogo comercial', 'REPORT_COMMERCIAL_CATALOG'],
   ['Reporte de stock', 'REPORT_STOCK'],
   ['Reporte de movimientos', 'REPORT_MOVEMENTS'],
+  ['Reporte de ventas', 'REPORT_SALES'],
   ['Reporte de cuentas por cobrar', 'REPORT_RECEIVABLES'],
   ['Reporte de cuentas por pagar', 'REPORT_PAYABLES'],
 ];
@@ -41,6 +42,7 @@ function callbacks(): MenuCallbacks {
     openOrdersPdfModal: vi.fn(),
     openInvoicesPdfModal: vi.fn(),
     openQuotesPdfModal: vi.fn(),
+    openSalesReportModal: vi.fn(),
     openAccountsReceivablePdfModal: vi.fn(),
     openAccountsPayablePdfModal: vi.fn(),
     openPurchasesPdfModal: vi.fn(),
