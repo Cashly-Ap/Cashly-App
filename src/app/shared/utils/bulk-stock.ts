@@ -1,6 +1,10 @@
+import { baseQuantityForLot } from '@core/units/lot.models';
+
 export interface BulkStockItem {
   productId: string;
   quantity: number;
+  sellByLot?: boolean;
+  unitsPerLot?: number | null;
   stock: readonly { warehouseId: string; available: number }[];
   warehouseAllocations: readonly {
     warehouseId: string;
@@ -37,7 +41,7 @@ export function bulkStockIssueFor(
   const multiplier = stockMultiplierFor(customerCount);
   if (multiplier <= 1) return null;
 
-  const required = item.quantity * multiplier;
+  const required = baseQuantityForLot(item.quantity, item.sellByLot, item.unitsPerLot) * multiplier;
   const totalAvailable = item.stock.reduce((sum, entry) => sum + entry.available, 0);
   if (required - totalAvailable > EPSILON) {
     return {
@@ -52,10 +56,12 @@ export function bulkStockIssueFor(
     if (allocation.allocated <= 0) continue;
     const stock = item.stock.find((entry) => entry.warehouseId === allocation.warehouseId);
     const available = stock?.available ?? allocation.available ?? 0;
-    if (allocation.allocated * multiplier - available > EPSILON) {
+    const requiredAllocation =
+      baseQuantityForLot(allocation.allocated, item.sellByLot, item.unitsPerLot) * multiplier;
+    if (requiredAllocation - available > EPSILON) {
       return {
         productId: item.productId,
-        required: allocation.allocated * multiplier,
+        required: requiredAllocation,
         available,
         warehouseId: allocation.warehouseId,
       };

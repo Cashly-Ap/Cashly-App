@@ -40,13 +40,14 @@ import {
   LookupResult,
 } from '@core/layouts/models/lookup-definition.model';
 import {
+  orderDetailsToForm,
   quoteItemsToForm,
   quoteLinesToForm,
   quoteLinesToLookupRows,
   quoteToLookupItem,
   SOURCE_DOCUMENT_COLUMNS,
   SOURCE_LINE_COLUMNS,
-} from '@features/sales/invoices/invoices/models/invoice-source-lookup.mapper';
+} from '@features/sales/shared/sales-line.mapper';
 import { mergeOrderItems } from '@features/sales/orders/utils/merge-order-items';
 import {
   findStockIssue,
@@ -223,32 +224,7 @@ export class OrderFormPageComponent implements OnInit, OnDestroy {
         this.form.patchValue({ customerId: order.customerId });
         this.selectedCustomer.set({ id: order.customerId } as CustomerList);
         this.resolveSingleWarehouse(order.customerId);
-        this.items.set(
-          order.items.map((item) => {
-            return {
-              productId: item.productId,
-              productCode: item.productCode,
-              productName: item.productName,
-              quantity: item.quantity,
-              unitPrice: item.unitPrice,
-              stock: (item.warehouseStocks ?? []).map((s) => ({
-                warehouseId: s.warehouseId,
-                warehouseCode: s.warehouseCode,
-                warehouseName: s.warehouseName,
-                quantity: s.quantity,
-                reserved: s.reserved,
-                available: s.available,
-              })),
-              warehouseAllocations: item.warehouseAllocations.map((a) => ({
-                warehouseId: a.warehouseId,
-                warehouseCode: a.warehouseCode,
-                warehouseName: a.warehouseName,
-                available: a.available,
-                allocated: a.allocated,
-              })),
-            };
-          }),
-        );
+        this.items.set(orderDetailsToForm(order));
       },
     });
   }
@@ -464,6 +440,7 @@ export class OrderFormPageComponent implements OnInit, OnDestroy {
           ...(this.sourceQuoteIds().length ? { quoteIds: this.sourceQuoteIds() } : {}),
           lines: this.items().map((i) => ({
             productId: i.productId,
+            sellByLot: i.sellByLot ?? false,
             quantity: i.quantity,
             unitPrice: i.unitPrice,
             warehouseAllocations: i.warehouseAllocations
@@ -499,6 +476,7 @@ export class OrderFormPageComponent implements OnInit, OnDestroy {
           quoteIds: this.sourceQuoteIds(),
           lines: this.items().map((i) => ({
             productId: i.productId,
+            sellByLot: i.sellByLot ?? false,
             quantity: i.quantity,
             unitPrice: i.unitPrice,
             warehouseAllocations: i.warehouseAllocations

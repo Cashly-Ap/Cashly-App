@@ -10,6 +10,8 @@ import { ProductPickerSelection } from '@shared/components/product-picker-dialog
 import { SingleWarehouseContext } from '@features/inventory/warehouses/models/interfaces/single-warehouse.interface';
 import { WarehouseAllocation } from '@features/sales/orders/models/interfaces/order-item-allocation.interface';
 import { RecordSelectionService } from '@core/layouts/services/record-selection.service';
+import { CompanyUnitsService } from '@core/units/company-units.service';
+import { companyUnitsMock } from '@core/units/testing/company-units.mock';
 
 const allocation = (warehouseId: string): WarehouseAllocation => ({
   warehouseId,
@@ -61,6 +63,7 @@ describe('OrderItemsTableComponent', () => {
       providers: [
         provideRouter([]),
         { provide: AuthorizationService, useValue: { can: () => true } },
+        { provide: CompanyUnitsService, useValue: companyUnitsMock() },
       ],
       imports: [HostComponent],
       schemas: [NO_ERRORS_SCHEMA],
@@ -629,6 +632,117 @@ describe('OrderItemsTableComponent - allocation popover', () => {
         expect.objectContaining({ productId: 'p2' }),
       ]),
     );
+  });
+});
+
+describe('OrderItemsTableComponent - lot stock limits', () => {
+  let hostComponent: HostComponent;
+  let fixture: ComponentFixture<HostComponent>;
+  let component: OrderItemsTableComponent;
+
+  const lotItem: OrderItemFormData = {
+    productId: 'p1',
+    productCode: 'P1',
+    productName: 'Product 1',
+    stock: [
+      {
+        warehouseId: 'wh1',
+        warehouseCode: 'WH1',
+        warehouseName: 'WH1',
+        quantity: 30,
+        reserved: 0,
+        available: 30,
+      },
+    ],
+    quantity: 30,
+    unitPrice: 100,
+    warehouseAllocations: [
+      {
+        warehouseId: 'wh1',
+        warehouseCode: 'WH1',
+        warehouseName: 'WH1',
+        available: 30,
+        allocated: 30,
+      },
+    ],
+    baseUnit: 'UNIT',
+    sellByLot: false,
+    lotType: 'BOX',
+    unitsPerLot: 10,
+  };
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [HostComponent],
+      schemas: [NO_ERRORS_SCHEMA],
+    });
+
+    fixture = TestBed.createComponent(HostComponent);
+    hostComponent = fixture.componentInstance;
+    hostComponent.items = [lotItem];
+    fixture.detectChanges();
+    component = fixture.debugElement.children[0].componentInstance;
+  });
+
+  it('starts at one lot when switching to lot mode', () => {
+    component.onLotModeChange(lotItem, true);
+
+    const emitted = hostComponent.onItemsChange.mock.calls[0][0] as OrderItemFormData[];
+    expect(emitted[0].sellByLot).toBe(true);
+    expect(emitted[0].quantity).toBe(1);
+    expect(emitted[0].warehouseAllocations[0].allocated).toBe(1);
+  });
+
+  it('starts at one unit when switching back to unit mode', () => {
+    const allocatedItem: OrderItemFormData = {
+      ...lotItem,
+      quantity: 3,
+      sellByLot: true,
+      warehouseAllocations: [{ ...lotItem.warehouseAllocations[0], allocated: 3 }],
+    };
+    hostComponent.items = [allocatedItem];
+    fixture.detectChanges();
+
+    component.onLotModeChange(allocatedItem, false);
+
+    const emitted = hostComponent.onItemsChange.mock.calls[0][0] as OrderItemFormData[];
+    expect(emitted[0].sellByLot).toBe(false);
+    expect(emitted[0].quantity).toBe(1);
+    expect(emitted[0].warehouseAllocations[0].allocated).toBe(1);
+  });
+
+  it('detects over-allocation using base quantities in lot mode', () => {
+    expect(component.isItemOverAllocated({ ...lotItem, sellByLot: true, quantity: 3 })).toBe(false);
+    expect(component.isItemOverAllocated({ ...lotItem, sellByLot: true, quantity: 4 })).toBe(true);
+  });
+
+  it('starts at one lot and updates the lot price', () => {
+    const smallItem: OrderItemFormData = {
+      ...lotItem,
+      quantity: 1,
+      warehouseAllocations: [{ ...lotItem.warehouseAllocations[0], allocated: 1 }],
+    };
+    hostComponent.items = [smallItem];
+    fixture.detectChanges();
+
+    component.onLotModeChange(smallItem, true);
+
+    const emitted = hostComponent.onItemsChange.mock.calls[0][0] as OrderItemFormData[];
+    expect(emitted[0].quantity).toBe(1);
+    expect(emitted[0].warehouseAllocations[0].allocated).toBe(1);
+    expect(emitted[0].unitPrice).toBe(1000);
+  });
+
+  it('shows whole lots as available stock in the allocation input', () => {
+    const entries = component.allocationEntriesFor({
+      ...lotItem,
+      sellByLot: true,
+      quantity: 1,
+      warehouseAllocations: [{ ...lotItem.warehouseAllocations[0], allocated: 1 }],
+    })();
+
+    expect(entries[0].available).toBe(3);
+    expect(Number.isInteger(entries[0].available)).toBe(true);
   });
 });
 

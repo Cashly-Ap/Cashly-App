@@ -52,6 +52,7 @@ export interface ListNavigationColumn {
   muted?: boolean;
   emphasis?: boolean;
   alignRight?: boolean;
+  unit?: boolean;
 }
 
 export interface ListNavigationSelection {
@@ -74,6 +75,12 @@ export interface NavigationRecord {
   loadDetails?: () => Observable<readonly Readonly<Record<string, string | number>>[]>;
   disabled?: boolean;
   stock?: LookupStockControl;
+  unit?: string;
+  lot?: {
+    sellByLot: boolean;
+    label: string;
+    change: (sellByLot: boolean) => void;
+  };
   data?: unknown;
   action: () => ListAction | undefined;
 }

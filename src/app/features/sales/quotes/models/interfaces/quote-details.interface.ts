@@ -1,4 +1,5 @@
 import { QuoteStatus } from '@features/sales/quotes/models/enums/quote-status.enum';
+import { LotType } from '@core/units/lot.models';
 
 export interface QuoteAllocationDetail {
   warehouseId: string;
@@ -21,6 +22,11 @@ export interface QuoteLineDetail {
   quantity: number;
   unitPrice: number;
   subtotal: number;
+  sellByLot?: boolean;
+  lotType?: LotType | null;
+  unitsPerLot?: number | null;
+  baseUnit?: string;
+  baseQuantity?: number;
   allocations: QuoteAllocationDetail[];
   warehouseStocks?: QuoteWarehouseStock[];
 }

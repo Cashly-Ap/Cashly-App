@@ -2,6 +2,7 @@ import { PaymentType } from '@features/sales/invoices/invoices/models/enums/paym
 
 export interface InvoiceLineCreate {
   productId: string;
+  sellByLot?: boolean;
   quantity: number;
   unitPrice: number;
   warehouseAllocations: { warehouseId: string; allocated: number }[];

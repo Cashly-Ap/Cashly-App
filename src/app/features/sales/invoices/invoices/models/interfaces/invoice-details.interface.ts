@@ -9,6 +9,11 @@ export interface InvoiceLineDetail {
   quantity: number;
   unitPrice: number;
   lineTotal: number;
+  baseUnit?: string;
+  sellByLot?: boolean;
+  lotType?: string | null;
+  unitsPerLot?: number | null;
+  baseQuantity?: number;
   warehouseAllocations: {
     id: string;
     warehouseId: string;

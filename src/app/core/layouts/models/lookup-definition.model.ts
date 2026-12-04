@@ -54,6 +54,7 @@ export interface LookupColumn {
   muted?: boolean;
   emphasis?: boolean;
   alignRight?: boolean;
+  unit?: boolean;
 }
 
 export interface LookupStockControl {
@@ -62,10 +63,17 @@ export interface LookupStockControl {
   value?: number;
   min?: number;
   max?: number;
+  step?: number;
+  maxFractionDigits?: number;
   disabled?: boolean;
   change?: (value: number) => void;
   action?: () => void | Promise<void>;
   actionLabelKey?: string;
+  lot?: {
+    sellByLot: boolean;
+    label: string;
+    change: (sellByLot: boolean) => void;
+  };
 }
 
 export interface LookupItem {
@@ -77,6 +85,12 @@ export interface LookupItem {
   loadDetails?: () => Observable<readonly Readonly<Record<string, LookupDetailValue>>[]>;
   disabled?: boolean;
   stock?: LookupStockControl;
+  unit?: string;
+  lot?: {
+    sellByLot: boolean;
+    label: string;
+    change: (sellByLot: boolean) => void;
+  };
   data?: unknown;
 }
 

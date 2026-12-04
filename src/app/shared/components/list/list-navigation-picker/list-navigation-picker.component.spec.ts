@@ -118,6 +118,30 @@ describe('ListNavigationPickerComponent acceptance', () => {
     expect(component.isExpanded(expandable)).toBe(false);
   });
 
+  it('delegates lot mode changes to the line stock control', () => {
+    const itemLotChange = vi.fn();
+    const lotRecord: NavigationRecord = {
+      ...record,
+      id: 'product-1',
+      data: { sellByLot: true, unitsPerLot: 10 },
+      stock: { mode: 'inline', value: 1, max: 30, change: vi.fn() },
+      lot: { sellByLot: false, label: 'Caja', change: itemLotChange },
+    };
+    const lotChange = vi.fn((sellByLot: boolean) => {
+      lotRecord.stock!.max = sellByLot ? 3 : 30;
+    });
+    lotRecord.stock!.lot = { sellByLot: false, label: 'Caja', change: lotChange };
+    records.set([lotRecord]);
+
+    component.onLotChange(lotRecord, true);
+
+    expect(itemLotChange).toHaveBeenCalledWith(true);
+    expect(lotChange).toHaveBeenCalledWith(true);
+    expect(lotRecord.stock?.max).toBe(3);
+    expect(lotRecord.stock?.value).toBe(1);
+    expect(component.lotModeFor(lotRecord)).toBe(true);
+  });
+
   it('does not select a record when its requested action is unavailable', () => {
     vi.spyOn(TestBed.inject(ListNavigationService), 'available').mockReturnValue(false);
 

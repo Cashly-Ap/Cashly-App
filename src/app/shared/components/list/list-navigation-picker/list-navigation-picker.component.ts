@@ -36,6 +36,8 @@ import {
   LocalizedDatePipe,
   LocalizedNumberPipe,
 } from '@core/i18n/localized-format.pipe';
+import { StockQuantityPipe } from '@core/i18n/stock-quantity.pipe';
+import { lotTypeLabel, maxQuantityForStock } from '@core/units/lot.models';
 
 import { ListFilterComponent } from '@shared/components/list/list-filter/list-filter.component';
 import { CancelButtonComponent } from '@shared/components/ui/cancel-button/cancel-button.component';
@@ -85,6 +87,7 @@ const STATUS_LABEL_KEYS: Record<string, string> = {
     LocalizedDatePipe,
     LocalizedNumberPipe,
     LocalizedCurrencyPipe,
+    StockQuantityPipe,
   ],
   templateUrl: './list-navigation-picker.component.html',
 })
@@ -174,7 +177,57 @@ export class ListNavigationPickerComponent {
   }
 
   onStockChange(record: NavigationRecord, value: number | null): void {
-    record.stock?.change?.(value ?? 0);
+    const stock = record.stock;
+    const raw = value ?? 0;
+    const next = (stock?.maxFractionDigits ?? 4) === 0 ? Math.round(raw) : raw;
+    stock?.change?.(next);
+  }
+
+  lotOptions(lot: { label: string }): { value: boolean; label: string }[] {
+    return [
+      { value: false, label: 'Unidad' },
+      { value: true, label: lot.label },
+    ];
+  }
+
+  canChooseLot(record: NavigationRecord): { label: string } | null {
+    if (record.lot) return record.lot;
+    const product = record.data as
+      | { sellByLot?: boolean; lotType?: string | null; unitsPerLot?: number | null }
+      | undefined;
+    if (!product?.sellByLot || !product.lotType || !(product.unitsPerLot ?? 0)) return null;
+    return { label: lotTypeLabel(product.lotType as never) };
+  }
+
+  lotModeFor(record: NavigationRecord): boolean {
+    return this.lotModes()[this.recordId(record)] ?? record.lot?.sellByLot ?? false;
+  }
+
+  private readonly lotModes = signal<Record<string, boolean>>({});
+
+  onLotChange(record: NavigationRecord, sellByLot: boolean): void {
+    this.lotModes.update((modes) => ({ ...modes, [this.recordId(record)]: sellByLot }));
+    const product = record.data as { sellByLot?: boolean; unitsPerLot?: number | null } | undefined;
+    if (product) product.sellByLot = sellByLot;
+    if (record.lot) {
+      record.lot.sellByLot = sellByLot;
+      record.lot.change(sellByLot);
+    }
+    if (record.stock?.lot) {
+      record.stock.lot.sellByLot = sellByLot;
+      record.stock.lot.change(sellByLot);
+    } else if (record.stock) {
+      record.stock.max = maxQuantityForStock({
+        available: record.stock.max ?? 0,
+        sellByLot,
+        unitsPerLot: product?.unitsPerLot,
+      });
+    }
+    if (record.stock) {
+      record.stock.value = 1;
+      record.stock.change?.(1);
+    }
+    this.changeDetector.detectChanges();
   }
 
   runStockAction(record: NavigationRecord, event: Event): void {
@@ -251,6 +304,11 @@ export class ListNavigationPickerComponent {
 
   cell(record: NavigationRecord, key: string): string | undefined {
     return record.cells?.[key];
+  }
+
+  cellNumber(record: NavigationRecord, key: string): number {
+    const value = record.cells?.[key];
+    return value === undefined || value === '' ? 0 : Number(value);
   }
 
   isExpanded(record: NavigationRecord): boolean {

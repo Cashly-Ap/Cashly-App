@@ -37,6 +37,7 @@ interface InvoiceLineFormData {
   warehouseId: string;
   unitPrice: number;
   warehouseAllocations: { warehouseId: string; allocated: number }[];
+  baseUnit?: string;
 }
 
 import { CancelButtonComponent } from '@shared/components/ui/cancel-button/cancel-button.component';
@@ -139,6 +140,7 @@ export class ReturnFormDialogComponent implements OnInit {
         warehouseId: '',
         unitPrice: l.unitPrice,
         warehouseAllocations: [],
+        baseUnit: l.baseUnit,
       })),
     );
   }
@@ -168,6 +170,7 @@ export class ReturnFormDialogComponent implements OnInit {
             warehouseId,
             unitPrice: l.unitPrice,
             warehouseAllocations: [{ warehouseId, allocated: remaining }],
+            baseUnit: l.baseUnit,
           };
         }),
     );

@@ -29,6 +29,7 @@ import { SingleWarehouseContext } from '@features/inventory/warehouses/models/in
 import { QuoteFormData } from '@features/sales/quotes/models/interfaces/quote-form-data.interface';
 import { OrderItemFormData } from '@features/sales/orders/models/interfaces/order-form-data.interface';
 import { CustomerList } from '@features/partners/customers/models/interfaces/customer-list.interface';
+import { quoteDetailsToForm } from '@features/sales/shared/sales-line.mapper';
 import { RecordSelectionService } from '@core/layouts/services/record-selection.service';
 import { QUOTE_SUCCESS_MESSAGES } from '@features/sales/quotes/messages/success-messages';
 
@@ -194,37 +195,7 @@ export class QuoteFormPageComponent implements OnInit, OnDestroy {
         this.form.patchValue({ customerId: quote.customerId });
         this.selectedCustomer.set({ id: quote.customerId } as CustomerList);
         this.resolveSingleWarehouse(quote.customerId);
-        this.items.set(
-          quote.lines.map((line) => {
-            return {
-              productId: line.productId,
-              productCode: line.productCode,
-              productName: line.productName,
-              quantity: line.quantity,
-              unitPrice: line.unitPrice,
-              stock: (line.warehouseStocks ?? []).map((stock) => ({
-                warehouseId: stock.warehouseId,
-                warehouseCode: '',
-                warehouseName: stock.warehouseName,
-                quantity: stock.available,
-                reserved: 0,
-                available: stock.available,
-              })),
-              warehouseAllocations: line.allocations.map((a) => {
-                const stockInfo = line.warehouseStocks?.find(
-                  (ws) => ws.warehouseId === a.warehouseId,
-                );
-                return {
-                  warehouseId: a.warehouseId,
-                  warehouseCode: a.warehouseCode ?? '',
-                  warehouseName: a.warehouseName,
-                  available: stockInfo?.available ?? 0,
-                  allocated: a.allocatedQuantity,
-                };
-              }),
-            };
-          }),
-        );
+        this.items.set(quoteDetailsToForm(quote));
       },
     });
   }
@@ -286,6 +257,7 @@ export class QuoteFormPageComponent implements OnInit, OnDestroy {
           notes: formValue.notes ?? null,
           lines: this.items().map((i) => ({
             productId: i.productId,
+            sellByLot: i.sellByLot ?? false,
             quantity: i.quantity,
             unitPrice: i.unitPrice,
             warehouseAllocations: i.warehouseAllocations
@@ -320,6 +292,7 @@ export class QuoteFormPageComponent implements OnInit, OnDestroy {
           notes: formValue.notes ?? null,
           lines: this.items().map((i) => ({
             productId: i.productId,
+            sellByLot: i.sellByLot ?? false,
             quantity: i.quantity,
             unitPrice: i.unitPrice,
             warehouseAllocations: i.warehouseAllocations

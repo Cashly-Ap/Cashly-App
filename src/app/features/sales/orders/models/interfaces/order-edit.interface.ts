@@ -5,6 +5,7 @@ export interface WarehouseAllocationEdit {
 
 export interface OrderItemEdit {
   productId: string;
+  sellByLot?: boolean;
   quantity: number;
   unitPrice: number;
   warehouseAllocations: WarehouseAllocationEdit[];

@@ -36,6 +36,7 @@ import { PendingTabsService } from '@core/pending-tabs';
 import { PENDING_TABS_CONFIG } from '@core/pending-tabs/constants';
 import { InvoiceApplicationService } from '@features/sales/invoices/invoices/services/application/invoice-application.service';
 import { OrderItemsTableComponent } from '@features/sales/orders/components/order-items-table/order-items-table.component';
+import { LotType } from '@core/units/lot.models';
 import { OrderItemFormData } from '@features/sales/orders/models/interfaces/order-form-data.interface';
 import { CustomerList } from '@features/partners/customers/models/interfaces/customer-list.interface';
 import { RecordSelectionService } from '@core/layouts/services/record-selection.service';
@@ -198,6 +199,16 @@ export class InvoiceFormPageComponent implements OnInit, OnDestroy {
       return null;
     }
     return this.buildCreditWarning(status, total);
+  }
+
+  creditInfoForCustomer(customerId: string) {
+    const status = this.creditStatusByCustomer()[customerId];
+    if (!status) return null;
+    return {
+      creditLimit: status.creditLimit,
+      customerBalance: status.customerBalance,
+      availableCredit: status.availableCredit,
+    };
   }
 
   private buildCreditWarning(status: CreditStatusSummary, total: number) {
@@ -439,6 +450,10 @@ export class InvoiceFormPageComponent implements OnInit, OnDestroy {
           productName: item.productName,
           quantity: item.quantity,
           unitPrice: item.unitPrice,
+          baseUnit: item.baseUnit,
+          sellByLot: item.sellByLot,
+          lotType: (item.lotType as LotType | null | undefined) ?? null,
+          unitsPerLot: item.unitsPerLot ?? null,
           stock: (item.warehouseStocks ?? []).map((s) => ({
             warehouseId: s.warehouseId,
             warehouseCode: s.warehouseCode,
@@ -1114,6 +1129,7 @@ export class InvoiceFormPageComponent implements OnInit, OnDestroy {
       notes: formValue.notes ?? '',
       lines: this.items().map((i) => ({
         productId: i.productId,
+        sellByLot: i.sellByLot ?? false,
         quantity: i.quantity,
         unitPrice: i.unitPrice,
         warehouseAllocations: i.warehouseAllocations

@@ -39,6 +39,7 @@ export class StockAllocationButtonComponent {
   readonly emptyMessageKey = input('procurement.purchases.noWarehousesAvailableForThisProduct');
   readonly singleWarehouse = input<SingleWarehouseContext | null>(null);
   readonly stockMultiplier = input<number>(1);
+  readonly allowsDecimals = input<boolean>(true);
 
   readonly saved = output<WarehouseStockEntry[]>();
 
@@ -67,6 +68,18 @@ export class StockAllocationButtonComponent {
 
   readonly singleAllocated = computed(() => this.singleEntry()?.allocated ?? 0);
 
+  readonly singleAllowsDecimals = computed(
+    () => this.singleEntry()?.allowsDecimals ?? this.allowsDecimals(),
+  );
+
+  readonly singleMaxFractionDigits = computed(() =>
+    this.singleAllowsDecimals() ? 4 : 0,
+  );
+
+  readonly singleStep = computed(() => (this.singleAllowsDecimals() ? 0.001 : 1));
+
+  readonly singleMin = computed(() => (this.singleAllowsDecimals() ? 0 : 1));
+
   readonly singleMax = computed(() => {
     if (this.unlimited()) return 999999;
     const available = this.singleEntry()?.available ?? 0;
@@ -87,11 +100,16 @@ export class StockAllocationButtonComponent {
     const entry = this.singleEntry();
     if (!entry) return;
 
-    const allocated = Math.max(0, Math.min(value ?? 0, this.singleMax()));
-    this.saved.emit([{ ...entry, allocated }]);
+    const raw = Math.max(0, Math.min(value ?? 0, this.singleMax()));
+    const allocated = this.singleAllowsDecimals() ? Number(raw.toFixed(4)) : Math.round(raw);
+    this.saved.emit([
+      { ...entry, allocated, allowsDecimals: this.singleAllowsDecimals() },
+    ]);
   }
 
   private roundAllocation(value: number): number {
-    return Number(value.toFixed(4));
+    return this.singleAllowsDecimals()
+      ? Number(value.toFixed(4))
+      : Math.floor(value);
   }
 }

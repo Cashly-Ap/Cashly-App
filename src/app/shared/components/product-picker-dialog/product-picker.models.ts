@@ -1,4 +1,5 @@
 import { Observable } from 'rxjs';
+import { LotType } from '@core/units/lot.models';
 
 export type ProductPickerMode = 'sale' | 'purchase';
 
@@ -18,7 +19,12 @@ export interface ProductPickerItem {
   categoryName: string;
   active: boolean;
   composite?: boolean;
+  baseUnit?: string;
+  sellByLot?: boolean;
+  lotType?: LotType | null;
+  unitsPerLot?: number | null;
   price: number;
+  basePrice?: number;
   totalStock: number;
   stockItems: ProductPickerStockItem[];
   quantity?: number;

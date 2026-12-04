@@ -1,4 +1,5 @@
 import { DocumentListAction } from '@shared/models/document-list-action';
+import { LotType } from '@core/units/lot.models';
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
@@ -63,6 +64,11 @@ interface OrderLineApiResponse {
   quantity: number;
   unitPrice: number;
   lineTotal: number;
+  sellByLot?: boolean;
+  lotType?: string | null;
+  unitsPerLot?: number | null;
+  baseUnit?: string;
+  baseQuantity?: number;
   warehouseAllocations?: {
     warehouseId: string;
     warehouseCode: string;
@@ -276,6 +282,11 @@ export class OrderApiService {
       quantity: l.quantity,
       unitPrice: l.unitPrice,
       subtotal: l.lineTotal,
+      sellByLot: l.sellByLot,
+      lotType: (l.lotType as LotType | null | undefined) ?? null,
+      unitsPerLot: l.unitsPerLot ?? null,
+      baseUnit: l.baseUnit,
+      baseQuantity: l.baseQuantity,
       warehouseAllocations: (l.warehouseAllocations ?? []).map((a) => ({
         warehouseId: a.warehouseId,
         warehouseCode: a.warehouseCode,

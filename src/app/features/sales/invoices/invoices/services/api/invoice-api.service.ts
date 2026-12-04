@@ -98,6 +98,11 @@ interface InvoiceDetailApiResponse {
     quantity: number;
     unitPrice: number;
     lineTotal: number;
+    baseUnit?: string;
+    sellByLot?: boolean;
+    lotType?: string | null;
+    unitsPerLot?: number | null;
+    baseQuantity?: number;
     warehouseAllocations: {
       id: string;
       warehouseId: string;
@@ -317,6 +322,11 @@ export class InvoiceApiService {
         quantity: l.quantity,
         unitPrice: l.unitPrice,
         lineTotal: l.lineTotal,
+        baseUnit: l.baseUnit,
+        sellByLot: l.sellByLot,
+        lotType: l.lotType ?? null,
+        unitsPerLot: l.unitsPerLot ?? null,
+        baseQuantity: l.baseQuantity,
         warehouseAllocations: l.warehouseAllocations.map((a) => ({
           id: a.id,
           warehouseId: a.warehouseId,

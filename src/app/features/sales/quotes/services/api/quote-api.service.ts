@@ -1,4 +1,5 @@
 import { DocumentListAction } from '@shared/models/document-list-action';
+import { LotType } from '@core/units/lot.models';
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
@@ -66,6 +67,11 @@ interface QuoteLineApiResponse {
   unitPrice: number;
   subtotal?: number;
   lineTotal?: number;
+  sellByLot?: boolean;
+  lotType?: string | null;
+  unitsPerLot?: number | null;
+  baseUnit?: string;
+  baseQuantity?: number;
   allocations: {
     warehouseId: string;
     warehouseName: string;
@@ -276,6 +282,11 @@ export class QuoteApiService {
       quantity: l.quantity,
       unitPrice: l.unitPrice,
       subtotal: l.subtotal ?? l.lineTotal ?? Number(l.quantity) * Number(l.unitPrice),
+      sellByLot: l.sellByLot,
+      lotType: (l.lotType as LotType | null | undefined) ?? null,
+      unitsPerLot: l.unitsPerLot ?? null,
+      baseUnit: l.baseUnit,
+      baseQuantity: l.baseQuantity,
       allocations: (l.allocations ?? []).map((a) => ({
         warehouseId: a.warehouseId,
         warehouseName: a.warehouseName,

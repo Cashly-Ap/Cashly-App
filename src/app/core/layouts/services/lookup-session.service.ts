@@ -180,6 +180,8 @@ export class LookupSessionService {
         loadDetails: item.loadDetails,
         disabled: item.disabled,
         stock: item.stock,
+        unit: item.unit,
+        lot: item.lot,
         data: item.data,
         action: options.action
           ? () => ({

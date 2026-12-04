@@ -10,14 +10,15 @@
       [locale]="locale()"
       [ngModel]="singleAllocated()"
       (ngModelChange)="onInlineChange($event)"
-      [min]="0"
+      [min]="singleMin()"
       [max]="singleMax()"
-      [maxFractionDigits]="4"
+      [step]="singleStep()"
+      [maxFractionDigits]="singleMaxFractionDigits()"
       [showButtons]="true"
       buttonLayout="horizontal"
       incrementButtonIcon="pi pi-plus"
       decrementButtonIcon="pi pi-minus"
-      inputStyleClass="w-20 text-right text-sm font-mono"
+      inputStyleClass="w-28 text-right text-sm font-mono"
     />
     @if (!unlimited()) {
       @if (singleEntry(); as entry) {
