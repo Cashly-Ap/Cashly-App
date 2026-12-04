@@ -270,6 +270,10 @@ export class PurchaseFormPageComponent implements OnInit, OnDestroy {
             productName: line.productName,
             quantity: line.quantity,
             unitCost: line.unitCost,
+            baseUnit: line.baseUnit,
+            sellByLot: line.sellByLot,
+            lotType: line.lotType ?? null,
+            unitsPerLot: line.unitsPerLot ?? null,
             stock: (line.stockItems ?? []).map((s) => ({
               warehouseId: s.warehouseId,
               warehouseName: s.warehouseName,
@@ -282,7 +286,9 @@ export class PurchaseFormPageComponent implements OnInit, OnDestroy {
               warehouseId: a.warehouseId,
               warehouseCode: a.warehouseCode ?? '',
               warehouseName: a.warehouseName,
-              available: 0,
+              available:
+                line.stockItems?.find((stock) => stock.warehouseId === a.warehouseId)?.available ??
+                0,
               allocated: a.allocatedQuantity,
             })),
           };
@@ -360,6 +366,7 @@ export class PurchaseFormPageComponent implements OnInit, OnDestroy {
           notes: formValue.notes ?? null,
           lines: this.items().map((i) => ({
             productId: i.productId,
+            sellByLot: i.sellByLot ?? false,
             quantity: i.quantity,
             unitCost: i.unitCost,
             warehouseAllocations: i.warehouseAllocations
@@ -394,6 +401,7 @@ export class PurchaseFormPageComponent implements OnInit, OnDestroy {
           notes: formValue.notes ?? null,
           lines: this.items().map((i) => ({
             productId: i.productId,
+            sellByLot: i.sellByLot ?? false,
             quantity: i.quantity,
             unitCost: i.unitCost,
             warehouseAllocations: i.warehouseAllocations

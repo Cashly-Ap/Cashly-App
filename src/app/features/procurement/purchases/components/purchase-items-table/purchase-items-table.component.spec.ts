@@ -5,6 +5,8 @@ import { PurchaseItemsTableComponent } from '@features/procurement/purchases/com
 import { PurchaseLineFormData } from '@features/procurement/purchases/models/interfaces/purchase-form-data.interface';
 import { SingleWarehouseContext } from '@features/inventory/warehouses/models/interfaces/single-warehouse.interface';
 import { WarehouseAllocation } from '@features/sales/orders/models/interfaces/order-item-allocation.interface';
+import { CompanyUnitsService } from '@core/units/company-units.service';
+import { companyUnitsMock } from '@core/units/testing/company-units.mock';
 
 const allocation = (warehouseId: string): WarehouseAllocation => ({
   warehouseId,
@@ -53,6 +55,7 @@ describe('PurchaseItemsTableComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HostComponent],
+      providers: [{ provide: CompanyUnitsService, useValue: companyUnitsMock() }],
       schemas: [NO_ERRORS_SCHEMA],
     });
   });

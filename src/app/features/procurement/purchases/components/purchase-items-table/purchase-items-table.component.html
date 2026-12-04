@@ -49,14 +49,34 @@
                 <span class="font-mono text-sm font-medium text-surface-900 dark:text-surface-100">
                   {{ item.quantity | localizedNumber: '1.0-3' }}
                 </span>
-                <app-stock-allocation-button
-                  [buildEntries]="allocationEntriesFor(item)"
-                  [productLabel]="resolveProductName(item.productId)"
-                  [showStockDetails]="false"
-                  [unlimited]="true"
-                  [singleWarehouse]="warehouseForItem(item)"
-                  (saved)="onAllocationSaved(itemIdx, $event)"
-                />
+                @if (item.sellByLot) {
+                  <span class="text-xs text-surface-500 dark:text-surface-400">
+                    ({{ baseQuantity(item) | localizedNumber: '1.0-3' }} {{ unitSymbolOf(item) }})
+                  </span>
+                }
+                @for (mode of [item.sellByLot]; track mode) {
+                  <app-stock-allocation-button
+                    [buildEntries]="allocationEntriesFor(item)"
+                    [productLabel]="resolveProductName(item.productId)"
+                    [showStockDetails]="false"
+                    [unlimited]="true"
+                    [singleWarehouse]="warehouseForItem(item)"
+                    [allowsDecimals]="allowsDecimalsFor(item)"
+                    (saved)="onAllocationSaved(itemIdx, $event)"
+                  />
+                }
+                @if (canSellByLot(item)) {
+                  <p-select
+                    [ngModel]="item.sellByLot ?? false"
+                    (ngModelChange)="onLotModeChange(item, $event)"
+                    [options]="lotModeOptions(item)"
+                    optionLabel="label"
+                    optionValue="value"
+                    [ariaLabel]="'Modo de compra'"
+                    styleClass="w-40 shrink-0"
+                    size="small"
+                  />
+                }
               </div>
 
               <span class="text-surface-300 dark:text-surface-600 shrink-0">·</span>
@@ -118,6 +138,23 @@
                 <span class="font-mono text-sm font-medium text-surface-900 dark:text-surface-100">
                   {{ item.quantity | localizedNumber: '1.0-3' }}
                 </span>
+                @if (item.sellByLot) {
+                  <span class="text-xs text-surface-500 dark:text-surface-400">
+                    ({{ baseQuantity(item) | localizedNumber: '1.0-3' }} {{ unitSymbolOf(item) }})
+                  </span>
+                }
+                @if (canSellByLot(item)) {
+                  <p-select
+                    [ngModel]="item.sellByLot ?? false"
+                    (ngModelChange)="onLotModeChange(item, $event)"
+                    [options]="lotModeOptions(item)"
+                    optionLabel="label"
+                    optionValue="value"
+                    [ariaLabel]="'Modo de compra'"
+                    styleClass="w-40 shrink-0"
+                    size="small"
+                  />
+                }
               </div>
               <span class="text-surface-300 dark:text-surface-600 shrink-0">·</span>
               <div class="flex items-center gap-1 shrink-0">

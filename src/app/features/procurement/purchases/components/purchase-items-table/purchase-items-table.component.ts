@@ -3,6 +3,7 @@ import { TranslatePipe } from '@core/i18n/translate.pipe';
 import {
   ChangeDetectionStrategy,
   Component,
+  OnInit,
   computed,
   inject,
   input,
@@ -14,6 +15,7 @@ import { FormsModule } from '@angular/forms';
 import { Observable, map } from 'rxjs';
 import { ButtonModule } from 'primeng/button';
 import { TooltipModule } from 'primeng/tooltip';
+import { SelectModule } from 'primeng/select';
 import { EmptyStateComponent } from '@shared/components/ui/empty-state/empty-state.component';
 import { PurchaseLineFormData } from '@features/procurement/purchases/models/interfaces/purchase-form-data.interface';
 import { PurchaseProduct } from '@features/procurement/purchases/models/interfaces/purchase-product.interface';
@@ -39,6 +41,16 @@ import { WarehouseStockEntry } from '@shared/components/warehouse-stock-dialog/w
 import { WarehouseStockDialogComponent } from '@shared/components/warehouse-stock-dialog/warehouse-stock-dialog.component';
 import { ProductPickerAllocation } from '@shared/components/product-picker-dialog/product-picker.models';
 import { SingleWarehouseContext } from '@features/inventory/warehouses/models/interfaces/single-warehouse.interface';
+import { CompanyUnitsService } from '@core/units/company-units.service';
+import { normalizeQuantity, quantityInputFor } from '@core/units/quantity-input';
+import {
+  baseQuantityForLot,
+  clampQuantityToStock,
+  lotFactor,
+  lotTypeLabel,
+  maxQuantityForStock,
+  unitsPerLotValue,
+} from '@core/units/lot.models';
 
 const PRODUCT_LOOKUP_COLUMNS: readonly LookupColumn[] = [
   {
@@ -54,14 +66,16 @@ const PRODUCT_LOOKUP_COLUMNS: readonly LookupColumn[] = [
   {
     key: 'available',
     label: 'shared.availableStock',
-    width: '7rem',
+    width: '8rem',
     alignRight: true,
+    unit: true,
   },
   {
     key: 'reserved',
     label: 'shared.reservedStock',
-    width: '7rem',
+    width: '8rem',
     alignRight: true,
+    unit: true,
   },
 ];
 
@@ -74,6 +88,7 @@ const PRODUCT_LOOKUP_COLUMNS: readonly LookupColumn[] = [
     FormsModule,
     ButtonModule,
     TooltipModule,
+    SelectModule,
     EmptyStateComponent,
     StockAllocationButtonComponent,
     WarehouseStockDialogComponent,
@@ -81,9 +96,14 @@ const PRODUCT_LOOKUP_COLUMNS: readonly LookupColumn[] = [
   templateUrl: './purchase-items-table.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class PurchaseItemsTableComponent {
+export class PurchaseItemsTableComponent implements OnInit {
   private readonly purchaseApi = inject(PurchaseApiService);
   private readonly selection = inject(RecordSelectionService);
+  private readonly units = inject(CompanyUnitsService);
+
+  ngOnInit(): void {
+    this.units.load().subscribe({ error: () => undefined });
+  }
 
   readonly items = input<PurchaseLineFormData[]>([]);
   readonly products = input<ProductList[]>([]);
@@ -142,22 +162,43 @@ export class PurchaseItemsTableComponent {
         items: page.content
           .filter((product) => !this.excludedProductIds().has(product.id))
           .map((product) => {
+            const sellByLotCapable = product.sellByLot === true && !!product.lotType;
             const lookupProduct = this.toLookupProduct(product);
             const available = product.stockItems.reduce((sum, item) => sum + item.available, 0);
             const reserved = product.stockItems.reduce((sum, item) => sum + item.reserved, 0);
+            const cells: Record<string, string> = {
+              code: product.code,
+              name: product.name,
+              category: product.categoryName,
+              price: `$${product.price.toFixed(2)}`,
+              available: String(available),
+              reserved: String(reserved),
+              saleMode: sellByLotCapable
+                ? `${lotTypeLabel(product.lotType)} (${product.unitsPerLot ?? 0} u)`
+                : this.units.displayLabel(product.baseUnit) || 'Unidad',
+            };
             return {
               id: product.id,
               label: product.name,
               description: product.code,
-              cells: {
-                code: product.code,
-                name: product.name,
-                category: product.categoryName,
-                price: `$${product.price.toFixed(2)}`,
-                available: String(available),
-                reserved: String(reserved),
-              },
+              cells,
               stock: lookupProduct.stock,
+              unit: product.baseUnit,
+              lot: sellByLotCapable
+                ? {
+                    sellByLot: false,
+                    label: lotTypeLabel(product.lotType),
+                    change: (sellByLot: boolean) => {
+                      product.sellByLot = sellByLot;
+                      const basePrice = product.basePrice ?? product.price;
+                      product.basePrice = basePrice;
+                      product.price = sellByLot
+                        ? basePrice * unitsPerLotValue(product.unitsPerLot)
+                        : basePrice;
+                      cells['price'] = `$${product.price.toFixed(2)}`;
+                    },
+                  }
+                : undefined,
               data: lookupProduct.data,
             };
           }),
@@ -185,25 +226,41 @@ export class PurchaseItemsTableComponent {
   } {
     const single = this.singleWarehouse();
     const initial = product.quantity ?? 1;
+    const allowsDecimals = this.units.allowsDecimals(product.baseUnit);
+    const input = quantityInputFor(allowsDecimals);
 
     if (!single) {
       const control: LookupStockControl = {
         mode: 'button',
         labelKey: 'shared.quantity',
         value: initial,
+        min: input.min,
+        step: input.step,
+        maxFractionDigits: input.maxFractionDigits,
         actionLabelKey: 'shared.modifyStock',
         action: () => this.openLookupStock(product),
       };
       this.lookupStockControls.set(product.id, control);
+      product.sellByLot = false;
       this.applyLookupTotal(product, initial);
 
       return { data: product, stock: control };
     }
 
     const stockEntry = product.stockItems.find((entry) => entry.warehouseId === single.id);
+    const unitsPerLot = unitsPerLotValue(product.unitsPerLot);
+    const sellByLotCapable = product.sellByLot === true && !!product.lotType;
+    let lotMode = false;
     const applyAllocation = (value: number): void => {
-      const allocated = Math.max(0, value);
+      const allocated = clampQuantityToStock(value, {
+        available: stockEntry?.available ?? 0,
+        sellByLot: lotMode,
+        unitsPerLot,
+        allowsDecimals,
+        unlimited: true,
+      });
       product.quantity = allocated;
+      product.sellByLot = lotMode;
       product.allocations =
         allocated > 0
           ? [
@@ -219,24 +276,48 @@ export class PurchaseItemsTableComponent {
     };
     applyAllocation(initial);
 
-    return {
-      data: product,
-      stock: {
-        mode: 'inline',
-        labelKey: 'shared.quantity',
-        value: initial,
-        max: 999999,
-        change: applyAllocation,
-      },
+    const control: LookupStockControl = {
+      mode: 'inline',
+      labelKey: 'shared.quantity',
+      value: initial,
+      min: input.min,
+      max: 999999,
+      step: input.step,
+      maxFractionDigits: input.maxFractionDigits,
+      change: applyAllocation,
     };
+    if (sellByLotCapable && product.lotType) {
+      control.lot = {
+        sellByLot: false,
+        label: lotTypeLabel(product.lotType),
+        change: (sellByLot: boolean) => {
+          lotMode = sellByLot;
+          product.sellByLot = sellByLot;
+          control.max = maxQuantityForStock({
+            available: stockEntry?.available ?? 0,
+            sellByLot,
+            unitsPerLot,
+            allowsDecimals,
+            unlimited: true,
+          });
+          control.step = sellByLot ? 1 : input.step;
+          control.maxFractionDigits = sellByLot ? 0 : input.maxFractionDigits;
+          control.value = 1;
+          applyAllocation(1);
+        },
+      };
+    }
+
+    return { data: product, stock: control };
   }
 
   private applyLookupTotal(product: ProductPickerItem, total: number): void {
     let remaining = Math.max(0, total);
     const allocations: ProductPickerAllocation[] = [];
+    const allowsDecimals = this.units.allowsDecimals(product.baseUnit);
     for (const stock of product.stockItems) {
       if (remaining <= 0) break;
-      const allocated = Math.min(remaining, stock.available);
+      const allocated = normalizeQuantity(Math.min(remaining, stock.available), allowsDecimals);
       if (allocated <= 0) continue;
       allocations.push({
         warehouseId: stock.warehouseId,
@@ -288,7 +369,11 @@ export class PurchaseItemsTableComponent {
       }));
 
     product.allocations = allocations;
-    product.quantity = allocations.reduce((sum, allocation) => sum + allocation.allocated, 0) || 1;
+    product.quantity =
+      normalizeQuantity(
+        allocations.reduce((sum, allocation) => sum + allocation.allocated, 0),
+        this.units.allowsDecimals(product.baseUnit),
+      ) || 1;
     const control = this.lookupStockControls.get(product.id);
     if (control) control.value = product.quantity;
     this.lookupStockProduct = null;
@@ -322,6 +407,10 @@ export class PurchaseItemsTableComponent {
       unitCost: selection.unitPrice,
       stock: selection.product.stockItems,
       warehouseAllocations: selection.allocations,
+      baseUnit: selection.product.baseUnit,
+      sellByLot: selection.product.sellByLot ?? false,
+      lotType: selection.product.lotType,
+      unitsPerLot: selection.product.unitsPerLot,
     };
   }
 
@@ -332,7 +421,12 @@ export class PurchaseItemsTableComponent {
       name: product.name,
       categoryName: product.categoryName,
       active: product.active,
+      baseUnit: product.baseUnit,
+      sellByLot: product.sellByLot,
+      lotType: product.lotType,
+      unitsPerLot: product.unitsPerLot,
       price: product.purchasePrice,
+      basePrice: product.purchasePrice,
       totalStock: product.stock,
       stockItems: product.stockItems,
     };
@@ -343,8 +437,63 @@ export class PurchaseItemsTableComponent {
     this.itemsChange.emit(updated);
   }
 
+  allowsDecimalsFor(item: PurchaseLineFormData): boolean {
+    return this.units.allowsDecimals(item.baseUnit);
+  }
+
+  canSellByLot(item: PurchaseLineFormData): boolean {
+    return item.baseUnit === 'UNIT' && !!item.lotType && (item.unitsPerLot ?? 0) > 0;
+  }
+
+  lotModeOptions(item: PurchaseLineFormData): { value: boolean; label: string }[] {
+    return [
+      { value: false, label: 'Unidad' },
+      { value: true, label: item.lotType ? lotTypeLabel(item.lotType) : '' },
+    ];
+  }
+
+  baseQuantity(item: PurchaseLineFormData): number {
+    return baseQuantityForLot(item.quantity, item.sellByLot, item.unitsPerLot);
+  }
+
+  unitLabelOf(item: PurchaseLineFormData): string {
+    return this.units.displayLabel(item.baseUnit) || '—';
+  }
+
+  unitSymbolOf(item: PurchaseLineFormData): string {
+    return this.units.symbol(item.baseUnit) || '';
+  }
+
+  onLotModeChange(item: PurchaseLineFormData, sellByLot: boolean): void {
+    if ((item.sellByLot ?? false) === sellByLot) return;
+
+    const unitsPerLot = unitsPerLotValue(item.unitsPerLot);
+    const allowsDecimals = this.allowsDecimalsFor(item);
+    let remaining = 1;
+    const allocations = item.warehouseAllocations.map((allocation) => {
+      const allocated = normalizeQuantity(remaining > 0 ? 1 : 0, allowsDecimals);
+      remaining -= allocated;
+      return { ...allocation, allocated };
+    });
+    const quantity = 1;
+    const unitCost = sellByLot ? item.unitCost * unitsPerLot : item.unitCost / unitsPerLot;
+    this.itemsChange.emit(
+      this.items().map((entry) =>
+        entry === item
+          ? { ...entry, sellByLot, quantity, unitCost, warehouseAllocations: allocations }
+          : entry,
+      ),
+    );
+  }
+
   allocationEntriesFor(item: PurchaseLineFormData): () => WarehouseStockEntry[] {
     return () => {
+      const factor = lotFactor(item.sellByLot, item.unitsPerLot);
+      const allowsDecimals = this.units.allowsDecimals(item.baseUnit);
+      const allocate = (value: number): number => {
+        const amount = value / factor;
+        return allowsDecimals ? Number(amount.toFixed(3)) : Math.floor(amount + 0.000001);
+      };
       const existingMap = new Map(
         item.warehouseAllocations.map((allocation) => [
           allocation.warehouseId,
@@ -357,19 +506,21 @@ export class PurchaseItemsTableComponent {
             warehouseId: stock.warehouseId,
             warehouseCode: stock.warehouseCode,
             warehouseName: stock.warehouseName,
-            quantity: stock.quantity,
-            reserved: stock.reserved,
+            quantity: allocate(stock.quantity),
+            reserved: allocate(stock.reserved),
             available: 999999,
             allocated: existingMap.get(stock.warehouseId) ?? 0,
+            allowsDecimals,
           }))
         : item.warehouseAllocations.map((allocation) => ({
             warehouseId: allocation.warehouseId,
             warehouseCode: allocation.warehouseCode,
             warehouseName: allocation.warehouseName,
-            quantity: allocation.available,
+            quantity: allocate(allocation.available),
             reserved: 0,
             available: 999999,
             allocated: allocation.allocated,
+            allowsDecimals,
           }));
     };
   }
@@ -387,7 +538,10 @@ export class PurchaseItemsTableComponent {
         allocated: entry.allocated,
       }));
 
-    const quantity = allocations.reduce((sum, allocation) => sum + allocation.allocated, 0);
+    const quantity = normalizeQuantity(
+      allocations.reduce((sum, allocation) => sum + allocation.allocated, 0),
+      this.units.allowsDecimals(this.items()[itemIdx]?.baseUnit),
+    );
 
     const updated = this.items().map((item, i) => {
       if (i !== itemIdx) return item;
