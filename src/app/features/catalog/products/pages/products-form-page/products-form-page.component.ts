@@ -30,7 +30,10 @@ import { ProductCompositionSectionComponent } from '@features/catalog/products/c
 import { PriceTypeApplicationService } from '@features/catalog/price-types/services/application/price-type-application.service';
 import { WarehouseApplicationService } from '@features/inventory/warehouses/services/application/warehouse-application.service';
 import { PriceTypeList } from '@features/catalog/price-types/models/interfaces/price-type-list.interface';
+import { CompanyUnitsService } from '@core/units/company-units.service';
 import { switchMap, of, combineLatest, filter, take, map, forkJoin, Observable } from 'rxjs';
+
+import { LotType } from '@core/units/lot.models';
 
 interface ProductPriceSeed {
   priceTypeId: string;
@@ -45,10 +48,13 @@ interface ProductFormData {
   description: string;
   active: boolean;
   composite: boolean;
+  baseUnit: string | null;
   purchasePrice: number | null;
   taxRate: number | null;
   photo: File | null;
   components: { componentProductId: string | null; quantity: number }[];
+  lotType: LotType | null;
+  unitsPerLot: number | null;
   productPrices: ProductPriceSeed[];
   minimumStocks: ProductMinimumStockRow[];
 }
@@ -83,12 +89,15 @@ export class ProductsFormPageComponent
   private readonly messageService = inject(MessageService);
   private readonly priceTypeService = inject(PriceTypeApplicationService);
   private readonly warehouseService = inject(WarehouseApplicationService);
+  private readonly units = inject(CompanyUnitsService);
   private readonly injector = inject(Injector);
 
   readonly loading = this.service.loading;
   readonly existingPhotoUrl = this.photoService.photoUrl;
 
   readonly isComposite = signal(false);
+  readonly activeTab = signal<string | number | undefined>('0');
+  readonly baseUnitCode = signal('UNIT');
   readonly pendingMinimums = signal<ProductMinimumStockRow[]>([]);
   readonly minimumsChanged = signal(false);
 
@@ -99,6 +108,7 @@ export class ProductsFormPageComponent
   private readonly FIELD_LABELS: Record<string, string> = {
     name: 'shared.fields.name',
     categoryId: 'shared.fields.category',
+    baseUnit: 'catalog.products.baseUnit',
   };
 
   private updateSubmitTooltip(): void {
@@ -140,10 +150,13 @@ export class ProductsFormPageComponent
       description: ['', [Validators.maxLength(500)]],
       active: [true],
       composite: [false],
+      baseUnit: [null, [Validators.required]],
       purchasePrice: [null, [Validators.min(0)]],
       taxRate: [null, [Validators.min(0), Validators.max(100)]],
       photo: [null],
       components: this.fb.array([]),
+      lotType: [null],
+      unitsPerLot: [null, [Validators.min(2)]],
       productPrices: this.fb.array([]),
       minimumStocks: [[]],
     });
@@ -169,9 +182,13 @@ export class ProductsFormPageComponent
   override ngOnInit(): void {
     super.ngOnInit?.();
 
+    this.units.load().subscribe({ error: () => undefined });
     this.priceTypeService.loadAll({ size: 1000 }).subscribe();
     this.form.statusChanges.subscribe(() => this.updateSubmitTooltip());
     this.updateSubmitTooltip();
+    this.form
+      .get('baseUnit')
+      ?.valueChanges.subscribe((value: string | null) => this.baseUnitCode.set(value ?? 'UNIT'));
 
     if (!this.isEditMode()) {
       toObservable(this.priceTypeService.priceTypes, { injector: this.injector })
@@ -187,6 +204,7 @@ export class ProductsFormPageComponent
     this.form.get('composite')?.valueChanges.subscribe((val: boolean) => {
       this.isComposite.set(val);
       if (!val) {
+        this.activeTab.set('0');
         while (this.componentsArray.length) this.componentsArray.removeAt(0);
       } else if (this.componentsArray.length === 0) {
         this.addComponent();
@@ -198,6 +216,7 @@ export class ProductsFormPageComponent
     const group = this.fb.group({
       componentProductId: [null, Validators.required],
       quantity: [1, [Validators.required, Validators.min(0.001)]],
+      saleMode: ['UNIT'],
     });
     this.componentsArray.push(group);
   }
@@ -291,8 +310,11 @@ export class ProductsFormPageComponent
       description: data.description,
       active: data.active,
       composite: data.composite,
+      baseUnit: data.baseUnit ?? 'UNIT',
       purchasePrice: data.purchasePrice,
       taxRate: data.taxRate,
+      lotType: data.lotType ?? null,
+      unitsPerLot: data.unitsPerLot ?? null,
     });
     if (data.minimumStocks?.length) {
       this.form.get('minimumStocks')?.setValue(data.minimumStocks);
@@ -305,6 +327,7 @@ export class ProductsFormPageComponent
           this.fb.group({
             componentProductId: [c.componentProductId, Validators.required],
             quantity: [c.quantity, [Validators.required, Validators.min(0.001)]],
+            saleMode: ['UNIT'],
           }),
         );
       });
@@ -329,6 +352,7 @@ export class ProductsFormPageComponent
     ]).subscribe({
       next: ([product, types]) => {
         this.isComposite.set(product.composite);
+        this.baseUnitCode.set(product.baseUnit ?? 'UNIT');
         this.form.patchValue({
           code: product.code,
           name: product.name,
@@ -336,8 +360,11 @@ export class ProductsFormPageComponent
           description: product.description ?? '',
           active: product.active,
           composite: product.composite,
+          baseUnit: product.baseUnit ?? 'UNIT',
           purchasePrice: product.purchasePrice ?? null,
           taxRate: product.taxRate ?? null,
+          lotType: product.lotType ?? null,
+          unitsPerLot: product.unitsPerLot ?? null,
         });
         while (this.componentsArray.length) this.componentsArray.removeAt(0);
         product.components.forEach((c) => {
@@ -345,6 +372,7 @@ export class ProductsFormPageComponent
             this.fb.group({
               componentProductId: [c.componentProductId, Validators.required],
               quantity: [c.quantity, [Validators.required, Validators.min(0.001)]],
+              saleMode: ['UNIT'],
             }),
           );
         });
@@ -393,6 +421,9 @@ export class ProductsFormPageComponent
       purchasePrice: value.purchasePrice ?? undefined,
       taxRate: value.taxRate ?? undefined,
       components,
+      sellByLot: value.baseUnit === 'UNIT' && !!value.lotType && !!value.unitsPerLot,
+      lotType: value.baseUnit === 'UNIT' ? (value.lotType ?? undefined) : undefined,
+      unitsPerLot: value.baseUnit === 'UNIT' ? (value.unitsPerLot ?? undefined) : undefined,
       productPrices: value.productPrices.map((p) => ({
         priceTypeId: p.priceTypeId,
         price: p.price,
@@ -435,7 +466,7 @@ export class ProductsFormPageComponent
         });
     } else {
       this.service
-        .create(payload)
+        .create({ ...payload, baseUnit: value.baseUnit ?? 'UNIT' })
         .pipe(
           switchMap((product) => {
             if (value.photo && product?.id) {

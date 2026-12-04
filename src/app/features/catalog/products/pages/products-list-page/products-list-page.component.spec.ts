@@ -18,6 +18,8 @@ import { OrderPdfApiService } from '@features/sales/orders/reporting/services/ap
 import { InvoicePdfApiService } from '@features/sales/invoices/invoices/reporting/services/api/invoice-pdf-api.service';
 import { QuotePdfApiService } from '@features/sales/quotes/reporting/services/api/quote-pdf-api.service';
 import { DeleteDialogService } from '@shared/services/delete-dialog.service';
+import { CompanyUnitsService } from '@core/units/company-units.service';
+import { companyUnitsMock } from '@core/units/testing/company-units.mock';
 
 describe('ProductsListPageComponent', () => {
   let component: ProductsListPageComponent;
@@ -95,6 +97,7 @@ describe('ProductsListPageComponent', () => {
         },
         { provide: CategoryApplicationService, useValue: mockCategoryService },
         { provide: PriceTypeApplicationService, useValue: mockPriceTypeService },
+        { provide: CompanyUnitsService, useValue: companyUnitsMock() },
         MessageService,
         ConfirmationService,
         ...pdfMocks,

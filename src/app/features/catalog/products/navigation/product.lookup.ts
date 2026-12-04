@@ -40,7 +40,7 @@ const PRODUCT_COLUMNS: readonly LookupColumn[] = [
   { key: 'name', label: 'finance.treasury.paymentmethods.name', emphasis: true },
   { key: 'category', label: 'finance.billing.invoices.category' },
   { key: 'price', label: 'procurement.purchases.price', width: '8rem', alignRight: true },
-  { key: 'stock', label: 'shared.stock', width: '6rem', alignRight: true },
+  { key: 'stock', label: 'shared.stock', width: '8rem', alignRight: true, unit: true },
 ];
 
 const stockTotals = (
@@ -94,6 +94,7 @@ export const PRODUCT_LOOKUP: LookupDefinition = {
                 id: item.id,
                 label: item.name,
                 description: item.code,
+                unit: item.baseUnit,
                 data: item,
                 cells: {
                   code: item.code,

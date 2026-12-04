@@ -6,6 +6,8 @@ import { of } from 'rxjs';
 import { ProductGeneralSectionComponent } from '@features/catalog/products/components/product-general-section/product-general-section.component';
 import { CategoryApplicationService } from '@features/catalog/categories/services/application/category-application.service';
 import { FormMode } from '@core/forms/enums/form-mode.enum';
+import { CompanyUnitsService } from '@core/units/company-units.service';
+import { companyUnitsMock } from '@core/units/testing/company-units.mock';
 
 @Component({
   standalone: true,
@@ -61,7 +63,10 @@ describe('ProductGeneralSectionComponent', () => {
 
     TestBed.configureTestingModule({
       imports: [HostComponent, ProductGeneralSectionComponent],
-      providers: [{ provide: CategoryApplicationService, useValue: mockCategoryService }],
+      providers: [
+        { provide: CategoryApplicationService, useValue: mockCategoryService },
+        { provide: CompanyUnitsService, useValue: companyUnitsMock() },
+      ],
       schemas: [NO_ERRORS_SCHEMA],
     });
 

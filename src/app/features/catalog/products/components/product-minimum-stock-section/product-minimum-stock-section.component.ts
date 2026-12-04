@@ -1,4 +1,5 @@
 import { TranslatePipe } from '@core/i18n/translate.pipe';
+import { StockQuantityPipe } from '@core/i18n/stock-quantity.pipe';
 import { forkJoin } from 'rxjs';
 import {
   ChangeDetectionStrategy,
@@ -23,7 +24,7 @@ import { ProductMinimumStockRow } from '@features/catalog/products/models/interf
   selector: 'app-product-minimum-stock-section',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, FormsModule, ButtonModule, InputNumberModule, TranslatePipe],
+  imports: [CommonModule, FormsModule, ButtonModule, InputNumberModule, TranslatePipe, StockQuantityPipe],
   templateUrl: './product-minimum-stock-section.component.html',
 })
 export class ProductMinimumStockSectionComponent implements OnInit {
@@ -31,6 +32,7 @@ export class ProductMinimumStockSectionComponent implements OnInit {
   private readonly warehouseService = inject(WarehouseApplicationService);
 
   readonly productId = input<string | null>(null);
+  readonly baseUnit = input<string>('UNIT');
   readonly mode = input<'create' | 'edit'>('edit');
   readonly initialRows = input<ProductMinimumStockRow[]>([]);
   readonly minimumsChange = output<ProductMinimumStockRow[]>();

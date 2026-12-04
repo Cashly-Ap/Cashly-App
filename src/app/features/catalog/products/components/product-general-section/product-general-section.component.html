@@ -35,6 +35,35 @@
   />
 
   <app-select-input
+    [label]="'catalog.products.baseUnit' | translate"
+    icon="pi-ruler"
+    [placeholder]="'catalog.products.selectUnit' | translate"
+    [errorMessage]="'catalog.products.labels.aUnitIsRequired' | translate"
+    [options]="unitOptions()"
+    [control]="asFormControl('baseUnit')"
+    [disabled]="mode() === 'edit'"
+  />
+
+  <app-select-input
+    [label]="'catalog.products.lotType' | translate"
+    icon="pi-box"
+    [placeholder]="'catalog.products.lotTypePlaceholder' | translate"
+    [options]="lotTypeOptions | translateOptions"
+    [control]="asFormControl('lotType')"
+    [disabled]="!isUnit()"
+  />
+
+  <app-number-input
+    [label]="'catalog.products.unitsPerLot' | translate"
+    icon="pi-box"
+    placeholder="0"
+    [min]="2"
+    [minFractionDigits]="0"
+    [maxFractionDigits]="0"
+    [control]="asFormControl('unitsPerLot')"
+  />
+
+  <app-select-input
     [label]="'catalog.products.productType' | translate"
     icon="pi-box"
     [placeholder]="'catalog.products.selectType' | translate"
@@ -65,6 +94,7 @@
   <div class="md:col-span-2">
     <app-product-minimum-stock-section
       [productId]="productId()"
+      [baseUnit]="baseUnit()"
       [mode]="mode() === 'create' ? 'create' : 'edit'"
       [initialRows]="initialMinimumRows()"
       (minimumsChange)="minimumsChange.emit($event)"

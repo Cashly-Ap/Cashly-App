@@ -140,6 +140,11 @@
                         <p-sortIcon field="composite" />
                       </div>
                     </th>
+                    <th class="w-32 hidden lg:table-cell">
+                      <div class="font-semibold">
+                        {{ 'catalog.products.baseUnit' | translate }}
+                      </div>
+                    </th>
                     <th class="w-48 text-right">
                       <div class="flex items-center justify-end gap-2">
                         <span class="font-semibold">{{ 'catalog.products.pve' | translate }}</span>
@@ -199,6 +204,11 @@
                         "
                         variant="label"
                       />
+                    </td>
+                    <td class="hidden lg:table-cell">
+                      <span class="text-sm text-surface-600 dark:text-surface-300">{{
+                        unitLabel(product)
+                      }}</span>
                     </td>
                     <td class="text-right">
                       <div class="font-medium">
@@ -296,6 +306,7 @@
                         "
                         variant="label"
                       />
+                      <app-text-badge [label]="unitLabel(product)" variant="label" />
                       <app-status-badge [active]="product.active" />
                     </div>
                   </div>
