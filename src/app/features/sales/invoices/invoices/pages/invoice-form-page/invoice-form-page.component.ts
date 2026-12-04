@@ -3,7 +3,11 @@ import { TranslationService } from '@core/i18n/translation.service';
 import { requiredFieldsMessage } from '@core/forms/utils/required-fields';
 import { deepEqual } from '@shared/utils/value-comparison';
 import { TranslateOptionsPipe } from '@core/i18n/translate-options.pipe';
-import { LocalizedCurrencyPipe, LocalizedDatePipe } from '@core/i18n/localized-format.pipe';
+import {
+  LocalizedCurrencyPipe,
+  LocalizedDatePipe,
+  LocalizedNumberPipe,
+} from '@core/i18n/localized-format.pipe';
 import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { NavigationHistoryService } from '@core/navigation/navigation-history.service';
 import {
@@ -22,7 +26,8 @@ import { ButtonModule } from 'primeng/button';
 import { TextareaModule } from 'primeng/textarea';
 import { SelectModule } from 'primeng/select';
 import { InputTextModule } from 'primeng/inputtext';
-import { MessageService } from 'primeng/api';
+import { ConfirmationService, MessageService } from 'primeng/api';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { FormContainerComponent } from '@core/forms/components/cards/form-container/form-container.component';
 import { FormHeaderComponent } from '@core/forms/components/headers/form-header/form-header.component';
 
@@ -37,11 +42,13 @@ import { RecordSelectionService } from '@core/layouts/services/record-selection.
 import {
   PaymentType,
   PAYMENT_TYPE_LABELS,
+  getPaymentTypeLabel,
 } from '@features/sales/invoices/invoices/models/enums/payment-type.enum';
 import { InvoiceFormData } from '@features/sales/invoices/invoices/models/interfaces/invoice-form-data.interface';
 import { INVOICE_SUCCESS_MESSAGES } from '@features/sales/invoices/invoices/messages/success-messages';
 import {
   INVOICE_ERROR_MESSAGES,
+  bulkInvoiceErrorDetail,
   invoiceErrorDetail,
 } from '@features/sales/invoices/invoices/messages/error-messages';
 import { ReceivablesApiService } from '@features/finance/treasury/receivables/services/api/receivables-api.service';
@@ -71,7 +78,10 @@ import {
   SOURCE_DOCUMENT_COLUMNS,
   SOURCE_LINE_COLUMNS,
 } from '@features/sales/invoices/invoices/models/invoice-source-lookup.mapper';
-import { InvoiceCreate } from '@features/sales/invoices/invoices/models/interfaces/invoice-create.interface';
+import {
+  InvoiceBulkCreate,
+  InvoiceCreate,
+} from '@features/sales/invoices/invoices/models/interfaces/invoice-create.interface';
 import { mergeOrderItems } from '@features/sales/orders/utils/merge-order-items';
 import {
   findStockIssue,
@@ -82,10 +92,13 @@ import {
 import { PanelCardComponent } from '@shared/components/ui/panel-card/panel-card.component';
 import { PickerTriggerComponent } from '@shared/components/ui/picker-trigger/picker-trigger.component';
 import { DateInputComponent } from '@shared/components/ui/selection/date-input/date-input.component';
+import { BulkPaymentTypeDialogComponent } from '@features/sales/invoices/invoices/components/bulk-payment-type-dialog/bulk-payment-type-dialog.component';
+import { BulkStockIssue, bulkStockIssueFor } from '@shared/utils/bulk-stock';
 @Component({
   selector: 'app-invoice-form-page',
   standalone: true,
   imports: [
+    BulkPaymentTypeDialogComponent,
     DateInputComponent,
     PickerTriggerComponent,
     PanelCardComponent,
@@ -93,7 +106,9 @@ import { DateInputComponent } from '@shared/components/ui/selection/date-input/d
     TranslatePipe,
     LocalizedDatePipe,
     LocalizedCurrencyPipe,
+    LocalizedNumberPipe,
     ReactiveFormsModule,
+    ConfirmDialogModule,
     ButtonModule,
     TextareaModule,
     SelectModule,
@@ -115,6 +130,7 @@ export class InvoiceFormPageComponent implements OnInit, OnDestroy {
   private readonly fb = inject(FormBuilder);
   private readonly invoiceService = inject(InvoiceApplicationService);
   private readonly messageService = inject(MessageService);
+  private readonly confirmationService = inject(ConfirmationService);
   private readonly pendingTabsService = inject(PendingTabsService);
   private readonly receivablesApi = inject(ReceivablesApiService);
   private readonly singleWarehouseResolver = inject(SingleWarehouseResolverService);
@@ -136,6 +152,8 @@ export class InvoiceFormPageComponent implements OnInit, OnDestroy {
   readonly selectedCustomerLabel = signal<{ alias: string; legalName: string } | null>(null);
   readonly bulkMode = signal(false);
   readonly bulkCreationStarted = signal(false);
+  readonly bulkPaymentType = signal<PaymentType | null>(null);
+  readonly bulkPaymentTypeDialogVisible = signal(false);
   readonly selectedCustomers = signal<CustomerList[]>([]);
   readonly sourceOrderIds = signal<string[]>([]);
   readonly sourceQuoteIds = signal<string[]>([]);
@@ -215,7 +233,7 @@ export class InvoiceFormPageComponent implements OnInit, OnDestroy {
 
   readonly hasCreditEnabled = computed(() => {
     if (this.bulkMode()) {
-      return this.selectedCustomers().some((customer) => customer.paymentType === 'CREDIT');
+      return this.bulkPaymentType() === PaymentType.CREDIT;
     }
     const customer = this.selectedCustomer();
     if (customer?.paymentType) return customer.paymentType === 'CREDIT';
@@ -232,6 +250,44 @@ export class InvoiceFormPageComponent implements OnInit, OnDestroy {
 
   readonly total = computed(() =>
     this.items().reduce((sum, i) => sum + i.quantity * i.unitPrice, 0),
+  );
+
+  readonly bulkPaymentTypeLabel = computed(() => {
+    const paymentType = this.bulkPaymentType();
+    return paymentType ? getPaymentTypeLabel(paymentType) : '';
+  });
+
+  readonly bulkPaymentTypeHint = computed(() =>
+    this.bulkPaymentType() === PaymentType.CREDIT
+      ? 'finance.billing.invoices.bulkCreditPaymentHint'
+      : 'finance.billing.invoices.bulkCashPaymentHint',
+  );
+
+  readonly bulkStockIssues = computed<{ item: OrderItemFormData; issue: BulkStockIssue }[]>(() => {
+    const customerCount = this.selectedCustomers().length;
+    if (!this.bulkMode() || customerCount < 2) return [];
+
+    const issues: { item: OrderItemFormData; issue: BulkStockIssue }[] = [];
+    for (const item of this.items()) {
+      const issue = bulkStockIssueFor(item, customerCount);
+      if (issue) issues.push({ item, issue });
+    }
+    return issues;
+  });
+
+  readonly hasBulkStockShortage = computed(() => this.bulkStockIssues().length > 0);
+
+  readonly hasInvoiceData = computed(
+    () =>
+      this.items().length > 0 ||
+      this.sourceOrderIds().length > 0 ||
+      this.sourceQuoteIds().length > 0 ||
+      this.selectedCustomer() !== null ||
+      this.selectedCustomers().length > 0,
+  );
+
+  readonly showBulkPaymentTypeResetWarning = computed(
+    () => this.bulkMode() && this.hasInvoiceData(),
   );
 
   readonly form = this.fb.group({
@@ -459,7 +515,7 @@ export class InvoiceFormPageComponent implements OnInit, OnDestroy {
   }
 
   private applyCustomerPaymentType(paymentType: string | undefined): void {
-    if (this.isEditMode()) return;
+    if (this.isEditMode() || this.bulkMode()) return;
     const value = this.resolvePaymentType(paymentType);
     if (this.form.controls.paymentType.value !== value) {
       this.form.patchValue({ paymentType: value });
@@ -532,20 +588,67 @@ export class InvoiceFormPageComponent implements OnInit, OnDestroy {
   }
 
   openPicker(): void {
-    this.openCustomerSelection(false);
+    if (this.bulkMode() && !this.bulkPaymentType()) {
+      this.openBulkPaymentTypeDialog();
+      return;
+    }
+    if (this.hasInvoiceData() && (this.selectedCustomer() || this.selectedCustomers().length > 0)) {
+      this.confirmSelectionChange();
+      return;
+    }
+    this.openCustomerSelection(this.bulkMode());
+  }
+
+  private confirmSelectionChange(): void {
+    this.confirmationService.confirm({
+      header: 'finance.billing.invoices.changeSelectionResetTitle',
+      message: 'finance.billing.invoices.changeSelectionResetMessage',
+      icon: 'pi pi-exclamation-triangle',
+      acceptLabel: 'finance.billing.invoices.changeSelectionResetAccept',
+      rejectLabel: 'finance.billing.invoices.changeSelectionResetReject',
+      acceptButtonStyleClass: 'p-button-danger',
+      accept: () => this.openCustomerSelection(this.bulkMode()),
+    });
   }
 
   toggleBulkMode(): void {
     if (this.isEditMode()) return;
-    this.resetInvoiceForCustomerChange();
-    this.bulkMode.update((value) => !value);
-    this.openCustomerSelection(this.bulkMode());
+    if (this.bulkMode()) {
+      this.resetInvoiceForCustomerChange(true, 'mode');
+      this.bulkPaymentType.set(null);
+      this.bulkMode.set(false);
+      return;
+    }
+    this.openBulkPaymentTypeDialog();
+  }
+
+  openBulkPaymentTypeDialog(): void {
+    if (this.isEditMode()) return;
+    this.bulkPaymentTypeDialogVisible.set(true);
+  }
+
+  onBulkPaymentTypeSelected(paymentType: PaymentType): void {
+    const enteringBulk = !this.bulkMode();
+    const changedType = this.bulkPaymentType() !== null && this.bulkPaymentType() !== paymentType;
+    if (enteringBulk || changedType) {
+      this.resetInvoiceForCustomerChange(true, enteringBulk ? 'mode' : 'paymentType');
+    }
+    this.bulkPaymentType.set(paymentType);
+    this.bulkMode.set(true);
+    this.form.patchValue({ paymentType });
+    this.isCreditPayment.set(paymentType === PaymentType.CREDIT);
+    this.bulkPaymentTypeDialogVisible.set(false);
+    this.openCustomerSelection(true);
   }
 
   private openCustomerSelection(multiple: boolean): void {
+    const paymentType = this.bulkPaymentType();
+    const filters =
+      multiple && paymentType === PaymentType.CREDIT ? { paymentType: 'CREDIT' } : undefined;
     this.selection.open('/partners/customers', {
       title: 'shared.customer',
       multiple,
+      filters,
       selectedIds: multiple ? this.selectedCustomers().map((customer) => customer.id) : [],
       onConfirm: (items) => {
         const customers = items
@@ -799,18 +902,38 @@ export class InvoiceFormPageComponent implements OnInit, OnDestroy {
   }
 
   onCustomersSelected(customers: CustomerList[]): void {
-    if (customers.length === 0) return;
+    const batchPaymentType = this.bulkPaymentType();
+    const eligible =
+      batchPaymentType === PaymentType.CREDIT
+        ? customers.filter((customer) => customer.paymentType === 'CREDIT')
+        : customers;
+
+    if (eligible.length !== customers.length) {
+      this.messageService.add({
+        severity: 'warn',
+        summary: 'Clientes filtrados',
+        detail: 'Solo se pueden facturar a crédito los clientes con crédito habilitado.',
+        life: 5000,
+      });
+    }
+    if (eligible.length === 0) return;
+
     this.resetInvoiceForCustomerChange(false);
-    this.singleWarehouse.set(null);
-    const primary = customers[0];
-    this.applyCustomerPaymentType(primary.paymentType);
+    const primary = eligible[0];
+    if (batchPaymentType) {
+      this.form.patchValue({ paymentType: batchPaymentType });
+      this.isCreditPayment.set(batchPaymentType === PaymentType.CREDIT);
+    } else {
+      this.applyCustomerPaymentType(primary.paymentType);
+    }
     this.form.patchValue({ customerId: primary.id });
-    this.selectedCustomers.set(customers);
+    this.selectedCustomers.set(eligible);
     this.selectedCustomer.set(primary);
     this.selectedCustomerLabel.set({ alias: primary.alias, legalName: primary.legalName });
-    this.applyBulkCreditDays(customers);
+    this.applyBulkCreditDays(eligible);
     this.scheduleAutoSave();
-    this.loadCreditStatusForBulk(customers);
+    this.loadCreditStatusForBulk(eligible);
+    this.resolveSingleWarehouseForBulk(eligible);
   }
 
   private resolveSingleWarehouse(customerId: string): void {
@@ -820,7 +943,19 @@ export class InvoiceFormPageComponent implements OnInit, OnDestroy {
     });
   }
 
-  private resetInvoiceForCustomerChange(notify = true): void {
+  private resolveSingleWarehouseForBulk(customers: CustomerList[]): void {
+    this.singleWarehouseResolver
+      .resolveForCustomers(customers.map((customer) => customer.id))
+      .subscribe({
+        next: (warehouse) => this.singleWarehouse.set(warehouse),
+        error: () => this.singleWarehouse.set(null),
+      });
+  }
+
+  private resetInvoiceForCustomerChange(
+    notify = true,
+    reason: 'mode' | 'paymentType' | 'selection' = 'mode',
+  ): void {
     const hadInvoiceData =
       this.items().length > 0 ||
       this.sourceOrderIds().length > 0 ||
@@ -855,12 +990,21 @@ export class InvoiceFormPageComponent implements OnInit, OnDestroy {
     if (notify && hadInvoiceData) {
       this.messageService.add({
         severity: 'warn',
-        summary: 'Factura reiniciada',
-        detail:
-          'Al cambiar entre factura individual y varios clientes se han eliminado el cliente, las líneas y los documentos cargados.',
+        summary: 'finance.billing.invoices.invoiceReset',
+        detail: this.resetMessageKey(reason),
         life: 5000,
       });
     }
+  }
+
+  private resetMessageKey(reason: 'mode' | 'paymentType' | 'selection'): string {
+    if (reason === 'paymentType') {
+      return 'finance.billing.invoices.changingThePaymentTypeClearedTheCustomerLinesAndLoadedDocuments';
+    }
+    if (reason === 'selection') {
+      return 'finance.billing.invoices.changingTheSelectionClearedTheCustomerLinesAndLoadedDocuments';
+    }
+    return 'finance.billing.invoices.switchingBetweenAnIndividualInvoiceAndMultipleCustomersClearedTheCustomerLinesAndLoadedDocuments';
   }
 
   onSourcesSelected(selection: InvoiceSourceSelection): void {
@@ -882,20 +1026,7 @@ export class InvoiceFormPageComponent implements OnInit, OnDestroy {
   }
 
   private hasInsufficientBulkStock(): boolean {
-    const customerCount = this.selectedCustomers().length;
-    if (!this.bulkMode() || customerCount < 2) return false;
-
-    return this.items().some((item) => {
-      const required = item.quantity * customerCount;
-      const available = item.stock.reduce((sum, stock) => sum + stock.available, 0);
-      if (available < required) return true;
-
-      return item.warehouseAllocations.some((allocation) => {
-        const stock = item.stock.find((entry) => entry.warehouseId === allocation.warehouseId);
-        const availableInWarehouse = stock?.available ?? allocation.available;
-        return allocation.allocated * customerCount > availableInWarehouse;
-      });
-    });
+    return this.hasBulkStockShortage();
   }
 
   onItemsChange(updated: OrderItemFormData[]): void {
@@ -951,10 +1082,13 @@ export class InvoiceFormPageComponent implements OnInit, OnDestroy {
     }
     if (this.hasInsufficientBulkStock()) {
       const customerCount = this.selectedCustomers().length;
+      const firstIssue = this.bulkStockIssues()[0];
       this.messageService.add({
         severity: 'warn',
         summary: 'Stock insuficiente',
-        detail: `La cantidad de cada producto se multiplica por los ${customerCount} clientes. Revisa el stock total y la distribución por almacén antes de crear las facturas.`,
+        detail: firstIssue
+          ? `${firstIssue.item.productName}: se requieren ${firstIssue.issue.required} y hay ${firstIssue.issue.available} disponibles para ${customerCount} facturas.`
+          : `La cantidad de cada producto se multiplica por los ${customerCount} clientes. Revisa el stock total y la distribución por almacén antes de crear las facturas.`,
         life: 6000,
       });
       return;
@@ -1000,34 +1134,47 @@ export class InvoiceFormPageComponent implements OnInit, OnDestroy {
         });
         return;
       }
+      const batchPaymentType = this.bulkPaymentType();
+      if (!batchPaymentType) {
+        this.isSubmitting.set(false);
+        this.messageService.add({
+          severity: 'warn',
+          summary: 'Forma de pago requerida',
+          detail: 'Selecciona si el lote es a crédito o de contado.',
+          life: 4000,
+        });
+        return;
+      }
       this.bulkCreationStarted.set(true);
-      forkJoin(
-        customers.map((customer) =>
-          this.invoiceService.create({
-            ...baseData,
-            customerId: customer.id,
-            paymentType: this.resolvePaymentType(customer.paymentType),
-            orders: [],
-            quotes: [],
-          }),
-        ),
-      ).subscribe({
-        next: (invoices) => {
+
+      const payload: InvoiceBulkCreate = {
+        customerIds: customers.map((customer) => customer.id),
+        paymentType: batchPaymentType,
+        issueDate: baseData.issueDate,
+        notes: baseData.notes,
+        lines: baseData.lines,
+      };
+
+      this.invoiceService.createBulk(payload).subscribe({
+        next: (response) => {
           this.isSubmitting.set(false);
           this.markAsSubmitted();
           this.messageService.add({
             severity: 'success',
             summary: 'Éxito',
-            detail: `Se crearon ${customers.length} facturas.`,
+            detail: `Se crearon ${response.invoices.length} facturas.`,
             life: 4000,
           });
-          this.router.navigate(['/sales/invoices', invoices[0].id]);
+          const firstInvoice = response.invoices[0];
+          this.router.navigate(
+            firstInvoice ? ['/sales/invoices', firstInvoice.id] : ['/sales/invoices'],
+          );
         },
         error: (err: unknown) => {
           this.isSubmitting.set(false);
           this.messageService.add({
             ...INVOICE_ERROR_MESSAGES.create,
-            detail: invoiceErrorDetail(err, INVOICE_ERROR_MESSAGES.create.detail),
+            detail: bulkInvoiceErrorDetail(err, INVOICE_ERROR_MESSAGES.create.detail),
           });
         },
       });

@@ -20,6 +20,7 @@ import {
   lookupDescription,
   lookupOption,
   pageLookupResult,
+  textLookupFilter,
 } from '@shared/utils/navigation-lookup';
 
 const CUSTOMER_TYPE_OPTIONS = CUSTOMER_TYPES.map((type) => lookupOption(type.label, type.value));
@@ -73,6 +74,7 @@ export const CUSTOMER_LOOKUP: LookupDefinition = {
         page: query.page,
         size: query.size,
         types: arrayLookupFilter(query.filters['types']),
+        paymentType: textLookupFilter(query.filters['paymentType']),
         active: booleanLookupFilter(query.filters['active']),
         states: arrayLookupFilter(query.filters['states']),
         municipalities: arrayLookupFilter(query.filters['municipalities']),

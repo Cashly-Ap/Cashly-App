@@ -14,6 +14,7 @@ export interface CustomerFilters {
   search?: string;
   type?: string;
   types?: string[];
+  paymentType?: string;
   active?: boolean;
   state?: string;
   states?: string[];
@@ -28,6 +29,7 @@ export interface CustomerFilters {
 export interface CustomerPickerFilters {
   search?: string;
   type?: string;
+  paymentType?: string;
   page?: number;
   size?: number;
 }
@@ -49,6 +51,7 @@ export class CustomerApiService {
     if (filters?.types?.length) {
       filters.types.forEach((type) => (params = params.append('type', type)));
     }
+    if (filters?.paymentType) params = params.set('paymentType', filters.paymentType);
     if (filters?.active !== undefined) params = params.set('active', String(filters.active));
     if (filters?.state) params = params.set('state', filters.state);
     if (filters?.states?.length) {
@@ -71,6 +74,7 @@ export class CustomerApiService {
     let params = new HttpParams();
     if (filters?.search) params = params.set('search', filters.search);
     if (filters?.type) params = params.set('type', filters.type);
+    if (filters?.paymentType) params = params.set('paymentType', filters.paymentType);
     if (filters?.page !== undefined) params = params.set('page', String(filters.page));
     if (filters?.size !== undefined) params = params.set('size', String(filters.size));
     return this.http.get<PagedResponse<CustomerList>>(`${this.baseUrl}/picker`, { params });

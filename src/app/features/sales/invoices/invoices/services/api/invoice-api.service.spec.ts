@@ -306,6 +306,47 @@ describe('InvoiceApiService', () => {
     });
   });
 
+  describe('createBulk()', () => {
+    it('should POST /api/invoices/bulk and return the created invoices', () => {
+      const bulkData = {
+        customerIds: ['c1', 'c2'],
+        paymentType: PaymentType.CASH,
+        issueDate: '2026-12-04',
+        notes: 'Batch',
+        lines: [
+          {
+            productId: 'p1',
+            quantity: 5,
+            unitPrice: 100,
+            warehouseAllocations: [{ warehouseId: 'wh-001', allocated: 5 }],
+          },
+        ],
+      };
+      const bulkResponse = {
+        invoices: [
+          {
+            id: 'inv-001',
+            invoiceNumber: 'INV-001',
+            customerId: 'c1',
+            customerName: 'Customer 1',
+            paymentType: PaymentType.CASH,
+            issueDate: '2026-12-04',
+            dueDate: '2026-12-04',
+          },
+        ],
+      };
+
+      service.createBulk(bulkData).subscribe((result) => {
+        expect(result).toEqual(bulkResponse);
+      });
+
+      const req = httpMock.expectOne('/api/invoices/bulk');
+      expect(req.request.method).toBe('POST');
+      expect(req.request.body).toEqual(bulkData);
+      req.flush(bulkResponse);
+    });
+  });
+
   describe('update()', () => {
     it('should PUT /api/invoices/:id with data and return details', () => {
       const updateData = {

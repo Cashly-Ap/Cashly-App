@@ -19,3 +19,25 @@ export interface InvoiceCreate {
   paymentMethodId?: string;
   lines: InvoiceLineCreate[];
 }
+
+export interface InvoiceBulkCreate {
+  customerIds: string[];
+  paymentType: PaymentType;
+  issueDate?: string;
+  notes?: string;
+  lines: InvoiceLineCreate[];
+}
+
+export interface InvoiceBulkItem {
+  id: string;
+  invoiceNumber: string;
+  customerId: string;
+  customerName: string;
+  paymentType: PaymentType;
+  issueDate: string;
+  dueDate: string;
+}
+
+export interface InvoiceBulkResponse {
+  invoices: InvoiceBulkItem[];
+}

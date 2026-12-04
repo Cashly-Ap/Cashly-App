@@ -7,7 +7,11 @@ import {
   InvoiceDetails,
   NoteInfo,
 } from '@features/sales/invoices/invoices/models/interfaces/invoice-details.interface';
-import { InvoiceCreate } from '@features/sales/invoices/invoices/models/interfaces/invoice-create.interface';
+import {
+  InvoiceBulkCreate,
+  InvoiceBulkResponse,
+  InvoiceCreate,
+} from '@features/sales/invoices/invoices/models/interfaces/invoice-create.interface';
 import { InvoiceUpdate } from '@features/sales/invoices/invoices/models/interfaces/invoice-edit.interface';
 import { InvoiceStatus } from '@features/sales/invoices/invoices/models/enums/invoice-status.enum';
 import { PaymentType } from '@features/sales/invoices/invoices/models/enums/payment-type.enum';
@@ -209,6 +213,10 @@ export class InvoiceApiService {
     return this.http
       .post<InvoiceDetailApiResponse>(this.baseUrl, data)
       .pipe(map((r) => this.toInvoiceDetails(r)));
+  }
+
+  createBulk(data: InvoiceBulkCreate): Observable<InvoiceBulkResponse> {
+    return this.http.post<InvoiceBulkResponse>(`${this.baseUrl}/bulk`, data);
   }
 
   update(id: string, data: InvoiceUpdate): Observable<InvoiceDetails> {
