@@ -270,12 +270,61 @@ Reglas:
   ```
 - Si la unidad no es `UNIT`, no mostrar esa opción.
 
-### En las líneas de venta
+### En las líneas de venta, compra, cotización y orden
 
-El producto sigue manejándose en unidades base. Para vender 2 cajas de 5:
+Las líneas aceptan `sellByLot`:
+
+```json
+{
+  "productId": "uuid",
+  "sellByLot": true,
+  "quantity": 2,
+  "unitPrice": 50,
+  "warehouseAllocations": [
+    { "warehouseId": "uuid", "allocated": 2 }
+  ]
+}
+```
+
+Cuando `sellByLot = true`:
+
+- `quantity` y `warehouseAllocations[].allocated` van en **lotes**.
+- El backend calcula `baseQuantity = quantity × unitsPerLot`.
+- El stock se mueve en `baseQuantity`.
+- La línea guarda snapshot de `lotType`, `unitsPerLot` y `baseQuantity`.
+
+Ejemplo: 2 cajas de 5 unidades.
 
 ```text
-cantidad enviada al backend = 2 × 5 = 10 unidades
+quantity      = 2
+unitsPerLot   = 5
+baseQuantity  = 10
+stock         = 10 unidades
+```
+
+Si `sellByLot` no se envía o es `false`, todo funciona como antes: cantidades en unidad base.
+
+Aplica a:
+
+- Facturas (`POST /api/invoices` y `POST /api/invoices/bulk`).
+- Órdenes (`POST /api/orders`).
+- Cotizaciones (`POST /api/quotes` y edición).
+- Compras (`POST /api/purchases` y edición).
+
+La conversión de cotización a orden conserva la configuración del lote.
+
+### Respuesta de líneas
+
+Las líneas devuelven:
+
+```json
+{
+  "quantity": 2,
+  "sellByLot": true,
+  "lotType": "BOX",
+  "unitsPerLot": 5,
+  "baseQuantity": 10
+}
 ```
 
 La UI puede mostrar:
@@ -299,5 +348,7 @@ No se crean productos compuestos para los lotes. El lote es solo una configuraci
 - [ ] Las cantidades de productos de medida permiten decimales.
 - [ ] Solo los productos `UNIT` permiten configurar venta por lote.
 - [ ] Se puede elegir tipo de lote (`BOX`, `BAG`, `PACK`, etc.) y unidades por lote.
-- [ ] Al vender por lote, se envía al backend la cantidad convertida a unidades.
+- [ ] Al vender o comprar por lote, la línea envía `sellByLot: true` y la cantidad en lotes.
+- [ ] La respuesta muestra `lotType`, `unitsPerLot` y `baseQuantity`.
+- [ ] El stock se refleja en unidades base.
 - [ ] No se crean productos compuestos para los lotes.
