@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { signal } from '@angular/core';
+import { ChangeDetectorRef, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { BusinessModule } from '@features/platform/auth/user/models/enums/business-module.enum';
@@ -47,6 +47,10 @@ describe('ListNavigationPickerComponent acceptance', () => {
         {
           provide: ListNavigationService,
           useValue: { session, available: () => !loading(), select, dismiss: vi.fn() },
+        },
+        {
+          provide: ChangeDetectorRef,
+          useValue: { detectChanges: vi.fn() },
         },
       ],
     });
