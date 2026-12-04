@@ -12,6 +12,8 @@ import { WarehouseApplicationService } from '@features/inventory/warehouses/serv
 import { StockOverviewApiService } from '@features/inventory/warehouses/services/api/stock-overview-api.service';
 import { ProductPickerItem } from '@shared/components/product-picker-dialog/product-picker.models';
 import { LookupItem } from '@core/layouts/models/lookup-definition.model';
+import { CompanyUnitsService } from '@core/units/company-units.service';
+import { companyUnitsMock } from '@core/units/testing/company-units.mock';
 
 describe('WarehouseStockOperationDialogComponent', () => {
   let fixture: ComponentFixture<WarehouseStockOperationDialogComponent>;
@@ -73,6 +75,7 @@ describe('WarehouseStockOperationDialogComponent', () => {
         { provide: ProductApplicationService, useValue: productService },
         { provide: ProductApiService, useValue: productApi },
         { provide: StockOverviewApiService, useValue: stockOverviewApi },
+        { provide: CompanyUnitsService, useValue: companyUnitsMock() },
         MessageService,
       ],
     });

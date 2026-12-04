@@ -1,6 +1,7 @@
 import { TranslationService } from '@core/i18n/translation.service';
 import { TranslateOptionsPipe } from '@core/i18n/translate-options.pipe';
 import { LocalizedNumberPipe } from '@core/i18n/localized-format.pipe';
+import { StockQuantityPipe } from '@core/i18n/stock-quantity.pipe';
 import { TranslatePipe } from '@core/i18n/translate.pipe';
 import { NavigationHistoryService } from '@core/navigation/navigation-history.service';
 import {
@@ -71,6 +72,7 @@ import { DataTableComponent } from '@shared/components/ui/data-table/data-table.
     TranslateOptionsPipe,
     TranslatePipe,
     LocalizedNumberPipe,
+    StockQuantityPipe,
     FormsModule,
     ButtonModule,
     LookupMultiSelectComponent,
@@ -107,7 +109,18 @@ export class WarehouseStockPageComponent implements OnInit {
   readonly productIds = signal<string[]>([]);
   readonly warehouses = signal<{ id: string; name: string }[]>([]);
   readonly categories = signal<{ id: string; name: string }[]>([]);
-  readonly products = signal<{ id: string; name: string }[]>([]);
+  readonly products = signal<{ id: string; name: string; code: string; baseUnit?: string }[]>([]);
+  readonly productUnits = computed(() => {
+    const byId = new Map<string, string>();
+    const byCode = new Map<string, string>();
+    for (const product of this.products()) {
+      if (product.baseUnit) {
+        byId.set(product.id, product.baseUnit);
+        byCode.set(product.code, product.baseUnit);
+      }
+    }
+    return { byId, byCode };
+  });
   readonly stock = signal<StockOverviewItem[]>([]);
   readonly groups = signal<StockOverviewGroup[]>([]);
   readonly groupBy = signal<StockGroupBy>('PRODUCT');
@@ -210,6 +223,8 @@ export class WarehouseStockPageComponent implements OnInit {
         products.map((product) => ({
           id: product.id,
           name: product.name,
+          code: product.code,
+          baseUnit: product.baseUnit,
         })),
       ),
     );
@@ -265,6 +280,15 @@ export class WarehouseStockPageComponent implements OnInit {
 
   isAtMinimum(item: StockOverviewItem): boolean {
     return item.minimumStock > 0 && item.quantity <= item.minimumStock;
+  }
+
+  unitOfProduct(productId: string): string {
+    return this.productUnits().byId.get(productId) ?? 'UNIT';
+  }
+
+  unitOfCode(productCode: string | null | undefined): string {
+    if (!productCode) return 'UNIT';
+    return this.productUnits().byCode.get(productCode) ?? 'UNIT';
   }
 
   clearFilters(): void {

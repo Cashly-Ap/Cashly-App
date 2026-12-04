@@ -310,13 +310,13 @@
                             </td>
                           }
                           <td class="px-4 py-3 text-right font-mono">
-                            {{ item.quantity | localizedNumber: '1.0-3' }}
+                            {{ item.quantity | stockQuantity: unitOf(item) }}
                           </td>
                           <td class="px-4 py-3 text-right font-mono text-surface-500">
-                            {{ item.previousStock | localizedNumber: '1.0-3' }}
+                            {{ item.previousStock | stockQuantity: unitOf(item) }}
                           </td>
                           <td class="px-4 py-3 text-right font-mono text-surface-500">
-                            {{ item.newStock | localizedNumber: '1.0-3' }}
+                            {{ item.newStock | stockQuantity: unitOf(item) }}
                           </td>
                           <td class="px-4 py-3 whitespace-nowrap">
                             {{ item.createdAt | localizedDate: 'dd/MM/yyyy HH:mm' }}
@@ -354,7 +354,7 @@
                             {{ 'finance.billing.returns.quantity' | translate }}
                           </dt>
                           <dd class="mt-1 font-mono text-sm">
-                            {{ item.quantity | localizedNumber: '1.0-3' }}
+                            {{ item.quantity | stockQuantity: unitOf(item) }}
                           </dd>
                         </div>
                         <div>
@@ -362,7 +362,7 @@
                             {{ 'inventory.warehouses.previous' | translate }}
                           </dt>
                           <dd class="mt-1 font-mono text-sm">
-                            {{ item.previousStock | localizedNumber: '1.0-3' }}
+                            {{ item.previousStock | stockQuantity: unitOf(item) }}
                           </dd>
                         </div>
                         <div>
@@ -370,7 +370,7 @@
                             {{ 'inventory.warehouses.new' | translate }}
                           </dt>
                           <dd class="mt-1 font-mono text-sm">
-                            {{ item.newStock | localizedNumber: '1.0-3' }}
+                            {{ item.newStock | stockQuantity: unitOf(item) }}
                           </dd>
                         </div>
                       </dl>
@@ -446,13 +446,13 @@
                       }
                     </td>
                     <td class="px-4 py-3 text-right font-mono">
-                      {{ movement.quantity | localizedNumber: '1.0-3' }}
+                      {{ movement.quantity | stockQuantity: unitOf(movement) }}
                     </td>
                     <td class="px-4 py-3 text-right font-mono text-surface-500">
-                      {{ movement.previousStock | localizedNumber: '1.0-3' }}
+                      {{ movement.previousStock | stockQuantity: unitOf(movement) }}
                     </td>
                     <td class="px-4 py-3 text-right font-mono text-surface-500">
-                      {{ movement.newStock | localizedNumber: '1.0-3' }}
+                      {{ movement.newStock | stockQuantity: unitOf(movement) }}
                       @if (isAtMinimum(movement)) {
                         <i
                           class="pi pi-exclamation-triangle ml-1 text-xs text-red-500"
@@ -461,7 +461,7 @@
                       }
                     </td>
                     <td class="px-4 py-3 text-right font-mono text-surface-500">
-                      {{ movement.minimumStock | localizedNumber: '1.0-3' }}
+                      {{ movement.minimumStock | stockQuantity: unitOf(movement) }}
                     </td>
                     <td class="px-4 py-3 whitespace-nowrap">
                       {{ movement.createdAt | localizedDate: 'dd/MM/yyyy HH:mm' }}
@@ -508,7 +508,7 @@
                       {{ 'finance.billing.returns.quantity' | translate }}
                     </dt>
                     <dd class="mt-1 font-mono text-sm">
-                      {{ movement.quantity | localizedNumber: '1.0-3' }}
+                      {{ movement.quantity | stockQuantity: unitOf(movement) }}
                     </dd>
                   </div>
                   <div>
@@ -516,7 +516,7 @@
                       {{ 'inventory.warehouses.previous' | translate }}
                     </dt>
                     <dd class="mt-1 font-mono text-sm">
-                      {{ movement.previousStock | localizedNumber: '1.0-3' }}
+                      {{ movement.previousStock | stockQuantity: unitOf(movement) }}
                     </dd>
                   </div>
                   <div>
@@ -524,7 +524,7 @@
                       {{ 'inventory.warehouses.new' | translate }}
                     </dt>
                     <dd class="mt-1 font-mono text-sm">
-                      {{ movement.newStock | localizedNumber: '1.0-3' }}
+                      {{ movement.newStock | stockQuantity: unitOf(movement) }}
                       @if (isAtMinimum(movement)) {
                         <i
                           class="pi pi-exclamation-triangle ml-1 text-xs text-red-500"

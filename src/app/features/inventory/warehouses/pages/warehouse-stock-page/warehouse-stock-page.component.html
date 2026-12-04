@@ -179,7 +179,11 @@
                         {{ 'inventory.warehouses.physical' | translate }}
                       </dt>
                       <dd class="mt-1 font-mono font-semibold">
-                        {{ group.quantity | localizedNumber: '1.0-3' }}
+                        {{
+                          group.quantity
+                            | stockQuantity
+                              : (displayedGroupBy() === 'PRODUCT' ? unitOfCode(group.productCode) : null)
+                        }}
                       </dd>
                     </div>
                     <div>
@@ -187,7 +191,11 @@
                         {{ 'inventory.warehouses.reserved' | translate }}
                       </dt>
                       <dd class="mt-1 font-mono font-semibold">
-                        {{ group.reserved | localizedNumber: '1.0-3' }}
+                        {{
+                          group.reserved
+                            | stockQuantity
+                              : (displayedGroupBy() === 'PRODUCT' ? unitOfCode(group.productCode) : null)
+                        }}
                       </dd>
                     </div>
                     <div>
@@ -198,7 +206,11 @@
                         class="mt-1 font-mono font-semibold"
                         [class.text-red-600]="group.available < 0"
                       >
-                        {{ group.available | localizedNumber: '1.0-3' }}
+                        {{
+                          group.available
+                            | stockQuantity
+                              : (displayedGroupBy() === 'PRODUCT' ? unitOfCode(group.productCode) : null)
+                        }}
                       </dd>
                     </div>
                   </dl>
@@ -274,7 +286,7 @@
                             </td>
                           }
                           <td class="px-4 py-3 text-right font-mono">
-                            {{ item.quantity | localizedNumber: '1.0-3' }}
+                            {{ item.quantity | stockQuantity: unitOfProduct(item.productId) }}
                             @if (isAtMinimum(item)) {
                               <i
                                 class="pi pi-exclamation-triangle ml-1 text-xs text-red-500"
@@ -283,16 +295,16 @@
                             }
                           </td>
                           <td class="px-4 py-3 text-right font-mono">
-                            {{ item.minimumStock | localizedNumber: '1.0-3' }}
+                            {{ item.minimumStock | stockQuantity: unitOfProduct(item.productId) }}
                           </td>
                           <td class="px-4 py-3 text-right font-mono">
-                            {{ item.reserved | localizedNumber: '1.0-3' }}
+                            {{ item.reserved | stockQuantity: unitOfProduct(item.productId) }}
                           </td>
                           <td
                             class="px-4 py-3 text-right font-mono font-semibold"
                             [class.text-red-600]="item.available < 0"
                           >
-                            {{ item.available | localizedNumber: '1.0-3' }}
+                            {{ item.available | stockQuantity: unitOfProduct(item.productId) }}
                           </td>
                         </tr>
                       }

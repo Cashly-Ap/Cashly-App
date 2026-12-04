@@ -64,7 +64,22 @@ export class WarehouseStockDialogComponent {
 
   maxFor(entry: WarehouseStockEntry): number {
     if (this.unlimited()) return 999999;
-    return Number((entry.available / this.allocationMultiplier()).toFixed(4));
+    const value = entry.available / this.allocationMultiplier();
+    return entry.allowsDecimals === false
+      ? Math.floor(value)
+      : Number(value.toFixed(4));
+  }
+
+  maxFractionDigits(entry: WarehouseStockEntry): number {
+    return entry.allowsDecimals === false ? 0 : 4;
+  }
+
+  stepFor(entry: WarehouseStockEntry): number {
+    return entry.allowsDecimals === false ? 1 : 0.001;
+  }
+
+  minFor(entry: WarehouseStockEntry): number {
+    return entry.allowsDecimals === false ? 1 : 0;
   }
 
   requiredFor(entry: WarehouseStockEntry): number {
@@ -76,7 +91,9 @@ export class WarehouseStockDialogComponent {
       entries.map((entry, current) => {
         if (current !== index) return entry;
         const max = this.unlimited() ? Number.POSITIVE_INFINITY : this.maxFor(entry);
-        const allocated = Math.max(0, Math.min(value ?? 0, max));
+        const raw = Math.max(0, Math.min(value ?? 0, max));
+        const allocated =
+          entry.allowsDecimals === false ? Math.round(raw) : Number(raw.toFixed(4));
         return { ...entry, allocated };
       }),
     );
@@ -98,9 +115,11 @@ export class WarehouseStockDialogComponent {
     this.saved.emit(
       this.draft().map((entry) => {
         const max = this.unlimited() ? Number.POSITIVE_INFINITY : this.maxFor(entry);
+        const raw = Math.max(0, Math.min(entry.allocated ?? 0, max));
         return {
           ...entry,
-          allocated: Math.max(0, Math.min(entry.allocated ?? 0, max)),
+          allocated:
+            entry.allowsDecimals === false ? Math.round(raw) : Number(raw.toFixed(4)),
         };
       }),
     );

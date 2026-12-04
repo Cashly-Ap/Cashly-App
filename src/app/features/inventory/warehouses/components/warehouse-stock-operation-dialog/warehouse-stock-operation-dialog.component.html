@@ -100,9 +100,10 @@
               <p-inputnumber
                 formControlName="quantity"
                 [locale]="locale()"
-                [min]="0.001"
+                [min]="quantityMin(line.get('productId')?.value)"
+                [step]="quantityStep(line.get('productId')?.value)"
                 [minFractionDigits]="0"
-                [maxFractionDigits]="3"
+                [maxFractionDigits]="quantityMaxFractionDigits(line.get('productId')?.value)"
                 fluid
               />
               @if (line.get('quantity')?.invalid && line.get('quantity')?.touched) {

@@ -65,14 +65,15 @@
             [locale]="locale()"
             [ngModel]="entry.allocated"
             (ngModelChange)="updateAllocation(i, $event ?? 0)"
-            [min]="0"
+            [min]="minFor(entry)"
             [max]="maxFor(entry)"
-            [maxFractionDigits]="4"
+            [step]="stepFor(entry)"
+            [maxFractionDigits]="maxFractionDigits(entry)"
             [showButtons]="true"
             buttonLayout="horizontal"
             incrementButtonIcon="pi pi-plus"
             decrementButtonIcon="pi pi-minus"
-            inputStyleClass="w-24 text-right text-sm font-mono"
+            inputStyleClass="w-28 text-right text-sm font-mono"
           />
         </div>
       }

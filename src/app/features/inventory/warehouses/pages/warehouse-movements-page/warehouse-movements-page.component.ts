@@ -58,6 +58,8 @@ import {
 } from '@features/inventory/warehouses/services/api/movement-overview-api.service';
 import { WAREHOUSE_ERROR_MESSAGES } from '@features/inventory/warehouses/messages/error-messages';
 import { CategoryApiService } from '@features/catalog/categories/services/api/category-api.service';
+import { ProductApiService } from '@features/catalog/products/services/api/product-api.service';
+import { StockQuantityPipe } from '@core/i18n/stock-quantity.pipe';
 
 const PAGE_SIZE = 10;
 
@@ -108,6 +110,7 @@ import { DataTableComponent } from '@shared/components/ui/data-table/data-table.
     TranslatePipe,
     LocalizedDatePipe,
     LocalizedNumberPipe,
+    StockQuantityPipe,
     FormsModule,
     ButtonModule,
     PaginatorModule,
@@ -132,6 +135,7 @@ export class WarehouseMovementsPageComponent implements OnInit {
   private readonly translations = inject(TranslationService);
   private readonly navigationHistory = inject(NavigationHistoryService);
   private readonly categoryApi = inject(CategoryApiService);
+  private readonly productApi = inject(ProductApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly api = inject(MovementOverviewApiService);
   private readonly router = inject(Router);
@@ -149,6 +153,7 @@ export class WarehouseMovementsPageComponent implements OnInit {
   readonly search = signal('');
   readonly warehouses = signal<MovementOption[]>([]);
   readonly products = signal<MovementProductOption[]>([]);
+  readonly productUnits = signal(new Map<string, string>());
   readonly categories = signal<{ id: string; name: string }[]>([]);
   readonly movements = signal<MovementOverviewItem[]>([]);
   readonly groups = signal<MovementOverviewGroup[]>([]);
@@ -265,6 +270,15 @@ export class WarehouseMovementsPageComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.productApi.getAllSimple().subscribe((products) =>
+      this.productUnits.set(
+        new Map(
+          products
+            .filter((product) => !!product.baseUnit)
+            .map((product) => [product.id, product.baseUnit as string]),
+        ),
+      ),
+    );
     this.categoryApi.getAll({ size: 1000 }).subscribe((response) =>
       this.categories.set(
         (response.content ?? []).map((category) => ({
@@ -319,6 +333,10 @@ export class WarehouseMovementsPageComponent implements OnInit {
 
   isAtMinimum(movement: MovementOverviewItem): boolean {
     return movement.minimumStock > 0 && movement.newStock <= movement.minimumStock;
+  }
+
+  unitOf(movement: MovementOverviewItem): string {
+    return this.productUnits().get(movement.productId) ?? 'UNIT';
   }
 
   onGroupByChange(value: MovementGroupBy): void {

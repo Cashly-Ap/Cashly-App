@@ -44,6 +44,8 @@ import {
   LookupQuery,
   LookupResult,
 } from '@core/layouts/models/lookup-definition.model';
+import { CompanyUnitsService } from '@core/units/company-units.service';
+import { quantityInputFor } from '@core/units/quantity-input';
 
 export type WarehouseStockOperation = 'entry' | 'exit';
 
@@ -74,6 +76,7 @@ export class WarehouseStockOperationDialogComponent implements OnChanges {
   private readonly messageService = inject(MessageService);
   private readonly selection = inject(RecordSelectionService);
   private readonly formBuilder = inject(FormBuilder);
+  private readonly units = inject(CompanyUnitsService);
 
   readonly warehouseId = input<string | null>(null);
   readonly warehouseName = input('');
@@ -94,6 +97,7 @@ export class WarehouseStockOperationDialogComponent implements OnChanges {
       : this.loadCatalogPickerProducts(filters);
 
   readonly compositeDetails = signal(new Map<string, ProductDetails>());
+  readonly unitByProduct = signal(new Map<string, string>());
 
   get lines(): FormArray {
     return this.form.controls.lines;
@@ -120,14 +124,37 @@ export class WarehouseStockOperationDialogComponent implements OnChanges {
   }
 
   onProductSelected(productId: string | null): void {
-    if (!productId || this.compositeDetails().has(productId)) return;
+    if (!productId) return;
+    const knownUnit = this.unitByProduct().has(productId);
+    const compositeKnown = this.compositeDetails().has(productId);
+    if (knownUnit && compositeKnown) return;
     this.productService.getById(productId).subscribe({
       next: (details) => {
+        this.unitByProduct.update((current) =>
+          new Map(current).set(productId, details.baseUnit ?? 'UNIT'),
+        );
         if (!details.components?.length) return;
         this.compositeDetails.update((current) => new Map(current).set(productId, details));
       },
       error: () => {},
     });
+  }
+
+  allowsDecimalsFor(productId: string | null): boolean {
+    if (!productId) return true;
+    return this.units.allowsDecimals(this.unitByProduct().get(productId));
+  }
+
+  quantityMin(productId: string | null): number {
+    return quantityInputFor(this.allowsDecimalsFor(productId)).min;
+  }
+
+  quantityStep(productId: string | null): number {
+    return quantityInputFor(this.allowsDecimalsFor(productId)).step;
+  }
+
+  quantityMaxFractionDigits(productId: string | null): number {
+    return quantityInputFor(this.allowsDecimalsFor(productId)).maxFractionDigits;
   }
 
   openProductPicker(index: number): void {
@@ -186,6 +213,9 @@ export class WarehouseStockOperationDialogComponent implements OnChanges {
         line.patchValue({ unitPrice: product.price || null });
       }
       this.pickedProductLabels.update((labels) => new Map(labels).set(product.id, product.name));
+      if (product.baseUnit) {
+        this.unitByProduct.update((current) => new Map(current).set(product.id, product.baseUnit!));
+      }
       this.onProductSelected(product.id);
     });
   }
@@ -289,6 +319,7 @@ export class WarehouseStockOperationDialogComponent implements OnChanges {
     this.form.setControl('lines', this.formBuilder.array([this.createLine()]));
     this.stock.set([]);
     this.compositeDetails.set(new Map());
+    this.unitByProduct.set(new Map());
     this.pickedProductLabels.set(new Map());
     const warehouseId = this.warehouseId();
     if (!warehouseId) return;
@@ -364,6 +395,7 @@ export class WarehouseStockOperationDialogComponent implements OnChanges {
       categoryName: product.categoryName ?? '',
       active: product.active,
       composite: product.composite,
+      baseUnit: product.baseUnit,
       price: product.purchasePrice ?? product.productPrices?.[0]?.price ?? 0,
       totalStock,
       stockItems: [],
