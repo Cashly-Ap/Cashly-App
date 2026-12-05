@@ -60,6 +60,7 @@ export interface ListNavigationSelection {
   selectedIds: readonly string[];
   confirmLabel?: string;
   selectedLabel?: string;
+  stockMultiplier?: number;
   isDisabled?: (record: NavigationRecord, selected: readonly NavigationRecord[]) => boolean;
   onConfirm: (records: readonly NavigationRecord[]) => void;
   onCancel?: () => void;

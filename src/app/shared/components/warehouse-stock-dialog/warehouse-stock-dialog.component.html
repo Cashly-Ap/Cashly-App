@@ -62,15 +62,27 @@
               >
                 <span>
                   {{ 'shared.availableStock' | translate }}:
-                  <strong class="font-mono text-surface-700 dark:text-surface-200">{{
-                    entry.available | localizedNumber: '1.0-3'
-                  }}</strong>
+                  @if (lotMode()) {
+                    <strong class="font-mono text-surface-700 dark:text-surface-200">
+                      {{ availableLotsFor(entry) | localizedNumber: '1.0-0' }} {{ lotLabel() }}
+                    </strong>
+                  } @else {
+                    <strong class="font-mono text-surface-700 dark:text-surface-200">{{
+                      entry.available | localizedNumber: '1.0-3'
+                    }}</strong>
+                  }
                 </span>
                 <span>
                   {{ 'shared.reservedStock' | translate }}:
-                  <strong class="font-mono text-surface-700 dark:text-surface-200">{{
-                    entry.reserved | localizedNumber: '1.0-3'
-                  }}</strong>
+                  @if (lotMode()) {
+                    <strong class="font-mono text-surface-700 dark:text-surface-200">
+                      {{ reservedLotsFor(entry) | localizedNumber: '1.0-0' }} {{ lotLabel() }}
+                    </strong>
+                  } @else {
+                    <strong class="font-mono text-surface-700 dark:text-surface-200">{{
+                      entry.reserved | localizedNumber: '1.0-3'
+                    }}</strong>
+                  }
                 </span>
               </div>
             }
@@ -83,20 +95,32 @@
               </span>
             }
           </div>
-          <p-inputNumber
-            [locale]="locale()"
-            [ngModel]="entry.allocated"
-            (ngModelChange)="updateAllocation(i, $event ?? 0)"
-            [min]="minFor(entry)"
-            [max]="maxFor(entry)"
-            [step]="stepFor(entry)"
-            [maxFractionDigits]="maxFractionDigits(entry)"
-            [showButtons]="true"
-            buttonLayout="horizontal"
-            incrementButtonIcon="pi pi-plus"
-            decrementButtonIcon="pi pi-minus"
-            inputStyleClass="w-28 text-right text-sm font-mono"
-          />
+          <div class="flex shrink-0 items-center gap-2">
+            <p-inputNumber
+              [locale]="locale()"
+              [ngModel]="entry.allocated"
+              (ngModelChange)="updateAllocation(i, $event ?? 0)"
+              [min]="minFor(entry)"
+              [max]="maxFor(entry)"
+              [step]="stepFor(entry)"
+              [maxFractionDigits]="maxFractionDigits(entry)"
+              [showButtons]="true"
+              buttonLayout="horizontal"
+              incrementButtonIcon="pi pi-plus"
+              decrementButtonIcon="pi pi-minus"
+              inputStyleClass="w-28 text-right text-sm font-mono"
+            />
+            @if (allocationMultiplier() > 1) {
+              <span
+                class="whitespace-nowrap text-xs font-semibold text-primary"
+                [attr.title]="
+                  'shared.totalForInvoices' | translate: { count: allocationMultiplier() }
+                "
+              >
+                × {{ allocationMultiplier() }}
+              </span>
+            }
+          </div>
         </div>
       }
 

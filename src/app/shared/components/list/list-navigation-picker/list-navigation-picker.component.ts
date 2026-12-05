@@ -119,6 +119,7 @@ export class ListNavigationPickerComponent {
       ).length,
   );
   readonly selectionMode = computed(() => this.navigation.session()?.selection ?? null);
+  readonly customerCount = computed(() => Math.max(1, this.selectionMode()?.stockMultiplier ?? 1));
   readonly selectedSelectionIds = signal<readonly string[]>([]);
   private readonly selectedRecordCache = new Map<string, NavigationRecord>();
   readonly selectedSelectionRecords = computed(() => {
@@ -201,6 +202,38 @@ export class ListNavigationPickerComponent {
 
   lotModeFor(record: NavigationRecord): boolean {
     return this.lotModes()[this.recordId(record)] ?? record.lot?.sellByLot ?? false;
+  }
+
+  private isLotMode(record: NavigationRecord): boolean {
+    return record.stock?.sellByLot ?? this.lotModeFor(record);
+  }
+
+  private lotLabelFor(record: NavigationRecord): string {
+    return record.stock?.lotLabel ?? record.lot?.label ?? '';
+  }
+
+  cellDisplay(record: NavigationRecord, key: string): string {
+    const lots = this.lotsLabel(record, key);
+    return lots ?? (this.cell(record, key) || '—');
+  }
+
+  lotsLabel(record: NavigationRecord, key: string): string | null {
+    if (key !== 'available' && key !== 'reserved') return null;
+    if (!this.isLotMode(record)) return null;
+    const product = record.data as
+      | {
+          stockItems?: { available: number; reserved: number }[];
+          unitsPerLot?: number | null;
+        }
+      | undefined;
+    if (!product?.stockItems?.length) return null;
+    const unitsPerLot = Math.max(1, product.unitsPerLot ?? 1);
+    const total = product.stockItems.reduce(
+      (sum, item) => sum + (key === 'available' ? item.available : item.reserved),
+      0,
+    );
+    const lots = Math.floor(total / unitsPerLot);
+    return `${lots} ${this.lotLabelFor(record)}`.trim();
   }
 
   private readonly lotModes = signal<Record<string, boolean>>({});

@@ -42,6 +42,7 @@ export interface LookupSelectionConfig {
   loader?: (query: LookupQuery) => Observable<LookupResult>;
   columns?: readonly LookupColumn[];
   detailColumns?: readonly LookupColumn[];
+  stockMultiplier?: number;
   filterDefinitions?: (sources: LookupFilterSources) => readonly LookupFilterDefinition[];
   isItemDisabled?: (item: LookupItem, selected: readonly LookupItem[]) => boolean;
   onConfirm: (items: readonly LookupItem[]) => void;
@@ -60,6 +61,7 @@ interface LookupSessionStart {
     loader?: (query: LookupQuery) => Observable<LookupResult>;
     columns?: readonly LookupColumn[];
     detailColumns?: readonly LookupColumn[];
+    stockMultiplier?: number;
     filterDefinitions?: (sources: LookupFilterSources) => readonly LookupFilterDefinition[];
     isItemDisabled?: (item: LookupItem, selected: readonly LookupItem[]) => boolean;
     onConfirm: (items: readonly LookupItem[]) => void;
@@ -105,6 +107,7 @@ export class LookupSessionService {
         loader: config.loader,
         columns: config.columns,
         detailColumns: config.detailColumns,
+        stockMultiplier: config.stockMultiplier,
         filterDefinitions: config.filterDefinitions,
         isItemDisabled: config.isItemDisabled,
         onConfirm,
@@ -244,6 +247,7 @@ export class LookupSessionService {
             selectedIds: options.selection.selectedIds,
             confirmLabel: options.selection.confirmLabel,
             selectedLabel: options.selection.selectedLabel,
+            stockMultiplier: options.selection.stockMultiplier,
             isDisabled: options.selection.isItemDisabled
               ? (record, selected) => {
                   const item = items().find((entry) => entry.id === record.id);

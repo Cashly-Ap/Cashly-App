@@ -235,5 +235,9 @@
   "finance.treasury.cashregister.movementDescription.debitNoteMovement": "Nota de débito ${number}",
   "finance.treasury.cashregister.movementTypeExpense": "Gasto",
   "shared.stockPerInvoice": "Por factura: {{quantity}}",
-  "shared.stockRequiredTotal": "Requerido total:"
+  "shared.stockRequiredTotal": "Requerido total:",
+  "shared.qtyPerInvoice": "Cant. por factura",
+  "shared.totalPerInvoice": "Total por factura",
+  "shared.totalForInvoices": "Total para {{count}} facturas",
+  "shared.bulkLinesHint": "Cada producto se agrega a {{count}} facturas. La cantidad indicada es por factura y el stock requerido se multiplica por {{count}}."
 }

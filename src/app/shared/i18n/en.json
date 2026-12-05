@@ -235,5 +235,9 @@
   "finance.treasury.cashregister.movementDescription.debitNoteMovement": "Debit note ${number}",
   "finance.treasury.cashregister.movementTypeExpense": "Expense",
   "shared.stockPerInvoice": "Per invoice: {{quantity}}",
-  "shared.stockRequiredTotal": "Total required:"
+  "shared.stockRequiredTotal": "Total required:",
+  "shared.qtyPerInvoice": "Qty per invoice",
+  "shared.totalPerInvoice": "Total per invoice",
+  "shared.totalForInvoices": "Total for {{count}} invoices",
+  "shared.bulkLinesHint": "Each product is added to {{count}} invoices. The quantity shown is per invoice and the required stock is multiplied by {{count}}."
 }

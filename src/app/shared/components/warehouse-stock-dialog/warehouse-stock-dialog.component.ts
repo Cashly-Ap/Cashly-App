@@ -72,6 +72,14 @@ export class WarehouseStockDialogComponent {
 
   readonly hasEntries = computed(() => this.draft().length > 0);
 
+  availableLotsFor(entry: WarehouseStockEntry): number {
+    return Math.floor(entry.available / (this.allocationMultiplier() * this.lotFactor()));
+  }
+
+  reservedLotsFor(entry: WarehouseStockEntry): number {
+    return Math.floor(entry.reserved / (this.allocationMultiplier() * this.lotFactor()));
+  }
+
   maxFor(entry: WarehouseStockEntry): number {
     if (this.unlimited()) return 999999;
     const value = entry.available / this.allocationMultiplier() / this.lotFactor();

@@ -187,6 +187,7 @@ export class LinesItemsTableComponent {
       multiple: true,
       selectedLabel: 'shared.selectedProducts',
       columns: PRODUCT_LOOKUP_COLUMNS,
+      stockMultiplier: this.effectiveStockMultiplier(),
       loader: (query) => this.loadProductLookup(query),
       onConfirm: (items) => this.onProductsPicked(items),
     });
@@ -322,6 +323,9 @@ export class LinesItemsTableComponent {
         maxFractionDigits: input.maxFractionDigits,
         actionLabelKey: 'shared.modifyStock',
         action: () => this.openLookupStock(product),
+        sellByLot: false,
+        lotLabel:
+          product.sellByLot === true && product.lotType ? lotTypeLabel(product.lotType) : undefined,
       };
       this.lookupStockControls.set(product.id, control);
       product.sellByLot = false;
@@ -478,6 +482,11 @@ export class LinesItemsTableComponent {
     product.basePrice = basePrice;
     product.sellByLot = sellByLot;
     product.price = sellByLot ? basePrice * unitsPerLotValue(product.unitsPerLot) : basePrice;
+    const control = this.lookupStockControls.get(product.id);
+    if (control) {
+      control.sellByLot = sellByLot;
+      control.lotLabel = product.lotType ? lotTypeLabel(product.lotType) : control.lotLabel;
+    }
   }
 
   onLookupStockSaved(entries: WarehouseStockEntry[]): void {
@@ -594,6 +603,13 @@ export class LinesItemsTableComponent {
     const multiplier = this.effectiveStockMultiplier();
     return Math.floor(
       this.getItemTotalAvailable(item) / multiplier / lotFactor(item.sellByLot, item.unitsPerLot),
+    );
+  }
+
+  reservedLots(item: LineItemFormData): number {
+    const multiplier = this.effectiveStockMultiplier();
+    return Math.floor(
+      this.getItemTotalReserved(item) / multiplier / lotFactor(item.sellByLot, item.unitsPerLot),
     );
   }
 

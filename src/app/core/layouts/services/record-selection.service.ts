@@ -21,6 +21,7 @@ export interface RecordSelectionOptions {
   loader?: (query: LookupQuery) => Observable<LookupResult>;
   columns?: readonly LookupColumn[];
   detailColumns?: readonly LookupColumn[];
+  stockMultiplier?: number;
   filterDefinitions?: (sources: LookupFilterSources) => readonly LookupFilterDefinition[];
   isItemDisabled?: (item: LookupItem, selected: readonly LookupItem[]) => boolean;
   onConfirm: (items: readonly LookupItem[]) => void;
@@ -44,6 +45,7 @@ export class RecordSelectionService {
       loader: options.loader,
       columns: options.columns,
       detailColumns: options.detailColumns,
+      stockMultiplier: options.stockMultiplier,
       filterDefinitions: options.filterDefinitions,
       isItemDisabled: options.isItemDisabled,
       confirmLabel:

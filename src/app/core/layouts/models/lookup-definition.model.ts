@@ -69,6 +69,8 @@ export interface LookupStockControl {
   change?: (value: number) => void;
   action?: () => void | Promise<void>;
   actionLabelKey?: string;
+  sellByLot?: boolean;
+  lotLabel?: string;
   lot?: {
     sellByLot: boolean;
     label: string;

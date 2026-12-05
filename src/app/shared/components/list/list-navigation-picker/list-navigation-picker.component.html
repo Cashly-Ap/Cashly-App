@@ -142,7 +142,7 @@
               }
               @if (hasStockControls()) {
                 <th
-                  class="w-56 px-3 py-4 text-left text-[0.7rem] font-semibold text-surface-600 dark:text-surface-300 uppercase tracking-wider whitespace-nowrap"
+                  class="w-64 px-3 py-4 text-left text-[0.7rem] font-semibold text-surface-600 dark:text-surface-300 uppercase tracking-wider whitespace-nowrap"
                 >
                   {{ 'shared.quantity' | translate }}
                 </th>
@@ -183,9 +183,13 @@
                         @if (column.format === 'date') {
                           {{ cell(record, column.key) | localizedDate: 'dd/MM/yyyy' }}
                         } @else if (column.unit) {
-                          <span class="font-mono">
-                            {{ cellNumber(record, column.key) | stockQuantity: record.unit }}
-                          </span>
+                          @if (lotsLabel(record, column.key); as lots) {
+                            <span class="font-mono whitespace-nowrap">{{ lots }}</span>
+                          } @else {
+                            <span class="font-mono">
+                              {{ cellNumber(record, column.key) | stockQuantity: record.unit }}
+                            </span>
+                          }
                         } @else if (column.translate) {
                           <button
                             type="button"
@@ -202,7 +206,7 @@
                             [disabled]="!navigation.available(record)"
                             (click)="$event.stopPropagation(); selectRecord(record)"
                           >
-                            {{ cell(record, column.key) || '—' }}
+                            {{ cellDisplay(record, column.key) }}
                           </button>
                         }
                       </td>
@@ -247,6 +251,16 @@
                                 inputStyleClass="w-24 text-right text-sm font-mono"
                               />
                             }
+                            @if (customerCount() > 1) {
+                              <span
+                                class="whitespace-nowrap text-xs font-semibold text-primary"
+                                [attr.title]="
+                                  'shared.totalForInvoices' | translate: { count: customerCount() }
+                                "
+                              >
+                                × {{ customerCount() }}
+                              </span>
+                            }
                             @if (canChooseLot(record); as lot) {
                               <p-select
                                 [ngModel]="lotModeFor(record)"
@@ -272,13 +286,36 @@
                             }
                           </div>
                         } @else {
-                          <div class="flex items-center gap-2" (click)="$event.stopPropagation()">
+                          <div
+                            class="flex flex-nowrap items-center gap-2 whitespace-nowrap"
+                            (click)="$event.stopPropagation()"
+                          >
                             @if (stock.value !== undefined) {
-                              <span
-                                class="text-xs font-mono text-surface-700 dark:text-surface-200"
-                              >
-                                {{ stock.value | stockQuantity: record.unit }}
-                              </span>
+                              @if (stock.sellByLot && stock.lotLabel) {
+                                <span
+                                  class="whitespace-nowrap text-xs font-mono text-surface-700 dark:text-surface-200"
+                                >
+                                  {{ stock.value | localizedNumber: '1.0-3' }}
+                                  {{ stock.lotLabel }}
+                                </span>
+                              } @else {
+                                <span
+                                  class="whitespace-nowrap text-xs font-mono text-surface-700 dark:text-surface-200"
+                                >
+                                  {{ stock.value | stockQuantity: record.unit }}
+                                </span>
+                              }
+                              @if (customerCount() > 1) {
+                                <span
+                                  class="whitespace-nowrap text-xs font-semibold text-primary"
+                                  [attr.title]="
+                                    'shared.totalForInvoices'
+                                      | translate: { count: customerCount() }
+                                  "
+                                >
+                                  × {{ customerCount() }}
+                                </span>
+                              }
                             }
                             <p-button
                               type="button"
