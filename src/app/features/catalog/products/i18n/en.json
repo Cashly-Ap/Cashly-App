@@ -107,6 +107,7 @@
   "catalog.products.sellByLot": "Sell by lot",
   "catalog.products.lotType": "Lot type",
   "catalog.products.lotTypePlaceholder": "Select lot type",
+  "catalog.products.noLot": "No lot",
   "catalog.products.unitsPerLot": "Units per lot",
   "catalog.products.lotTypes.box": "Box",
   "catalog.products.lotTypes.bag": "Bag",

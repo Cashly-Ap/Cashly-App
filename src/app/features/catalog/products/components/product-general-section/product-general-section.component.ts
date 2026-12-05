@@ -79,7 +79,7 @@ export class ProductGeneralSectionComponent implements OnInit {
 
   readonly baseUnit = signal('');
   readonly isUnit = computed(() => this.baseUnit() === 'UNIT');
-  readonly lotTypeOptions = LOT_TYPES;
+  readonly lotTypeOptions = [{ value: null, label: 'catalog.products.noLot' }, ...LOT_TYPES];
 
   ngOnInit(): void {
     if (this.categoryService.categories().length === 0) {
@@ -96,16 +96,29 @@ export class ProductGeneralSectionComponent implements OnInit {
         this.baseUnit.set(value ?? '');
         this.syncLotControls();
       });
+    this.form()
+      .get('lotType')
+      ?.valueChanges.subscribe(() => this.syncLotControls());
+    this.form()
+      .get('unitsPerLot')
+      ?.valueChanges.subscribe(() => this.syncLotControls());
   }
 
   private syncLotControls(): void {
     const unitsPerLot = this.form().get('unitsPerLot');
     if (!unitsPerLot) return;
-    if (this.isUnit()) {
-      unitsPerLot.enable({ emitEvent: false });
-    } else {
+    const lotType = this.form().get('lotType')?.value as string | null;
+    if (!this.isUnit() || !lotType) {
       unitsPerLot.disable({ emitEvent: false });
+      unitsPerLot.setValue(null, { emitEvent: false });
+      return;
     }
+    if (lotType === 'DOZEN') {
+      unitsPerLot.setValue(12, { emitEvent: false });
+      unitsPerLot.disable({ emitEvent: false });
+      return;
+    }
+    unitsPerLot.enable({ emitEvent: false });
   }
 
   get photoControl(): FormControl<File | null> {

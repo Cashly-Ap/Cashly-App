@@ -107,6 +107,7 @@
   "catalog.products.sellByLot": "Vender por lote",
   "catalog.products.lotType": "Tipo de lote",
   "catalog.products.lotTypePlaceholder": "Selecciona el tipo de lote",
+  "catalog.products.noLot": "Sin lote",
   "catalog.products.unitsPerLot": "Unidades por lote",
   "catalog.products.lotTypes.box": "Caja",
   "catalog.products.lotTypes.bag": "Bolsa",
