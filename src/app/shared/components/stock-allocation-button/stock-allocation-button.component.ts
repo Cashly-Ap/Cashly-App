@@ -37,6 +37,7 @@ export class StockAllocationButtonComponent {
   readonly productLabel = input<string | null>(null);
   readonly showStockDetails = input<boolean>(true);
   readonly unlimited = input<boolean>(false);
+  readonly lotModeLabel = input('Modo de venta');
   readonly emptyMessageKey = input('procurement.purchases.noWarehousesAvailableForThisProduct');
   readonly singleWarehouse = input<SingleWarehouseContext | null>(null);
   readonly stockMultiplier = input<number>(1);

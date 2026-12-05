@@ -50,6 +50,7 @@ export class WarehouseStockDialogComponent {
   readonly canChooseLot = input<boolean>(false);
   readonly sellByLot = input<boolean>(false);
   readonly lotLabel = input<string>('');
+  readonly lotModeLabel = input('Modo de venta');
   readonly unitsPerLot = input<number>(1);
 
   readonly saved = output<WarehouseStockEntry[]>();

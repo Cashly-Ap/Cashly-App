@@ -97,6 +97,7 @@
                     [singleWarehouse]="warehouseForItem(item)"
                     [allowsDecimals]="allowsDecimalsFor(item)"
                     [canChooseLot]="canSellByLot(item)"
+                    [lotModeLabel]="lotModeAriaLabel()"
                     [sellByLot]="item.sellByLot ?? false"
                     [lotLabel]="lotTypeLabel(item)"
                     [unitsPerLot]="item.unitsPerLot ?? 1"
@@ -104,7 +105,7 @@
                     (saved)="onAllocationSaved(itemIdx, $event)"
                   />
                 }
-                @if (canSellByLot(item) && (warehouseForItem(item) || isPurchase())) {
+                @if (canSellByLot(item) && warehouseForItem(item)) {
                   <p-select
                     [ngModel]="item.sellByLot ?? false"
                     (ngModelChange)="onLotModeChange(item, $event)"
@@ -194,7 +195,7 @@
                     ({{ baseQuantity(item) | localizedNumber: '1.0-3' }} {{ unitSymbolOf(item) }})
                   </span>
                 }
-                @if (canSellByLot(item) && (warehouseForItem(item) || isPurchase())) {
+                @if (canSellByLot(item) && warehouseForItem(item)) {
                   <p-select
                     [ngModel]="item.sellByLot ?? false"
                     (ngModelChange)="onLotModeChange(item, $event)"
@@ -283,6 +284,8 @@
   [(visible)]="lookupStockVisible"
   [entries]="lookupStockEntries()"
   [productLabel]="null"
+  [unlimited]="unlimitedStock()"
+  [lotModeLabel]="lotModeAriaLabel()"
   [stockMultiplier]="effectiveStockMultiplier()"
   [canChooseLot]="lookupStockCanChooseLot()"
   [sellByLot]="lookupStockSellByLot()"
