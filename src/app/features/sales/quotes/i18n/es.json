@@ -64,5 +64,7 @@
   "sales.quotes.quotesReport": "Reporte de Presupuestos",
   "sales.quotes.createQuoteAction": "Crear Presupuesto",
   "sales.quotes.saveQuote": "Guardar Presupuesto",
-  "sales.quotes.editQuoteWithNumber": "Editar Presupuesto ${number}"
+  "sales.quotes.editQuoteWithNumber": "Editar Presupuesto ${number}",
+  "sales.quotes.noQuoteLines": "Sin líneas de presupuesto",
+  "sales.quotes.addProductsToTheQuote": "Agrega productos al presupuesto"
 }

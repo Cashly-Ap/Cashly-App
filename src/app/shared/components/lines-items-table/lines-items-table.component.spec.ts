@@ -3,8 +3,9 @@ import { AuthorizationService } from '@features/platform/auth/authorization/serv
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { NO_ERRORS_SCHEMA, Component } from '@angular/core';
-import { OrderItemsTableComponent } from '@features/sales/orders/components/order-items-table/order-items-table.component';
+import { LinesItemsTableComponent } from '@shared/components/lines-items-table/lines-items-table.component';
 import { OrderItemFormData } from '@features/sales/orders/models/interfaces/order-form-data.interface';
+import { PurchaseLineFormData } from '@features/procurement/purchases/models/interfaces/purchase-form-data.interface';
 import { ProductList } from '@features/catalog/products/models/interfaces/product-list.interface';
 import { ProductPickerSelection } from '@shared/components/product-picker-dialog/product-picker.models';
 import { SingleWarehouseContext } from '@features/inventory/warehouses/models/interfaces/single-warehouse.interface';
@@ -32,7 +33,7 @@ const mockAllocationItem = (allocations: WarehouseAllocation[]): OrderItemFormDa
 });
 
 @Component({
-  template: `<app-order-items-table
+  template: `<app-lines-items-table
     [context]="context"
     [items]="items"
     [products]="products"
@@ -40,11 +41,11 @@ const mockAllocationItem = (allocations: WarehouseAllocation[]): OrderItemFormDa
     [readonly]="readonly"
     [singleWarehouse]="singleWarehouse"
     (itemsChange)="onItemsChange($event)"
-  ></app-order-items-table>`,
-  imports: [OrderItemsTableComponent],
+  ></app-lines-items-table>`,
+  imports: [LinesItemsTableComponent],
 })
 class HostComponent {
-  context: 'order' | 'invoice' | 'quote' = 'order';
+  context: 'order' | 'invoice' | 'quote' | 'purchase' = 'order';
   items: OrderItemFormData[] = [];
   products: ProductList[] = [];
   customerId: string | null = null;
@@ -53,10 +54,10 @@ class HostComponent {
   onItemsChange = vi.fn();
 }
 
-describe('OrderItemsTableComponent', () => {
+describe('LinesItemsTableComponent', () => {
   let hostComponent: HostComponent;
   let fixture: ComponentFixture<HostComponent>;
-  let component: OrderItemsTableComponent;
+  let component: LinesItemsTableComponent;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -297,10 +298,10 @@ describe('OrderItemsTableComponent', () => {
   });
 });
 
-describe('OrderItemsTableComponent - with items', () => {
+describe('LinesItemsTableComponent - with items', () => {
   let hostComponent: HostComponent;
   let fixture: ComponentFixture<HostComponent>;
-  let component: OrderItemsTableComponent;
+  let component: LinesItemsTableComponent;
 
   const mockItems: OrderItemFormData[] = [
     {
@@ -358,10 +359,10 @@ describe('OrderItemsTableComponent - with items', () => {
   });
 });
 
-describe('OrderItemsTableComponent - invoice context', () => {
+describe('LinesItemsTableComponent - invoice context', () => {
   let hostComponent: HostComponent;
   let fixture: ComponentFixture<HostComponent>;
-  let component: OrderItemsTableComponent;
+  let component: LinesItemsTableComponent;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -385,10 +386,10 @@ describe('OrderItemsTableComponent - invoice context', () => {
   });
 });
 
-describe('OrderItemsTableComponent - with customerId', () => {
+describe('LinesItemsTableComponent - with customerId', () => {
   let hostComponent: HostComponent;
   let fixture: ComponentFixture<HostComponent>;
-  let component: OrderItemsTableComponent;
+  let component: LinesItemsTableComponent;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -411,10 +412,10 @@ describe('OrderItemsTableComponent - with customerId', () => {
   });
 });
 
-describe('OrderItemsTableComponent - with products', () => {
+describe('LinesItemsTableComponent - with products', () => {
   let hostComponent: HostComponent;
   let fixture: ComponentFixture<HostComponent>;
-  let component: OrderItemsTableComponent;
+  let component: LinesItemsTableComponent;
 
   const mockItems: OrderItemFormData[] = [
     {
@@ -455,10 +456,10 @@ describe('OrderItemsTableComponent - with products', () => {
   });
 });
 
-describe('OrderItemsTableComponent - with stock items', () => {
+describe('LinesItemsTableComponent - with stock items', () => {
   let hostComponent: HostComponent;
   let fixture: ComponentFixture<HostComponent>;
-  let component: OrderItemsTableComponent;
+  let component: LinesItemsTableComponent;
 
   const mockItems: OrderItemFormData[] = [
     {
@@ -507,10 +508,10 @@ describe('OrderItemsTableComponent - with stock items', () => {
   });
 });
 
-describe('OrderItemsTableComponent - allocation popover', () => {
+describe('LinesItemsTableComponent - allocation popover', () => {
   let hostComponent: HostComponent;
   let fixture: ComponentFixture<HostComponent>;
-  let component: OrderItemsTableComponent;
+  let component: LinesItemsTableComponent;
 
   const mockItem: OrderItemFormData = {
     productId: 'p1',
@@ -635,10 +636,10 @@ describe('OrderItemsTableComponent - allocation popover', () => {
   });
 });
 
-describe('OrderItemsTableComponent - lot stock limits', () => {
+describe('LinesItemsTableComponent - lot stock limits', () => {
   let hostComponent: HostComponent;
   let fixture: ComponentFixture<HostComponent>;
-  let component: OrderItemsTableComponent;
+  let component: LinesItemsTableComponent;
 
   const lotItem: OrderItemFormData = {
     productId: 'p1',
@@ -746,10 +747,10 @@ describe('OrderItemsTableComponent - lot stock limits', () => {
   });
 });
 
-describe('OrderItemsTableComponent - quote context', () => {
+describe('LinesItemsTableComponent - quote context', () => {
   let hostComponent: HostComponent;
   let fixture: ComponentFixture<HostComponent>;
-  let component: OrderItemsTableComponent;
+  let component: LinesItemsTableComponent;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -767,5 +768,121 @@ describe('OrderItemsTableComponent - quote context', () => {
   it('should use the quote translations', () => {
     expect(component.titleLabel()).toBe('sales.quotes.quoteLines');
     expect(component.totalLabel()).toBe('sales.quotes.quoteTotal');
+  });
+});
+
+const purchaseLine = (allocations: WarehouseAllocation[]): PurchaseLineFormData => ({
+  productId: 'p1',
+  productCode: 'P1',
+  productName: 'Product 1',
+  quantity: 2,
+  unitCost: 100,
+  stock: [],
+  warehouseAllocations: allocations,
+});
+
+@Component({
+  template: `<app-lines-items-table
+    context="purchase"
+    [items]="items"
+    [readonly]="readonly"
+    [singleWarehouse]="singleWarehouse"
+    (itemsChange)="onItemsChange($event)"
+  />`,
+  imports: [LinesItemsTableComponent],
+})
+class PurchaseHostComponent {
+  items: PurchaseLineFormData[] = [purchaseLine([])];
+  readonly = false;
+  singleWarehouse: SingleWarehouseContext | null = null;
+  onItemsChange = vi.fn();
+}
+
+describe('LinesItemsTableComponent - purchase context', () => {
+  let component: LinesItemsTableComponent;
+  let host: PurchaseHostComponent;
+
+  const build = (warehouse: SingleWarehouseContext | null): void => {
+    const fixture: ComponentFixture<PurchaseHostComponent> =
+      TestBed.createComponent(PurchaseHostComponent);
+    host = fixture.componentInstance;
+    host.singleWarehouse = warehouse;
+    fixture.detectChanges();
+    component = fixture.debugElement.children[0].componentInstance;
+  };
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [PurchaseHostComponent],
+      providers: [{ provide: CompanyUnitsService, useValue: companyUnitsMock() }],
+      schemas: [NO_ERRORS_SCHEMA],
+    });
+  });
+
+  it('should expose the purchase title and empty state labels', () => {
+    build(null);
+
+    expect(component.titleLabel()).toBe('procurement.purchases.purchaseLines2');
+    expect(component.emptyTitleLabel()).toBe('procurement.purchases.noPurchaseLines');
+    expect(component.emptyMessageLabel()).toBe('procurement.purchases.addProductsToThePurchase');
+  });
+
+  it('should total purchase lines using unit cost', () => {
+    build(null);
+
+    expect(component.total()).toBe(200);
+    expect(component.unitPriceLabel()).toBe('procurement.purchases.unitCost');
+  });
+
+  it('should never flag purchase lines as over allocated', () => {
+    build(null);
+
+    expect(component.isItemOverAllocated(purchaseLine([]))).toBe(false);
+  });
+
+  it('should expose the single warehouse for a purchase line without allocations', () => {
+    build({ id: 'wh1', code: 'WH1', name: 'Warehouse 1' });
+
+    expect(component.warehouseForItem(purchaseLine([]))).toEqual({
+      id: 'wh1',
+      code: 'WH1',
+      name: 'Warehouse 1',
+    });
+  });
+
+  it('should fall back to the dialog when the purchase line has several allocations', () => {
+    build({ id: 'wh1', code: 'WH1', name: 'Warehouse 1' });
+
+    expect(
+      component.warehouseForItem(purchaseLine([allocation('wh1'), allocation('wh2')])),
+    ).toBeNull();
+  });
+
+  it('should build purchase lines with unit cost when products are added', () => {
+    build(null);
+
+    component.onProductsAdded([
+      {
+        product: {
+          id: 'p2',
+          code: 'P2',
+          name: 'Product 2',
+          categoryName: 'Category',
+          active: true,
+          price: 50,
+          totalStock: 5,
+          stockItems: [],
+        },
+        quantity: 1,
+        unitPrice: 50,
+        allocations: [],
+      },
+    ]);
+
+    const emitted = host.onItemsChange.mock.calls[0][0] as PurchaseLineFormData[];
+
+    expect(emitted.at(-1)).toEqual(
+      expect.objectContaining({ productId: 'p2', unitCost: 50 }),
+    );
   });
 });

@@ -23,7 +23,11 @@ import { FormActionsComponent } from '@core/forms/components/headers/form-action
 import { PendingTabsService } from '@core/pending-tabs';
 import { PENDING_TABS_CONFIG } from '@core/pending-tabs/constants';
 import { OrderApplicationService } from '@features/sales/orders/services/application/order-application.service';
-import { OrderItemsTableComponent } from '@features/sales/orders/components/order-items-table/order-items-table.component';
+import { LinesItemsTableComponent } from '@shared/components/lines-items-table/lines-items-table.component';
+import {
+  LineItemFormData,
+  isSalesLineItem,
+} from '@shared/components/lines-items-table/lines-items-table.models';
 import { SingleWarehouseResolverService } from '@features/inventory/warehouses/services/application/single-warehouse-resolver.service';
 import { SingleWarehouseContext } from '@features/inventory/warehouses/models/interfaces/single-warehouse.interface';
 import {
@@ -72,7 +76,7 @@ import { PickerTriggerComponent } from '@shared/components/ui/picker-trigger/pic
     FormContainerComponent,
     FormHeaderComponent,
     FormActionsComponent,
-    OrderItemsTableComponent,
+    LinesItemsTableComponent,
   ],
   templateUrl: './order-form-page.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -396,8 +400,8 @@ export class OrderFormPageComponent implements OnInit, OnDestroy {
     });
   }
 
-  onItemsChange(updated: OrderItemFormData[]): void {
-    this.items.set(updated);
+  onItemsChange(updated: LineItemFormData[]): void {
+    this.items.set(updated.filter(isSalesLineItem));
     this.updateSubmitTooltip();
     this.scheduleAutoSave();
   }

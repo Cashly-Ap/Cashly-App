@@ -35,7 +35,11 @@ import { FormActionsComponent } from '@core/forms/components/headers/form-action
 import { PendingTabsService } from '@core/pending-tabs';
 import { PENDING_TABS_CONFIG } from '@core/pending-tabs/constants';
 import { InvoiceApplicationService } from '@features/sales/invoices/invoices/services/application/invoice-application.service';
-import { OrderItemsTableComponent } from '@features/sales/orders/components/order-items-table/order-items-table.component';
+import { LinesItemsTableComponent } from '@shared/components/lines-items-table/lines-items-table.component';
+import {
+  LineItemFormData,
+  isSalesLineItem,
+} from '@shared/components/lines-items-table/lines-items-table.models';
 import { LotType } from '@core/units/lot.models';
 import { OrderItemFormData } from '@features/sales/orders/models/interfaces/order-form-data.interface';
 import { CustomerList } from '@features/partners/customers/models/interfaces/customer-list.interface';
@@ -117,7 +121,7 @@ import { BulkStockIssue, bulkStockIssueFor } from '@shared/utils/bulk-stock';
     FormContainerComponent,
     FormHeaderComponent,
     FormActionsComponent,
-    OrderItemsTableComponent,
+    LinesItemsTableComponent,
   ],
   templateUrl: './invoice-form-page.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -454,13 +458,13 @@ export class InvoiceFormPageComponent implements OnInit, OnDestroy {
           sellByLot: item.sellByLot,
           lotType: (item.lotType as LotType | null | undefined) ?? null,
           unitsPerLot: item.unitsPerLot ?? null,
-          stock: (item.warehouseStocks ?? []).map((s) => ({
-            warehouseId: s.warehouseId,
-            warehouseCode: s.warehouseCode,
-            warehouseName: s.warehouseName,
-            quantity: s.quantity,
-            reserved: s.reserved,
-            available: s.available,
+          stock: item.warehouseAllocations.map((a) => ({
+            warehouseId: a.warehouseId,
+            warehouseCode: a.warehouseCode,
+            warehouseName: a.warehouseName,
+            quantity: a.quantity,
+            reserved: a.reserved,
+            available: a.available,
           })),
           warehouseAllocations: item.warehouseAllocations.map((a) => ({
             warehouseId: a.warehouseId,
@@ -1044,8 +1048,8 @@ export class InvoiceFormPageComponent implements OnInit, OnDestroy {
     return this.hasBulkStockShortage();
   }
 
-  onItemsChange(updated: OrderItemFormData[]): void {
-    this.items.set(updated);
+  onItemsChange(updated: LineItemFormData[]): void {
+    this.items.set(updated.filter(isSalesLineItem));
     this.form.markAsDirty();
     this.updateSubmitTooltip();
     this.scheduleAutoSave();

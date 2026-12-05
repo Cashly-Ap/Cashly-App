@@ -108,16 +108,10 @@ interface InvoiceDetailApiResponse {
       warehouseId: string;
       warehouseCode: string;
       warehouseName: string;
-      available: number;
-      allocated: number;
-    }[];
-    warehouseStocks?: {
-      warehouseId: string;
-      warehouseCode: string;
-      warehouseName: string;
       quantity: number;
       reserved: number;
       available: number;
+      allocated: number;
     }[];
     returnedQuantity: number;
   }[];
@@ -332,16 +326,10 @@ export class InvoiceApiService {
           warehouseId: a.warehouseId,
           warehouseCode: a.warehouseCode,
           warehouseName: a.warehouseName,
+          quantity: a.quantity,
+          reserved: a.reserved,
           available: a.available,
           allocated: a.allocated,
-        })),
-        warehouseStocks: (l.warehouseStocks ?? []).map((s) => ({
-          warehouseId: s.warehouseId,
-          warehouseCode: s.warehouseCode,
-          warehouseName: s.warehouseName,
-          quantity: s.quantity,
-          reserved: s.reserved,
-          available: s.available,
         })),
         returnedQuantity: l.returnedQuantity ?? 0,
       })),

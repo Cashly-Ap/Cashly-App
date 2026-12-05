@@ -33,6 +33,7 @@ export class StockAllocationButtonComponent {
   readonly locale = inject(LanguageService).locale;
 
   readonly buildEntries = input.required<() => WarehouseStockEntry[]>();
+  readonly buildDialogEntries = input<(() => WarehouseStockEntry[]) | null>(null);
   readonly productLabel = input<string | null>(null);
   readonly showStockDetails = input<boolean>(true);
   readonly unlimited = input<boolean>(false);
@@ -40,8 +41,13 @@ export class StockAllocationButtonComponent {
   readonly singleWarehouse = input<SingleWarehouseContext | null>(null);
   readonly stockMultiplier = input<number>(1);
   readonly allowsDecimals = input<boolean>(true);
+  readonly canChooseLot = input<boolean>(false);
+  readonly sellByLot = input<boolean>(false);
+  readonly lotLabel = input<string>('');
+  readonly unitsPerLot = input<number>(1);
 
   readonly saved = output<WarehouseStockEntry[]>();
+  readonly lotModeSaved = output<boolean>();
 
   readonly dialogVisible = signal<boolean>(false);
   readonly dialogEntries = signal<WarehouseStockEntry[]>([]);
@@ -72,9 +78,7 @@ export class StockAllocationButtonComponent {
     () => this.singleEntry()?.allowsDecimals ?? this.allowsDecimals(),
   );
 
-  readonly singleMaxFractionDigits = computed(() =>
-    this.singleAllowsDecimals() ? 4 : 0,
-  );
+  readonly singleMaxFractionDigits = computed(() => (this.singleAllowsDecimals() ? 4 : 0));
 
   readonly singleStep = computed(() => (this.singleAllowsDecimals() ? 0.001 : 1));
 
@@ -88,7 +92,8 @@ export class StockAllocationButtonComponent {
 
   open(event: MouseEvent): void {
     event.stopPropagation();
-    this.dialogEntries.set(this.buildEntries()().map((entry) => ({ ...entry })));
+    const entries = this.buildDialogEntries()?.() ?? this.buildEntries()();
+    this.dialogEntries.set(entries.map((entry) => ({ ...entry })));
     this.dialogVisible.set(true);
   }
 
@@ -102,14 +107,10 @@ export class StockAllocationButtonComponent {
 
     const raw = Math.max(0, Math.min(value ?? 0, this.singleMax()));
     const allocated = this.singleAllowsDecimals() ? Number(raw.toFixed(4)) : Math.round(raw);
-    this.saved.emit([
-      { ...entry, allocated, allowsDecimals: this.singleAllowsDecimals() },
-    ]);
+    this.saved.emit([{ ...entry, allocated, allowsDecimals: this.singleAllowsDecimals() }]);
   }
 
   private roundAllocation(value: number): number {
-    return this.singleAllowsDecimals()
-      ? Number(value.toFixed(4))
-      : Math.floor(value);
+    return this.singleAllowsDecimals() ? Number(value.toFixed(4)) : Math.floor(value);
   }
 }

@@ -52,6 +52,11 @@
   [showStockDetails]="showStockDetails()"
   [unlimited]="unlimited()"
   [stockMultiplier]="stockMultiplier()"
+  [canChooseLot]="canChooseLot()"
+  [sellByLot]="sellByLot()"
+  [lotLabel]="lotLabel()"
+  [unitsPerLot]="unitsPerLot()"
   [emptyMessageKey]="emptyMessageKey()"
+  (lotModeSaved)="lotModeSaved.emit($event)"
   (saved)="onSaved($event)"
 />

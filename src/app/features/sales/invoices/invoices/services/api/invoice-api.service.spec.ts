@@ -77,18 +77,10 @@ describe('InvoiceApiService', () => {
             warehouseId: 'wh-001',
             warehouseCode: 'WH1',
             warehouseName: 'Central',
-            available: 50,
-            allocated: 5,
-          },
-        ],
-        warehouseStocks: [
-          {
-            warehouseId: 'wh-001',
-            warehouseCode: 'WH1',
-            warehouseName: 'Central',
             quantity: 50,
             reserved: 10,
             available: 40,
+            allocated: 5,
           },
         ],
       },
@@ -247,7 +239,7 @@ describe('InvoiceApiService', () => {
       service.getById('inv-001').subscribe((result) => {
         expect(result.id).toBe('inv-001');
         expect(result.lines).toHaveLength(1);
-        expect(result.lines[0].warehouseStocks).toHaveLength(1);
+        expect(result.lines[0].warehouseAllocations).toHaveLength(1);
         expect(result.creditApplied).toBe(0);
         expect(result.debitApplied).toBe(0);
         expect(result.total).toBe(500);

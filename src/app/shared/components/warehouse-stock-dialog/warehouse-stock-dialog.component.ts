@@ -15,6 +15,7 @@ import { FormsModule } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
 import { ModalComponent } from '@shared/components/ui/modal/modal.component';
 import { InputNumberModule } from 'primeng/inputnumber';
+import { SelectModule } from 'primeng/select';
 import { DialogHeaderComponent } from '@shared/components/ui/dialog-header/dialog-header.component';
 import { WarehouseStockEntry } from '@shared/components/warehouse-stock-dialog/warehouse-stock-entry.interface';
 
@@ -30,6 +31,7 @@ import { WarehouseStockEntry } from '@shared/components/warehouse-stock-dialog/w
     ButtonModule,
     FormsModule,
     InputNumberModule,
+    SelectModule,
   ],
   templateUrl: './warehouse-stock-dialog.component.html',
 })
@@ -45,10 +47,17 @@ export class WarehouseStockDialogComponent {
   readonly showStockDetails = input<boolean>(true);
   readonly unlimited = input<boolean>(false);
   readonly stockMultiplier = input<number>(1);
+  readonly canChooseLot = input<boolean>(false);
+  readonly sellByLot = input<boolean>(false);
+  readonly lotLabel = input<string>('');
+  readonly unitsPerLot = input<number>(1);
 
   readonly saved = output<WarehouseStockEntry[]>();
+  readonly lotModeSaved = output<boolean>();
 
   readonly allocationMultiplier = computed(() => Math.max(this.stockMultiplier(), 1));
+  readonly lotMode = linkedSignal(() => this.sellByLot());
+  readonly lotFactor = computed(() => (this.lotMode() ? Math.max(this.unitsPerLot(), 1) : 1));
 
   readonly draft = linkedSignal(() =>
     this.entries().map((entry) => ({ ...entry, allocated: entry.allocated ?? 0 })),
@@ -64,26 +73,39 @@ export class WarehouseStockDialogComponent {
 
   maxFor(entry: WarehouseStockEntry): number {
     if (this.unlimited()) return 999999;
-    const value = entry.available / this.allocationMultiplier();
-    return entry.allowsDecimals === false
-      ? Math.floor(value)
-      : Number(value.toFixed(4));
+    const value = entry.available / this.allocationMultiplier() / this.lotFactor();
+    return this.usesWholeNumbers(entry) ? Math.floor(value + 0.000001) : Number(value.toFixed(4));
   }
 
   maxFractionDigits(entry: WarehouseStockEntry): number {
-    return entry.allowsDecimals === false ? 0 : 4;
+    return this.usesWholeNumbers(entry) ? 0 : 4;
   }
 
   stepFor(entry: WarehouseStockEntry): number {
-    return entry.allowsDecimals === false ? 1 : 0.001;
+    return this.usesWholeNumbers(entry) ? 1 : 0.001;
   }
 
   minFor(entry: WarehouseStockEntry): number {
-    return entry.allowsDecimals === false ? 1 : 0;
+    return this.usesWholeNumbers(entry) ? 1 : 0;
   }
 
   requiredFor(entry: WarehouseStockEntry): number {
-    return (entry.allocated ?? 0) * this.allocationMultiplier();
+    return (entry.allocated ?? 0) * this.allocationMultiplier() * this.lotFactor();
+  }
+
+  onLotChange(sellByLot: boolean): void {
+    if (sellByLot === this.lotMode()) return;
+    this.lotMode.set(sellByLot);
+    this.draft.update((entries) =>
+      entries.map((entry, index) => ({
+        ...entry,
+        allocated: index === 0 ? 1 : 0,
+      })),
+    );
+  }
+
+  private usesWholeNumbers(entry: WarehouseStockEntry): boolean {
+    return entry.allowsDecimals === false || this.lotMode();
   }
 
   updateAllocation(index: number, value: number): void {
@@ -92,8 +114,9 @@ export class WarehouseStockDialogComponent {
         if (current !== index) return entry;
         const max = this.unlimited() ? Number.POSITIVE_INFINITY : this.maxFor(entry);
         const raw = Math.max(0, Math.min(value ?? 0, max));
-        const allocated =
-          entry.allowsDecimals === false ? Math.round(raw) : Number(raw.toFixed(4));
+        const allocated = this.usesWholeNumbers(entry)
+          ? Math.floor(raw + 0.000001)
+          : Number(raw.toFixed(4));
         return { ...entry, allocated };
       }),
     );
@@ -112,14 +135,16 @@ export class WarehouseStockDialogComponent {
       this.close();
       return;
     }
+    this.lotModeSaved.emit(this.lotMode());
     this.saved.emit(
       this.draft().map((entry) => {
         const max = this.unlimited() ? Number.POSITIVE_INFINITY : this.maxFor(entry);
         const raw = Math.max(0, Math.min(entry.allocated ?? 0, max));
         return {
           ...entry,
-          allocated:
-            entry.allowsDecimals === false ? Math.round(raw) : Number(raw.toFixed(4)),
+          allocated: this.usesWholeNumbers(entry)
+            ? Math.floor(raw + 0.000001)
+            : Number(raw.toFixed(4)),
         };
       }),
     );

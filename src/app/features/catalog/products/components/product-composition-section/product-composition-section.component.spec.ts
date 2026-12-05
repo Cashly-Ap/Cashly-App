@@ -65,8 +65,16 @@ function createHostComponentClass(currentProductId: string | null = null) {
 
     constructor(private fb: FormBuilder) {
       this.componentsArray = this.fb.array([
-        this.fb.group({ componentProductId: ['prod-001'], quantity: [2] }),
-        this.fb.group({ componentProductId: ['prod-002'], quantity: [1] }),
+        this.fb.group({
+          componentProductId: ['prod-001'],
+          quantity: [2],
+          saleMode: [false],
+        }),
+        this.fb.group({
+          componentProductId: ['prod-002'],
+          quantity: [1],
+          saleMode: [false],
+        }),
       ]);
     }
   }

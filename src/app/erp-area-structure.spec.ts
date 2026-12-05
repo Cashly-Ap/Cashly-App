@@ -6,6 +6,7 @@ const featureSources = Object.keys(import.meta.glob('./features/**/*.ts'));
 const modulePaths = [
   'sales/quotes',
   'sales/orders',
+  'sales/shared',
   'procurement/purchases',
   'catalog/products',
   'catalog/categories',

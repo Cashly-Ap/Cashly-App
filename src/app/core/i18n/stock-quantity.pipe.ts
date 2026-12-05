@@ -2,6 +2,7 @@ import { DecimalPipe } from '@angular/common';
 import { Pipe, PipeTransform, inject } from '@angular/core';
 import { LanguageService } from '@core/i18n/language.service';
 import { CompanyUnitsService } from '@core/units/company-units.service';
+import { UNIT_SYMBOLS } from '@core/units/models/unit.models';
 
 const decimalPipes = new Map<string, DecimalPipe>();
 
@@ -21,10 +22,6 @@ export class StockQuantityPipe implements PipeTransform {
   private lastKey: string | null = null;
   private lastValue = '';
 
-  constructor() {
-    this.units.ensureLoaded().subscribe({ error: () => undefined });
-  }
-
   transform(
     value: number | string | null | undefined,
     unitCode?: string | null,
@@ -32,9 +29,13 @@ export class StockQuantityPipe implements PipeTransform {
   ): string {
     if (value === null || value === undefined || value === '') return '';
     const locale = this.language.language();
-    const symbol = unitCode ? this.units.symbol(unitCode) : '';
-    const key =
-      locale + '\u0000' + digitsInfo + '\u0000' + value + '\u0000' + symbol;
+    const unitsLoaded = this.units.units() !== null;
+    const symbol = unitCode
+      ? unitsLoaded
+        ? this.units.symbol(unitCode)
+        : (UNIT_SYMBOLS[unitCode] ?? unitCode)
+      : '';
+    const key = locale + '\u0000' + digitsInfo + '\u0000' + value + '\u0000' + symbol;
     if (key === this.lastKey) return this.lastValue;
 
     const formatted = decimalPipe(this.language.locale()).transform(value, digitsInfo) ?? '';

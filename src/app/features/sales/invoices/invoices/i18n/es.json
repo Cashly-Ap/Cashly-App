@@ -241,5 +241,7 @@
   "finance.billing.invoices.changeSelectionResetAccept": "Sí, continuar",
   "finance.billing.invoices.changeSelectionResetReject": "Cancelar",
   "finance.billing.invoices.changingThePaymentTypeClearedTheCustomerLinesAndLoadedDocuments": "Al cambiar la forma de pago se reinició la factura: se eliminaron el cliente, las líneas y los documentos cargados.",
-  "finance.billing.invoices.changingTheSelectionClearedTheCustomerLinesAndLoadedDocuments": "Al modificar la selección se reinició la factura: se eliminaron el cliente, las líneas y los documentos cargados."
+  "finance.billing.invoices.changingTheSelectionClearedTheCustomerLinesAndLoadedDocuments": "Al modificar la selección se reinició la factura: se eliminaron el cliente, las líneas y los documentos cargados.",
+  "finance.billing.invoices.noInvoiceLines": "Sin líneas de factura",
+  "finance.billing.invoices.addProductsToTheInvoice": "Agrega productos a la factura"
 }

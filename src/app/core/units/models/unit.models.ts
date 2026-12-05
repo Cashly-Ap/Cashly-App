@@ -12,6 +12,30 @@ export const UNIT_KIND_LABEL_KEYS: Readonly<Record<UnitKind, string>> = {
 
 export const ALWAYS_ENABLED_UNIT = 'UNIT';
 
+export const UNIT_SYMBOLS: Readonly<Record<string, string>> = {
+  UNIT: 'u',
+  KG: 'kg',
+  G: 'g',
+  MG: 'mg',
+  L: 'L',
+  ML: 'ml',
+  M: 'm',
+  CM: 'cm',
+  MM: 'mm',
+  M2: 'm²',
+  M3: 'm³',
+  T: 't',
+  LB: 'lb',
+  OZ: 'oz',
+  GAL: 'gal',
+  QT: 'qt',
+  PT: 'pt',
+  FLOZ: 'fl oz',
+  IN: 'in',
+  FT: 'ft',
+  YD: 'yd',
+};
+
 export interface UnitOption {
   code: string;
   label: string;

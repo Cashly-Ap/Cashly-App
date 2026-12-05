@@ -28,7 +28,11 @@ import { FormActionsComponent } from '@core/forms/components/headers/form-action
 import { PendingTabsService } from '@core/pending-tabs';
 import { PENDING_TABS_CONFIG } from '@core/pending-tabs/constants';
 import { PurchaseApplicationService } from '@features/procurement/purchases/services/application/purchase-application.service';
-import { PurchaseItemsTableComponent } from '@features/procurement/purchases/components/purchase-items-table/purchase-items-table.component';
+import { LinesItemsTableComponent } from '@shared/components/lines-items-table/lines-items-table.component';
+import {
+  LineItemFormData,
+  isPurchaseLineItem,
+} from '@shared/components/lines-items-table/lines-items-table.models';
 import { SingleWarehouseResolverService } from '@features/inventory/warehouses/services/application/single-warehouse-resolver.service';
 import { SingleWarehouseContext } from '@features/inventory/warehouses/models/interfaces/single-warehouse.interface';
 import {
@@ -63,7 +67,7 @@ import { DateInputComponent } from '@shared/components/ui/selection/date-input/d
     FormContainerComponent,
     FormHeaderComponent,
     FormActionsComponent,
-    PurchaseItemsTableComponent,
+    LinesItemsTableComponent,
   ],
   templateUrl: './purchase-form-page.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -319,8 +323,8 @@ export class PurchaseFormPageComponent implements OnInit, OnDestroy {
     this.scheduleAutoSave();
   }
 
-  onItemsChange(updated: PurchaseLineFormData[]): void {
-    this.items.set(updated);
+  onItemsChange(updated: LineItemFormData[]): void {
+    this.items.set(updated.filter(isPurchaseLineItem));
     this.form.markAsDirty();
     this.updateSubmitTooltip();
     this.scheduleAutoSave();

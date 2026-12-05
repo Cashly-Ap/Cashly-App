@@ -241,5 +241,7 @@
   "finance.billing.invoices.changeSelectionResetAccept": "Yes, continue",
   "finance.billing.invoices.changeSelectionResetReject": "Cancel",
   "finance.billing.invoices.changingThePaymentTypeClearedTheCustomerLinesAndLoadedDocuments": "Changing the payment type reset the invoice: the customer, lines and loaded documents were removed.",
-  "finance.billing.invoices.changingTheSelectionClearedTheCustomerLinesAndLoadedDocuments": "Changing the selection reset the invoice: the customer, lines and loaded documents were removed."
+  "finance.billing.invoices.changingTheSelectionClearedTheCustomerLinesAndLoadedDocuments": "Changing the selection reset the invoice: the customer, lines and loaded documents were removed.",
+  "finance.billing.invoices.noInvoiceLines": "No invoice lines",
+  "finance.billing.invoices.addProductsToTheInvoice": "Add products to the invoice"
 }

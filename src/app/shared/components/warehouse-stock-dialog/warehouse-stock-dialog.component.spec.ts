@@ -77,6 +77,18 @@ describe('WarehouseStockDialogComponent', () => {
     expect(dialog.total()).toBe(5);
   });
 
+  it('should reset allocations to one unit in the first warehouse when lot mode changes', () => {
+    dialog.onLotChange(true);
+
+    expect(dialog.draft()[0].allocated).toBe(1);
+    expect(dialog.draft()[1].allocated).toBe(0);
+
+    dialog.onLotChange(false);
+
+    expect(dialog.draft()[0].allocated).toBe(1);
+    expect(dialog.draft()[1].allocated).toBe(0);
+  });
+
   it('should update allocations and the total', () => {
     dialog.updateAllocation(0, 10);
     dialog.updateAllocation(1, 5);

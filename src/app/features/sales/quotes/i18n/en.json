@@ -64,5 +64,7 @@
   "sales.quotes.quotesReport": "Quotes report",
   "sales.quotes.createQuoteAction": "Create quote",
   "sales.quotes.saveQuote": "Save quote",
-  "sales.quotes.editQuoteWithNumber": "Edit Quote ${number}"
+  "sales.quotes.editQuoteWithNumber": "Edit Quote ${number}",
+  "sales.quotes.noQuoteLines": "No quote lines",
+  "sales.quotes.addProductsToTheQuote": "Add products to the quote"
 }

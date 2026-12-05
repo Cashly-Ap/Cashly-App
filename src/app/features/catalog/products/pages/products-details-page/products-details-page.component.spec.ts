@@ -162,7 +162,7 @@ describe('ProductsDetailsPageComponent', () => {
 
   it('should read lot fields directly from the product', () => {
     component.product.set({ ...mockProduct, sellByLot: true, lotType: 'BOX', unitsPerLot: 12 });
-    expect(component.lotType()).toBe('catalog.products.lotTypes.box');
+    expect(component.lotType()).toBe('Caja');
     expect(component.unitsPerLot()).toBe('12 Unidad (u)');
   });
 

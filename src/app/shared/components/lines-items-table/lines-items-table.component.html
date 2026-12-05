@@ -4,7 +4,7 @@
       class="text-base font-medium text-surface-800 dark:text-surface-200 flex items-center gap-2"
     >
       <i class="pi pi-list text-surface-500"></i>
-      {{ 'procurement.purchases.purchaseLines2' | translate }}
+      {{ titleLabel() | translate }}
     </h3>
     @if (!readonly()) {
       <p-button
@@ -38,6 +38,31 @@
                 >
                   {{ resolveProductName(item.productId) }}
                 </span>
+                @if (showStockDetails() && item.stock && item.stock.length > 0) {
+                  <span class="text-xs text-surface-400 dark:text-surface-500 leading-snug">
+                    {{ 'shared.availableStock' | translate }}:
+                    {{ getItemTotalAvailable(item) | stockQuantity: item.baseUnit }}
+                    @if (item.sellByLot) {
+                      <span>({{ availableLots(item) }} {{ lotTypeLabel(item) }})</span>
+                    }
+                    <span class="mx-1">·</span>
+                    {{ 'shared.reservedStock' | translate }}:
+                    {{ getItemTotalReserved(item) | stockQuantity: item.baseUnit }}
+                    @if (stockMultiplier() > 1) {
+                      <span class="ml-1">
+                        {{ 'shared.stockPerInvoice' | translate: { quantity: item.quantity } }}
+                      </span>
+                      <span
+                        class="ml-1"
+                        [class.text-red-600]="isItemOverAllocated(item)"
+                        [class.dark:text-red-400]="isItemOverAllocated(item)"
+                      >
+                        {{ 'shared.stockRequiredTotal' | translate }}
+                        {{ getItemRequiredStock(item) | stockQuantity: item.baseUnit }}
+                      </span>
+                    }
+                  </span>
+                }
               </div>
 
               <span class="text-surface-300 dark:text-surface-600 shrink-0">·</span>
@@ -46,7 +71,13 @@
                 <span class="text-xs text-surface-500 dark:text-surface-400">{{
                   'procurement.purchases.qty' | translate
                 }}</span>
-                <span class="font-mono text-sm font-medium text-surface-900 dark:text-surface-100">
+                <span
+                  class="font-mono text-sm font-medium"
+                  [class.text-surface-900]="!isItemOverAllocated(item)"
+                  [class.dark:text-surface-100]="!isItemOverAllocated(item)"
+                  [class.text-red-600]="isItemOverAllocated(item)"
+                  [class.dark:text-red-400]="isItemOverAllocated(item)"
+                >
                   {{ item.quantity | localizedNumber: '1.0-3' }}
                 </span>
                 @if (item.sellByLot) {
@@ -57,22 +88,29 @@
                 @for (mode of [item.sellByLot]; track mode) {
                   <app-stock-allocation-button
                     [buildEntries]="allocationEntriesFor(item)"
+                    [buildDialogEntries]="allocationDialogEntriesFor(item)"
                     [productLabel]="resolveProductName(item.productId)"
-                    [showStockDetails]="false"
-                    [unlimited]="true"
+                    [showStockDetails]="showStockDetails()"
+                    [unlimited]="unlimitedStock()"
+                    [stockMultiplier]="effectiveStockMultiplier()"
                     [singleWarehouse]="warehouseForItem(item)"
                     [allowsDecimals]="allowsDecimalsFor(item)"
+                    [canChooseLot]="canSellByLot(item)"
+                    [sellByLot]="item.sellByLot ?? false"
+                    [lotLabel]="lotTypeLabel(item)"
+                    [unitsPerLot]="item.unitsPerLot ?? 1"
+                    (lotModeSaved)="onAllocationLotModeSaved(itemIdx, $event)"
                     (saved)="onAllocationSaved(itemIdx, $event)"
                   />
                 }
-                @if (canSellByLot(item)) {
+                @if (canSellByLot(item) && warehouseForItem(item)) {
                   <p-select
                     [ngModel]="item.sellByLot ?? false"
                     (ngModelChange)="onLotModeChange(item, $event)"
                     [options]="lotModeOptions(item)"
                     optionLabel="label"
                     optionValue="value"
-                    [ariaLabel]="'Modo de compra'"
+                    [ariaLabel]="lotModeAriaLabel()"
                     styleClass="w-40 shrink-0"
                     size="small"
                   />
@@ -83,10 +121,10 @@
 
               <div class="flex items-center gap-1 shrink-0">
                 <span class="text-xs text-surface-500 dark:text-surface-400">{{
-                  'procurement.purchases.unitCost2' | translate
+                  unitPriceLabel() | translate
                 }}</span>
                 <span class="font-mono text-sm font-medium text-surface-900 dark:text-surface-100">
-                  {{ item.unitCost | localizedNumber: '1.2-2' }}
+                  {{ unitPriceOf(item) | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
                 </span>
               </div>
 
@@ -99,7 +137,7 @@
                 <span
                   class="font-mono text-sm font-semibold text-surface-900 dark:text-surface-100"
                 >
-                  {{ item.quantity * item.unitCost | localizedNumber: '1.2-2' }}
+                  {{ lineSubtotal(item) | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
                 </span>
               </div>
 
@@ -129,6 +167,18 @@
                 >
                   {{ resolveProductName(item.productId) }}
                 </span>
+                @if (showStockDetails() && item.stock && item.stock.length > 0) {
+                  <span class="text-xs text-surface-400 dark:text-surface-500 leading-snug">
+                    {{ 'shared.availableStock' | translate }}:
+                    {{ getItemTotalAvailable(item) | stockQuantity: item.baseUnit }}
+                    @if (item.sellByLot) {
+                      <span>({{ availableLots(item) }} {{ lotTypeLabel(item) }})</span>
+                    }
+                    <span class="mx-1">·</span>
+                    {{ 'shared.reservedStock' | translate }}:
+                    {{ getItemTotalReserved(item) | stockQuantity: item.baseUnit }}
+                  </span>
+                }
               </div>
               <span class="text-surface-300 dark:text-surface-600 shrink-0">·</span>
               <div class="flex items-center gap-1 shrink-0">
@@ -143,14 +193,14 @@
                     ({{ baseQuantity(item) | localizedNumber: '1.0-3' }} {{ unitSymbolOf(item) }})
                   </span>
                 }
-                @if (canSellByLot(item)) {
+                @if (canSellByLot(item) && warehouseForItem(item)) {
                   <p-select
                     [ngModel]="item.sellByLot ?? false"
                     (ngModelChange)="onLotModeChange(item, $event)"
                     [options]="lotModeOptions(item)"
                     optionLabel="label"
                     optionValue="value"
-                    [ariaLabel]="'Modo de compra'"
+                    [ariaLabel]="lotModeAriaLabel()"
                     styleClass="w-40 shrink-0"
                     size="small"
                   />
@@ -159,10 +209,10 @@
               <span class="text-surface-300 dark:text-surface-600 shrink-0">·</span>
               <div class="flex items-center gap-1 shrink-0">
                 <span class="text-xs text-surface-500 dark:text-surface-400">{{
-                  'procurement.purchases.unitCost2' | translate
+                  unitPriceLabel() | translate
                 }}</span>
                 <span class="font-mono text-sm font-medium text-surface-900 dark:text-surface-100">
-                  {{ item.unitCost | localizedNumber: '1.2-2' }}
+                  {{ unitPriceOf(item) | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
                 </span>
               </div>
               <span class="text-surface-300 dark:text-surface-600 shrink-0">·</span>
@@ -173,7 +223,7 @@
                 <span
                   class="font-mono text-sm font-semibold text-surface-900 dark:text-surface-100"
                 >
-                  {{ item.quantity * item.unitCost | localizedNumber: '1.2-2' }}
+                  {{ lineSubtotal(item) | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
                 </span>
               </div>
               @if (item.warehouseAllocations.length > 0) {
@@ -198,10 +248,10 @@
       >
         <div class="flex items-center gap-3">
           <span class="text-sm text-surface-600 dark:text-surface-400">{{
-            'procurement.purchases.purchaseTotal' | translate
+            totalLabel() | translate
           }}</span>
           <span class="font-mono font-semibold text-lg text-surface-900 dark:text-surface-100">
-            {{ total() | localizedNumber: '1.2-2' }}
+            {{ total() | localizedCurrency: 'USD' : 'symbol' : '1.2-2' }}
           </span>
         </div>
       </div>
@@ -209,8 +259,8 @@
   } @else {
     <app-empty-state
       icon="pi-shopping-cart"
-      [title]="'procurement.purchases.noPurchaseLines' | translate"
-      [message]="'procurement.purchases.addProductsToThePurchase' | translate"
+      [title]="emptyTitleLabel() | translate"
+      [message]="emptyMessageLabel() | translate"
     >
       @if (!readonly()) {
         <div class="flex justify-center mt-4">
@@ -231,6 +281,11 @@
   [(visible)]="lookupStockVisible"
   [entries]="lookupStockEntries()"
   [productLabel]="null"
-  [unlimited]="true"
+  [stockMultiplier]="effectiveStockMultiplier()"
+  [canChooseLot]="lookupStockCanChooseLot()"
+  [sellByLot]="lookupStockSellByLot()"
+  [lotLabel]="lookupStockLotLabel()"
+  [unitsPerLot]="lookupStockUnitsPerLot()"
+  (lotModeSaved)="onLookupStockLotModeSaved($event)"
   (saved)="onLookupStockSaved($event)"
 />

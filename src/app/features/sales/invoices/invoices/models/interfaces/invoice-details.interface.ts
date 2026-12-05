@@ -19,16 +19,10 @@ export interface InvoiceLineDetail {
     warehouseId: string;
     warehouseCode: string;
     warehouseName: string;
-    available: number;
-    allocated: number;
-  }[];
-  warehouseStocks?: {
-    warehouseId: string;
-    warehouseCode: string;
-    warehouseName: string;
     quantity: number;
     reserved: number;
     available: number;
+    allocated: number;
   }[];
   returnedQuantity: number;
 }

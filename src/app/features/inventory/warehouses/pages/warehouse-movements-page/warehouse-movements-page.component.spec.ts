@@ -4,6 +4,7 @@ import { BehaviorSubject, Subject, of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { NavigationHistoryService } from '@core/navigation/navigation-history.service';
 import { CategoryApiService } from '@features/catalog/categories/services/api/category-api.service';
+import { ProductApiService } from '@features/catalog/products/services/api/product-api.service';
 import { WarehouseMovementsPageComponent } from '@features/inventory/warehouses/pages/warehouse-movements-page/warehouse-movements-page.component';
 import {
   MovementGroupBy,
@@ -174,6 +175,7 @@ describe('WarehouseMovementsPageComponent', () => {
   let params: BehaviorSubject<ReturnType<typeof convertToParamMap>>;
   const api = { getOverview: vi.fn() };
   const categoryApi = { getAll: vi.fn().mockReturnValue(of({ content: [] })) };
+  const productApi = { getAllSimple: vi.fn().mockReturnValue(of([])) };
   const history = { back: vi.fn() };
   const router = { navigate: vi.fn().mockResolvedValue(true), events: of(), url: '/' };
 
@@ -187,6 +189,7 @@ describe('WarehouseMovementsPageComponent', () => {
         { provide: ActivatedRoute, useValue: { queryParamMap: params } },
         { provide: MovementOverviewApiService, useValue: api },
         { provide: CategoryApiService, useValue: categoryApi },
+        { provide: ProductApiService, useValue: productApi },
         { provide: NavigationHistoryService, useValue: history },
         { provide: Router, useValue: router },
       ],
