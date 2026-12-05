@@ -35,41 +35,43 @@
   />
 
   <app-select-input
-    [label]="'catalog.products.baseUnit' | translate"
-    icon="pi-ruler"
-    [placeholder]="'catalog.products.selectUnit' | translate"
-    [errorMessage]="'catalog.products.labels.aUnitIsRequired' | translate"
-    [options]="unitOptions()"
-    [control]="asFormControl('baseUnit')"
-    [disabled]="mode() === 'edit'"
-  />
-
-  <app-select-input
-    [label]="'catalog.products.lotType' | translate"
-    icon="pi-box"
-    [placeholder]="'catalog.products.lotTypePlaceholder' | translate"
-    [options]="lotTypeOptions | translateOptions"
-    [control]="asFormControl('lotType')"
-    [disabled]="!isUnit()"
-  />
-
-  <app-number-input
-    [label]="'catalog.products.unitsPerLot' | translate"
-    icon="pi-box"
-    placeholder="0"
-    [min]="2"
-    [minFractionDigits]="0"
-    [maxFractionDigits]="0"
-    [control]="asFormControl('unitsPerLot')"
-  />
-
-  <app-select-input
     [label]="'catalog.products.productType' | translate"
     icon="pi-box"
     [placeholder]="'catalog.products.selectType' | translate"
     [options]="productTypeOptions"
     [control]="asFormControl('composite')"
   />
+
+  <div class="md:col-span-2 grid grid-cols-1 md:grid-cols-3 gap-6">
+    <app-select-input
+      [label]="'catalog.products.baseUnit' | translate"
+      icon="pi-ruler"
+      [placeholder]="'catalog.products.selectUnit' | translate"
+      [errorMessage]="'catalog.products.labels.aUnitIsRequired' | translate"
+      [options]="unitOptions()"
+      [control]="asFormControl('baseUnit')"
+      [disabled]="mode() === 'edit'"
+    />
+
+    <app-select-input
+      [label]="'catalog.products.lotType' | translate"
+      icon="pi-box"
+      [placeholder]="'catalog.products.lotTypePlaceholder' | translate"
+      [options]="lotTypeOptions | translateOptions"
+      [control]="asFormControl('lotType')"
+      [disabled]="!isUnit()"
+    />
+
+    <app-number-input
+      [label]="'catalog.products.unitsPerLot' | translate"
+      icon="pi-box"
+      placeholder="0"
+      [min]="2"
+      [minFractionDigits]="0"
+      [maxFractionDigits]="0"
+      [control]="asFormControl('unitsPerLot')"
+    />
+  </div>
 
   <app-number-input
     [label]="'catalog.products.purchasePrice' | translate"
@@ -90,21 +92,6 @@
     [maxFractionDigits]="2"
     [control]="asFormControl('taxRate')"
   />
-
-  <div class="md:col-span-2">
-    <app-product-minimum-stock-section
-      [productId]="productId()"
-      [baseUnit]="baseUnit()"
-      [mode]="mode() === 'create' ? 'create' : 'edit'"
-      [initialRows]="initialMinimumRows()"
-      (minimumsChange)="minimumsChange.emit($event)"
-      (minimumEdited)="minimumEdited.emit()"
-    />
-  </div>
-
-  <div class="md:col-span-2">
-    <app-product-prices-section [form]="form()" />
-  </div>
 
   <div
     class="md:col-span-2 rounded-xl p-4 bg-surface-50 dark:bg-surface-900 border border-surface-200 dark:border-surface-700"

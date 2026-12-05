@@ -31,7 +31,6 @@ export class ProductPricesSectionComponent {
   private readonly priceTypeService = inject(PriceTypeApplicationService);
 
   readonly form = input.required<FormGroup>();
-  readonly collapsed = signal(false);
   readonly priceTypes = this.priceTypeService.priceTypes;
   private readonly priceTypeNames = computed(
     () => new Map(this.priceTypes().map((priceType) => [priceType.id, priceType.name])),
@@ -65,10 +64,6 @@ export class ProductPricesSectionComponent {
 
   getPriceControl(index: number): FormControl {
     return (this.pricesControls()[index] as FormGroup).get('price') as FormControl;
-  }
-
-  toggleCollapsed(): void {
-    this.collapsed.update((v) => !v);
   }
 
   getProfitMarginControl(index: number): FormControl {

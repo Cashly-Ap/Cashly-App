@@ -173,13 +173,4 @@ describe('ProductMinimumStockSectionComponent', () => {
 
     expect(component.isAtMinimum(row)).toBe(true);
   });
-
-  it('toggles the expanded state', () => {
-    createComponent('create', null);
-    expect(component.expanded()).toBe(true);
-
-    component.toggle();
-
-    expect(component.expanded()).toBe(false);
-  });
 });

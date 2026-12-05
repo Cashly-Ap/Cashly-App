@@ -45,7 +45,6 @@ import { ProductApplicationService } from '@features/catalog/products/services/a
 import { ProductApiService } from '@features/catalog/products/services/api/product-api.service';
 import { CategoryApplicationService } from '@features/catalog/categories/services/application/category-application.service';
 import { PriceTypeApplicationService } from '@features/catalog/price-types/services/application/price-type-application.service';
-import { CompanyUnitsService } from '@core/units/company-units.service';
 import { ProductFilters } from '@features/catalog/products/services/api/product-api.service';
 import { ProductList } from '@features/catalog/products/models/interfaces/product-list.interface';
 import { DeleteDialogService } from '@shared/services/delete-dialog.service';
@@ -102,7 +101,6 @@ export class ProductsListPageComponent implements OnInit {
   private productApi = inject(ProductApiService);
   private categoryService = inject(CategoryApplicationService);
   private priceTypeService = inject(PriceTypeApplicationService);
-  private companyUnits = inject(CompanyUnitsService);
   private router = inject(Router);
   private confirmationService = inject(ConfirmationService);
   private messageService = inject(MessageService);
@@ -200,7 +198,6 @@ export class ProductsListPageComponent implements OnInit {
 
   ngOnInit(): void {
     this.categoryService.loadAll({ size: 1000 }).subscribe();
-    this.companyUnits.load().subscribe({ error: () => undefined });
     this.priceTypeService.loadAll({ size: 1000 }).subscribe(() => {
       const types = this.priceTypeService.priceTypes().filter((pt) => pt.active);
       if (types.length > 0) {
@@ -222,10 +219,6 @@ export class ProductsListPageComponent implements OnInit {
       product.purchasePrice ??
       0
     );
-  }
-
-  unitLabel(product: ProductList): string {
-    return this.companyUnits.displayLabel(product.baseUnit ?? 'UNIT') || '—';
   }
 
   onSearch(value: string): void {

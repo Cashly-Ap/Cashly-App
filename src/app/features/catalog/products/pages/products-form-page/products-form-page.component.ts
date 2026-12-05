@@ -27,6 +27,8 @@ import { ProductComponentInput } from '@features/catalog/products/models/interfa
 import { ProductMinimumStockRow } from '@features/catalog/products/models/interfaces/product-minimum-stock-row.interface';
 import { ProductGeneralSectionComponent } from '@features/catalog/products/components/product-general-section/product-general-section.component';
 import { ProductCompositionSectionComponent } from '@features/catalog/products/components/product-composition-section/product-composition-section.component';
+import { ProductMinimumStockSectionComponent } from '@features/catalog/products/components/product-minimum-stock-section/product-minimum-stock-section.component';
+import { ProductPricesSectionComponent } from '@features/catalog/products/components/product-prices-section/product-prices-section.component';
 import { PriceTypeApplicationService } from '@features/catalog/price-types/services/application/price-type-application.service';
 import { WarehouseApplicationService } from '@features/inventory/warehouses/services/application/warehouse-application.service';
 import { PriceTypeList } from '@features/catalog/price-types/models/interfaces/price-type-list.interface';
@@ -76,6 +78,8 @@ import { PanelCardComponent } from '@shared/components/ui/panel-card/panel-card.
     FormActionsComponent,
     ProductGeneralSectionComponent,
     ProductCompositionSectionComponent,
+    ProductMinimumStockSectionComponent,
+    ProductPricesSectionComponent,
   ],
   templateUrl: './products-form-page.component.html',
 })

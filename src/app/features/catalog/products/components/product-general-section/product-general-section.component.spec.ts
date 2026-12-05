@@ -17,7 +17,6 @@ import { companyUnitsMock } from '@core/units/testing/company-units.mock';
       [form]="form"
       [mode]="mode"
       [existingPhotoUrl]="existingPhotoUrl"
-      [productId]="productId"
       (deletePhoto)="onDeletePhoto()"
     />
   `,
@@ -26,7 +25,6 @@ class HostComponent {
   form: FormGroup;
   mode: FormMode = FormMode.CREATE;
   existingPhotoUrl: string | null = null;
-  productId: string | null = null;
   onDeletePhoto = vi.fn();
 
   constructor(private fb: FormBuilder) {

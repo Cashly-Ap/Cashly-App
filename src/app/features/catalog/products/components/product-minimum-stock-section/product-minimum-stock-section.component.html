@@ -3,17 +3,14 @@
     <span class="font-semibold text-sm">
       {{ 'catalog.products.minimumStockByWarehouse' | translate }}
     </span>
-    <p-button
-      [icon]="expanded() ? 'pi pi-chevron-up' : 'pi pi-chevron-down'"
-      (onClick)="toggle()"
-      [text]="true"
-      size="small"
-    />
   </div>
 
-  @if (!expanded()) {
-    <div></div>
-  } @else if (loading()) {
+  <p class="flex items-start gap-1.5 text-xs text-surface-500 dark:text-surface-400">
+    <i class="pi pi-info-circle mt-0.5"></i>
+    <span>{{ 'catalog.products.initialStockHint' | translate }}</span>
+  </p>
+
+  @if (loading()) {
     <div class="py-8 text-center">
       <i class="pi pi-spin pi-spinner text-2xl text-surface-400"></i>
     </div>

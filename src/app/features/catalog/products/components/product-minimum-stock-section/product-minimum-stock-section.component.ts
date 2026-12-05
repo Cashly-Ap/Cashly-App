@@ -13,7 +13,6 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ButtonModule } from 'primeng/button';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { ProductApplicationService } from '@features/catalog/products/services/application/product-application.service';
 import { WarehouseApplicationService } from '@features/inventory/warehouses/services/application/warehouse-application.service';
@@ -24,7 +23,7 @@ import { ProductMinimumStockRow } from '@features/catalog/products/models/interf
   selector: 'app-product-minimum-stock-section',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, FormsModule, ButtonModule, InputNumberModule, TranslatePipe, StockQuantityPipe],
+  imports: [CommonModule, FormsModule, InputNumberModule, TranslatePipe, StockQuantityPipe],
   templateUrl: './product-minimum-stock-section.component.html',
 })
 export class ProductMinimumStockSectionComponent implements OnInit {
@@ -40,15 +39,10 @@ export class ProductMinimumStockSectionComponent implements OnInit {
 
   readonly stock = signal<ProductStockByWarehouse[]>([]);
   readonly loading = signal(false);
-  readonly expanded = signal(true);
   readonly hasRows = computed(() => this.stock().length > 0);
 
   ngOnInit(): void {
     this.load();
-  }
-
-  toggle(): void {
-    this.expanded.update((value) => !value);
   }
 
   load(): void {

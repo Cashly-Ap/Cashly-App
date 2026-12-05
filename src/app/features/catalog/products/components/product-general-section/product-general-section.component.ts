@@ -26,9 +26,6 @@ import {
 import { TabContentComponent } from '@core/forms/components/cards';
 import { CategoryApplicationService } from '@features/catalog/categories/services/application/category-application.service';
 import { FormMode } from '@core/forms/enums/form-mode.enum';
-import { ProductPricesSectionComponent } from '@features/catalog/products/components/product-prices-section/product-prices-section.component';
-import { ProductMinimumStockSectionComponent } from '@features/catalog/products/components/product-minimum-stock-section/product-minimum-stock-section.component';
-import { ProductMinimumStockRow } from '@features/catalog/products/models/interfaces/product-minimum-stock-row.interface';
 import { CompanyUnitsService } from '@core/units/company-units.service';
 import { LOT_TYPES } from '@core/units/lot.models';
 
@@ -51,8 +48,6 @@ import { LOT_TYPES } from '@core/units/lot.models';
     NumberInputComponent,
     FileInputComponent,
     TabContentComponent,
-    ProductPricesSectionComponent,
-    ProductMinimumStockSectionComponent,
   ],
   templateUrl: './product-general-section.component.html',
 })
@@ -63,12 +58,8 @@ export class ProductGeneralSectionComponent implements OnInit {
   readonly form = input.required<FormGroup>();
   readonly mode = input.required<FormMode>();
   readonly existingPhotoUrl = input<string | null>(null);
-  readonly productId = input<string | null>(null);
-  readonly initialMinimumRows = input<ProductMinimumStockRow[]>([]);
 
   readonly deletePhoto = output<void>();
-  readonly minimumsChange = output<ProductMinimumStockRow[]>();
-  readonly minimumEdited = output<void>();
 
   readonly categoryOptions = computed(() =>
     this.categoryService.categories().map((c) => ({ value: c.id, label: c.name })),
