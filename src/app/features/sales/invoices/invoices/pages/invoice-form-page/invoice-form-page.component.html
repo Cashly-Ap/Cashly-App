@@ -102,8 +102,7 @@
                               <span class="text-surface-600 dark:text-surface-400"
                                 >{{ 'finance.billing.invoices.limit2' | translate }}
                                 <strong class="text-surface-900 dark:text-surface-0">{{
-                                  info.creditLimit
-                                    | localizedCurrency: 'USD' : 'symbol' : '1.2-2'
+                                  info.creditLimit | localizedCurrency: 'USD' : 'symbol' : '1.2-2'
                                 }}</strong></span
                               >
                               <span class="text-surface-600 dark:text-surface-400"
@@ -454,6 +453,7 @@
         <app-lines-items-table
           context="invoice"
           [items]="items()"
+          [addProductDisabled]="!selectedCustomerId() && selectedCustomerIds().length === 0"
           [customerId]="selectedCustomerId()"
           [customerIds]="selectedCustomerIds()"
           [stockMultiplier]="bulkMode() ? selectedCustomers().length : 1"

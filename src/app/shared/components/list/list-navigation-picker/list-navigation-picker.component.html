@@ -288,6 +288,7 @@
                               icon="pi pi-warehouse"
                               [label]="stock.actionLabelKey ?? stock.labelKey | translate"
                               [disabled]="stock.disabled ?? false"
+                              styleClass="whitespace-nowrap shrink-0"
                               (onClick)="runStockAction(record, $event)"
                             />
                           </div>

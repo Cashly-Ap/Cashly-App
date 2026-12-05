@@ -89,6 +89,7 @@
         <app-lines-items-table
           context="quote"
           [items]="items()"
+          [addProductDisabled]="!selectedCustomerId()"
           [customerId]="selectedCustomerId()"
           [singleWarehouse]="singleWarehouse()"
           [readonly]="false"

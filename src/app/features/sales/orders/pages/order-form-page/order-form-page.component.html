@@ -99,6 +99,7 @@
       <div class="border-t border-surface-200 dark:border-surface-800">
         <app-lines-items-table
           [items]="items()"
+          [addProductDisabled]="!selectedCustomerId()"
           [customerId]="selectedCustomerId()"
           [singleWarehouse]="singleWarehouse()"
           [readonly]="false"

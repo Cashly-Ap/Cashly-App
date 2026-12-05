@@ -225,6 +225,7 @@
         <app-lines-items-table
           context="purchase"
           [items]="items()"
+          [addProductDisabled]="!form.get('supplierId')?.value"
           [singleWarehouse]="singleWarehouse()"
           [readonly]="false"
           (itemsChange)="onItemsChange($event)"

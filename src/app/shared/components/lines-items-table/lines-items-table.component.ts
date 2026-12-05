@@ -119,6 +119,7 @@ export class LinesItemsTableComponent {
   readonly customerId = input<string | null>(null);
   readonly customerIds = input<string[]>([]);
   readonly readonly = input<boolean>(false);
+  readonly addProductDisabled = input<boolean>(false);
   readonly stockMultiplier = input<number>(1);
   readonly singleWarehouse = input<SingleWarehouseContext | null>(null);
   readonly itemsChange = output<LineItemFormData[]>();

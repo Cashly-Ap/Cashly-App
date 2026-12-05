@@ -12,6 +12,7 @@
         icon="pi pi-plus"
         severity="secondary"
         [outlined]="true"
+        [disabled]="addProductDisabled()"
         styleClass="w-full sm:w-auto"
         (onClick)="openPicker()"
       />
@@ -103,7 +104,7 @@
                     (saved)="onAllocationSaved(itemIdx, $event)"
                   />
                 }
-                @if (canSellByLot(item) && warehouseForItem(item)) {
+                @if (canSellByLot(item) && (warehouseForItem(item) || isPurchase())) {
                   <p-select
                     [ngModel]="item.sellByLot ?? false"
                     (ngModelChange)="onLotModeChange(item, $event)"
@@ -193,7 +194,7 @@
                     ({{ baseQuantity(item) | localizedNumber: '1.0-3' }} {{ unitSymbolOf(item) }})
                   </span>
                 }
-                @if (canSellByLot(item) && warehouseForItem(item)) {
+                @if (canSellByLot(item) && (warehouseForItem(item) || isPurchase())) {
                   <p-select
                     [ngModel]="item.sellByLot ?? false"
                     (ngModelChange)="onLotModeChange(item, $event)"
@@ -268,6 +269,7 @@
             [label]="'procurement.purchases.addProduct' | translate"
             icon="pi pi-plus"
             severity="secondary"
+            [disabled]="addProductDisabled()"
             styleClass="w-full sm:w-auto"
             (onClick)="openPicker()"
           />

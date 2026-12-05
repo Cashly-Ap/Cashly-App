@@ -858,6 +858,20 @@ describe('LinesItemsTableComponent - purchase context', () => {
     ).toBeNull();
   });
 
+  it('should allow lot mode for purchase lines with lot data', () => {
+    build(null);
+
+    expect(
+      component.canSellByLot({
+        ...purchaseLine([]),
+        baseUnit: 'UNIT',
+        sellByLot: true,
+        lotType: 'BAG',
+        unitsPerLot: 10,
+      }),
+    ).toBe(true);
+  });
+
   it('should build purchase lines with unit cost when products are added', () => {
     build(null);
 
@@ -881,8 +895,6 @@ describe('LinesItemsTableComponent - purchase context', () => {
 
     const emitted = host.onItemsChange.mock.calls[0][0] as PurchaseLineFormData[];
 
-    expect(emitted.at(-1)).toEqual(
-      expect.objectContaining({ productId: 'p2', unitCost: 50 }),
-    );
+    expect(emitted.at(-1)).toEqual(expect.objectContaining({ productId: 'p2', unitCost: 50 }));
   });
 });
