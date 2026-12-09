@@ -14,10 +14,7 @@ import { ButtonModule } from 'primeng/button';
 import { forkJoin } from 'rxjs';
 import { CompanyUnitsService } from '@core/units/company-units.service';
 import { ALWAYS_ENABLED_UNIT, CompanyUnits } from '@core/units/models/unit.models';
-import {
-  MultiSelectComponent,
-  SelectComponent,
-} from '@shared/components/ui/selection';
+import { MultiSelectComponent, SelectComponent } from '@shared/components/ui/selection';
 
 interface UnitOptionView {
   label: string;
@@ -29,19 +26,14 @@ interface UnitOptionView {
   selector: 'app-company-units-section',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
-    TranslatePipe,
-    FormsModule,
-    ButtonModule,
-    SelectComponent,
-    MultiSelectComponent,
-  ],
+  imports: [TranslatePipe, FormsModule, ButtonModule, SelectComponent, MultiSelectComponent],
   templateUrl: './company-units-section.component.html',
 })
 export class CompanyUnitsSectionComponent implements OnInit {
   readonly service = inject(CompanyUnitsService);
 
   readonly editable = input(true);
+  readonly embedded = input(false);
 
   readonly selectionChange = output<{ preset: string; units: string[] }>();
   readonly dirtyChange = output<boolean>();
@@ -126,5 +118,4 @@ export class CompanyUnitsSectionComponent implements OnInit {
   private normalize(codes: readonly string[]): string[] {
     return this.service.normalizeCodes(codes);
   }
-
 }

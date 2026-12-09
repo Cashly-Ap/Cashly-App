@@ -8,6 +8,9 @@ import {
   inject,
   computed,
   signal,
+  effect,
+  untracked,
+  Injector,
   OnInit,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -27,6 +30,7 @@ import { TabContentComponent } from '@core/forms/components/cards';
 import { CategoryApplicationService } from '@features/catalog/categories/services/application/category-application.service';
 import { FormMode } from '@core/forms/enums/form-mode.enum';
 import { CompanyUnitsService } from '@core/units/company-units.service';
+import { CompanySettingsService } from '@core/company/company-settings.service';
 import { LOT_TYPES } from '@core/units/lot.models';
 
 @Component({
@@ -54,6 +58,11 @@ import { LOT_TYPES } from '@core/units/lot.models';
 export class ProductGeneralSectionComponent implements OnInit {
   private readonly categoryService = inject(CategoryApplicationService);
   private readonly companyUnits = inject(CompanyUnitsService);
+  private readonly companySettings = inject(CompanySettingsService);
+  private readonly injector = inject(Injector);
+
+  readonly unitsEnabled = computed(() => this.companySettings.unitsEnabled());
+  readonly lotEnabled = computed(() => this.companySettings.sellByLotEnabled());
 
   readonly form = input.required<FormGroup>();
   readonly mode = input.required<FormMode>();
@@ -89,6 +98,7 @@ export class ProductGeneralSectionComponent implements OnInit {
       this.companyUnits.load().subscribe({ error: () => undefined });
     }
     this.baseUnit.set(this.form().get('baseUnit')?.value ?? '');
+    this.applyGlobalSettings(this.unitsEnabled(), this.lotEnabled());
     this.syncLotControls();
     this.form()
       .get('baseUnit')
@@ -102,11 +112,40 @@ export class ProductGeneralSectionComponent implements OnInit {
     this.form()
       .get('unitsPerLot')
       ?.valueChanges.subscribe(() => this.syncLotControls());
+    effect(
+      () => {
+        const unitsEnabled = this.unitsEnabled();
+        const lotEnabled = this.lotEnabled();
+        untracked(() => this.applyGlobalSettings(unitsEnabled, lotEnabled));
+      },
+      { injector: this.injector },
+    );
+  }
+
+  private applyGlobalSettings(unitsEnabled: boolean, lotEnabled: boolean): void {
+    const baseUnit = this.form().get('baseUnit');
+    if (!unitsEnabled && baseUnit && baseUnit.value !== 'UNIT') {
+      baseUnit.setValue('UNIT', { emitEvent: false });
+      this.baseUnit.set('UNIT');
+    }
+    if (!lotEnabled) {
+      const lotType = this.form().get('lotType');
+      const unitsPerLot = this.form().get('unitsPerLot');
+      lotType?.setValue(null, { emitEvent: false });
+      unitsPerLot?.setValue(null, { emitEvent: false });
+      unitsPerLot?.disable({ emitEvent: false });
+    }
+    this.syncLotControls();
   }
 
   private syncLotControls(): void {
     const unitsPerLot = this.form().get('unitsPerLot');
     if (!unitsPerLot) return;
+    if (!this.lotEnabled()) {
+      unitsPerLot.setValue(null, { emitEvent: false });
+      unitsPerLot.disable({ emitEvent: false });
+      return;
+    }
     const lotType = this.form().get('lotType')?.value as string | null;
     if (!this.isUnit() || !lotType) {
       unitsPerLot.disable({ emitEvent: false });

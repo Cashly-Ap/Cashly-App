@@ -71,14 +71,16 @@
                 [label]="'catalog.products.baseUnit' | translate"
                 [value]="unitLabel()"
               />
-              <app-details-info-field
-                [label]="'catalog.products.lotType' | translate"
-                [value]="lotType()"
-              />
-              <app-details-info-field
-                [label]="'catalog.products.unitsPerLot' | translate"
-                [value]="unitsPerLot()"
-              />
+              @if (lotEnabled()) {
+                <app-details-info-field
+                  [label]="'catalog.products.lotType' | translate"
+                  [value]="lotType()"
+                />
+                <app-details-info-field
+                  [label]="'catalog.products.unitsPerLot' | translate"
+                  [value]="unitsPerLot()"
+                />
+              }
               <app-details-info-field
                 [label]="'catalog.products.purchasePrice' | translate"
                 [value]="

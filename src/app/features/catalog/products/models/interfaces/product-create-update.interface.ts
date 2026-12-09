@@ -26,6 +26,7 @@ export interface ProductUpdate {
   name: string;
   categoryId: string;
   description?: string;
+  baseUnit?: string;
   purchasePrice?: number;
   taxRate?: number;
   components?: ProductComponentInput[];

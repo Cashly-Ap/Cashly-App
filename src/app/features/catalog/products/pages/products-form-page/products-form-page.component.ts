@@ -33,6 +33,7 @@ import { PriceTypeApplicationService } from '@features/catalog/price-types/servi
 import { WarehouseApplicationService } from '@features/inventory/warehouses/services/application/warehouse-application.service';
 import { PriceTypeList } from '@features/catalog/price-types/models/interfaces/price-type-list.interface';
 import { CompanyUnitsService } from '@core/units/company-units.service';
+import { CompanySettingsService } from '@core/company/company-settings.service';
 import { switchMap, of, combineLatest, filter, take, map, forkJoin, Observable } from 'rxjs';
 
 import { LotType } from '@core/units/lot.models';
@@ -94,6 +95,7 @@ export class ProductsFormPageComponent
   private readonly priceTypeService = inject(PriceTypeApplicationService);
   private readonly warehouseService = inject(WarehouseApplicationService);
   private readonly units = inject(CompanyUnitsService);
+  private readonly companySettings = inject(CompanySettingsService);
   private readonly injector = inject(Injector);
 
   readonly loading = this.service.loading;
@@ -187,6 +189,7 @@ export class ProductsFormPageComponent
     super.ngOnInit?.();
 
     this.units.load().subscribe({ error: () => undefined });
+    this.companySettings.load().subscribe({ error: () => undefined });
     this.priceTypeService.loadAll({ size: 1000 }).subscribe();
     this.form.statusChanges.subscribe(() => this.updateSubmitTooltip());
     this.updateSubmitTooltip();
@@ -415,19 +418,23 @@ export class ProductsFormPageComponent
         }))
       : [];
 
+    const lotEnabled = this.companySettings.sellByLotEnabled();
+    const unitsEnabled = this.companySettings.unitsEnabled();
     const payload = {
       code: value.code?.trim() || undefined,
       name: value.name,
       categoryId: value.categoryId!,
       description: value.description || undefined,
+      baseUnit: unitsEnabled ? undefined : 'UNIT',
       active: value.active,
       composite: value.composite,
       purchasePrice: value.purchasePrice ?? undefined,
       taxRate: value.taxRate ?? undefined,
       components,
-      sellByLot: value.baseUnit === 'UNIT' && !!value.lotType && !!value.unitsPerLot,
-      lotType: value.baseUnit === 'UNIT' ? (value.lotType ?? undefined) : undefined,
-      unitsPerLot: value.baseUnit === 'UNIT' ? (value.unitsPerLot ?? undefined) : undefined,
+      sellByLot: lotEnabled && value.baseUnit === 'UNIT' && !!value.lotType && !!value.unitsPerLot,
+      lotType: lotEnabled && value.baseUnit === 'UNIT' ? (value.lotType ?? undefined) : undefined,
+      unitsPerLot:
+        lotEnabled && value.baseUnit === 'UNIT' ? (value.unitsPerLot ?? undefined) : undefined,
       productPrices: value.productPrices.map((p) => ({
         priceTypeId: p.priceTypeId,
         price: p.price,
@@ -470,7 +477,10 @@ export class ProductsFormPageComponent
         });
     } else {
       this.service
-        .create({ ...payload, baseUnit: value.baseUnit ?? 'UNIT' })
+        .create({
+          ...payload,
+          baseUnit: unitsEnabled ? (value.baseUnit ?? 'UNIT') : 'UNIT',
+        })
         .pipe(
           switchMap((product) => {
             if (value.photo && product?.id) {

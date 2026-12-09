@@ -38,6 +38,7 @@ import {
 } from '@core/i18n/localized-format.pipe';
 import { StockQuantityPipe } from '@core/i18n/stock-quantity.pipe';
 import { lotTypeLabel, maxQuantityForStock } from '@core/units/lot.models';
+import { CompanySettingsService } from '@core/company/company-settings.service';
 
 import { ListFilterComponent } from '@shared/components/list/list-filter/list-filter.component';
 import { CancelButtonComponent } from '@shared/components/ui/cancel-button/cancel-button.component';
@@ -96,6 +97,8 @@ export class ListNavigationPickerComponent {
   readonly changeDetector = inject(ChangeDetectorRef);
   readonly locale = inject(LanguageService).locale;
   private readonly translations = inject(TranslationService);
+  private readonly settings = inject(CompanySettingsService);
+  private readonly lotEnabled = computed(() => this.settings.sellByLotEnabled());
   private readonly descriptionCache = new Map<string, string>();
   readonly search = signal('');
   readonly accepting = signal(false);
@@ -192,6 +195,7 @@ export class ListNavigationPickerComponent {
   }
 
   canChooseLot(record: NavigationRecord): { label: string } | null {
+    if (!this.lotEnabled()) return null;
     if (record.lot) return record.lot;
     const product = record.data as
       | { sellByLot?: boolean; lotType?: string | null; unitsPerLot?: number | null }
@@ -201,10 +205,12 @@ export class ListNavigationPickerComponent {
   }
 
   lotModeFor(record: NavigationRecord): boolean {
+    if (!this.lotEnabled()) return false;
     return this.lotModes()[this.recordId(record)] ?? record.lot?.sellByLot ?? false;
   }
 
   private isLotMode(record: NavigationRecord): boolean {
+    if (!this.lotEnabled()) return false;
     return record.stock?.sellByLot ?? this.lotModeFor(record);
   }
 
@@ -218,6 +224,7 @@ export class ListNavigationPickerComponent {
   }
 
   lotsLabel(record: NavigationRecord, key: string): string | null {
+    if (!this.lotEnabled()) return null;
     if (key !== 'available' && key !== 'reserved') return null;
     if (!this.isLotMode(record)) return null;
     const product = record.data as

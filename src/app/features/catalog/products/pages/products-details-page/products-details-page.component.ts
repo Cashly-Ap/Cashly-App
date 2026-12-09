@@ -38,6 +38,7 @@ import { ProductDetails } from '@features/catalog/products/models/interfaces/pro
 import { ProductStockByWarehouse } from '@features/catalog/products/models/interfaces/product-stock-by-warehouse.interface';
 import { CompanyUnitsService } from '@core/units/company-units.service';
 import { lotTypeLabel } from '@core/units/lot.models';
+import { CompanySettingsService } from '@core/company/company-settings.service';
 import {
   StockOverviewApiService,
   StockOverviewGroup,
@@ -84,6 +85,8 @@ export class ProductsDetailsPageComponent implements OnInit {
   private service = inject(ProductApplicationService);
   private photoService = inject(ProductPhotoService);
   private companyUnits = inject(CompanyUnitsService);
+  private companySettings = inject(CompanySettingsService);
+  readonly lotEnabled = computed(() => this.companySettings.sellByLotEnabled());
   private stockOverview = inject(StockOverviewApiService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
@@ -105,6 +108,7 @@ export class ProductsDetailsPageComponent implements OnInit {
 
   ngOnInit(): void {
     this.companyUnits.load().subscribe({ error: () => undefined });
+    this.companySettings.load().subscribe({ error: () => undefined });
     const id = this.route.snapshot.paramMap.get('id');
     if (id) this.loadProduct(id);
   }

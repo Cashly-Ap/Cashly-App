@@ -42,37 +42,43 @@
     [control]="asFormControl('composite')"
   />
 
-  <div class="md:col-span-2 grid grid-cols-1 md:grid-cols-3 gap-6">
-    <app-select-input
-      [label]="'catalog.products.baseUnit' | translate"
-      icon="pi-ruler"
-      [placeholder]="'catalog.products.selectUnit' | translate"
-      [errorMessage]="'catalog.products.labels.aUnitIsRequired' | translate"
-      [options]="unitOptions()"
-      [control]="asFormControl('baseUnit')"
-      [disabled]="mode() === 'edit'"
-    />
+  @if (unitsEnabled() || lotEnabled()) {
+    <div class="md:col-span-2 grid grid-cols-1 md:grid-cols-3 gap-6">
+      @if (unitsEnabled()) {
+        <app-select-input
+          [label]="'catalog.products.baseUnit' | translate"
+          icon="pi-ruler"
+          [placeholder]="'catalog.products.selectUnit' | translate"
+          [errorMessage]="'catalog.products.labels.aUnitIsRequired' | translate"
+          [options]="unitOptions()"
+          [control]="asFormControl('baseUnit')"
+          [disabled]="mode() === 'edit'"
+        />
+      }
 
-    <app-select-input
-      [label]="'catalog.products.lotType' | translate"
-      icon="pi-box"
-      [placeholder]="'catalog.products.lotTypePlaceholder' | translate"
-      [options]="lotTypeOptions | translateOptions"
-      [control]="asFormControl('lotType')"
-      [disabled]="!isUnit()"
-      [showClear]="true"
-    />
+      @if (lotEnabled()) {
+        <app-select-input
+          [label]="'catalog.products.lotType' | translate"
+          icon="pi-box"
+          [placeholder]="'catalog.products.lotTypePlaceholder' | translate"
+          [options]="lotTypeOptions | translateOptions"
+          [control]="asFormControl('lotType')"
+          [disabled]="!isUnit()"
+          [showClear]="true"
+        />
 
-    <app-number-input
-      [label]="'catalog.products.unitsPerLot' | translate"
-      icon="pi-box"
-      placeholder="0"
-      [min]="2"
-      [minFractionDigits]="0"
-      [maxFractionDigits]="0"
-      [control]="asFormControl('unitsPerLot')"
-    />
-  </div>
+        <app-number-input
+          [label]="'catalog.products.unitsPerLot' | translate"
+          icon="pi-box"
+          placeholder="0"
+          [min]="2"
+          [minFractionDigits]="0"
+          [maxFractionDigits]="0"
+          [control]="asFormControl('unitsPerLot')"
+        />
+      }
+    </div>
+  }
 
   <app-number-input
     [label]="'catalog.products.purchasePrice' | translate"

@@ -22,6 +22,7 @@ import { ProductApplicationService } from '@features/catalog/products/services/a
 import { EmptyStateComponent } from '@shared/components/ui/empty-state/empty-state.component';
 import { TranslateOptionsPipe } from '@core/i18n/translate-options.pipe';
 import { CompanyUnitsService } from '@core/units/company-units.service';
+import { CompanySettingsService } from '@core/company/company-settings.service';
 import { quantityInputFor } from '@core/units/quantity-input';
 
 interface ProductOption {
@@ -54,6 +55,9 @@ export class ProductCompositionSectionComponent implements OnInit {
   readonly i18nLanguage = i18nInject(I18nLanguageService);
   private readonly productService = inject(ProductApplicationService);
   private readonly units = inject(CompanyUnitsService);
+  private readonly settings = inject(CompanySettingsService);
+
+  readonly lotEnabled = computed(() => this.settings.sellByLotEnabled());
 
   readonly componentsArray = input.required<FormArray>();
   readonly currentProductId = input<string | null>(null);
@@ -100,10 +104,14 @@ export class ProductCompositionSectionComponent implements OnInit {
     }
   }
 
-  readonly saleModeOptions = [
-    { value: 'UNIT', label: 'catalog.products.byUnit' },
-    { value: 'LOT', label: 'catalog.products.byLot' },
-  ];
+  readonly saleModeOptions = computed(() =>
+    this.lotEnabled()
+      ? [
+          { value: 'UNIT', label: 'catalog.products.byUnit' },
+          { value: 'LOT', label: 'catalog.products.byLot' },
+        ]
+      : [{ value: 'UNIT', label: 'catalog.products.byUnit' }],
+  );
 
   private readonly syncSaleModes = effect(() => {
     const options = this.productOptions();
@@ -114,7 +122,10 @@ export class ProductCompositionSectionComponent implements OnInit {
       if (!saleMode) return;
       const productId = control.get('componentProductId')?.value;
       const isUnit = options.find((option) => option.id === productId)?.unitCode === 'UNIT';
-      if (isUnit) {
+      if (!this.lotEnabled()) {
+        saleMode.setValue('UNIT', { emitEvent: false });
+        saleMode.disable({ emitEvent: false });
+      } else if (isUnit) {
         saleMode.enable({ emitEvent: false });
       } else {
         saleMode.setValue('UNIT', { emitEvent: false });

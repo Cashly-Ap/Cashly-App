@@ -64,5 +64,11 @@
   "platform.company.companyType": "Company type",
   "platform.company.selectCompanyType": "Select the company type",
   "platform.company.measurementUnits": "Units of measure",
-  "platform.company.selectUnits": "Select the units"
+  "platform.company.selectUnits": "Select the units",
+  "platform.company.settingsTab": "Settings",
+  "platform.company.unitsEnabled": "Units of measure",
+  "platform.company.unitsEnabledHelp": "Allows using units of measure (weight, volume, length, etc.) on products. When disabled, every product is handled by unit.",
+  "platform.company.sellByLotEnabled": "Allow selling by lot",
+  "platform.company.sellByLotEnabledHelp": "Enables selling and buying by lot. When disabled, all lot options and columns are hidden.",
+  "platform.company.couldNotUpdateSettings": "We could not update the company settings."
 }

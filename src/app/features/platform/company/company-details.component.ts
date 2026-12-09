@@ -22,6 +22,7 @@ import { AuthService } from '@features/platform/auth/services/application/auth-a
 import { CompanyPermission } from '@features/platform/company/permissions';
 import { Company, CompanyService } from '@features/platform/company/company.service';
 import { CompanyUnitsService } from '@core/units/company-units.service';
+import { CompanySettingsService } from '@core/company/company-settings.service';
 import {
   UNIT_KINDS,
   UNIT_KIND_LABEL_KEYS,
@@ -55,6 +56,8 @@ interface UnitKindView {
 export class CompanyDetailsComponent {
   readonly service = inject(CompanyService);
   readonly unitsService = inject(CompanyUnitsService);
+  private readonly companySettings = inject(CompanySettingsService);
+  readonly unitsEnabled = computed(() => this.companySettings.unitsEnabled());
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
@@ -100,6 +103,10 @@ export class CompanyDetailsComponent {
 
   loadUnits(): void {
     forkJoin([this.unitsService.ensureLoaded(), this.unitsService.loadPresets()])
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({ error: () => undefined });
+    this.companySettings
+      .load()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({ error: () => undefined });
   }

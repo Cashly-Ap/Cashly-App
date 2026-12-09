@@ -44,6 +44,7 @@ import { ProductPickerAllocation } from '@shared/components/product-picker-dialo
 import { SingleWarehouseContext } from '@features/inventory/warehouses/models/interfaces/single-warehouse.interface';
 import { bulkStockIssueFor, requiredStockFor } from '@shared/utils/bulk-stock';
 import { CompanyUnitsService } from '@core/units/company-units.service';
+import { CompanySettingsService } from '@core/company/company-settings.service';
 import { UNIT_SYMBOLS } from '@core/units/models/unit.models';
 import {
   baseQuantityForLot,
@@ -112,6 +113,9 @@ export class LinesItemsTableComponent {
   private readonly purchaseApi = inject(PurchaseApiService);
   private readonly selection = inject(RecordSelectionService);
   private readonly units = inject(CompanyUnitsService);
+  private readonly settings = inject(CompanySettingsService);
+
+  readonly sellByLotEnabled = computed(() => this.settings.sellByLotEnabled());
 
   readonly context = input<LineItemsContext>('order');
   readonly items = input<LineItemFormData[]>([]);
@@ -244,7 +248,8 @@ export class LinesItemsTableComponent {
         items: page.content
           .filter((product) => !this.excludedProductIds().has(product.id))
           .map((product) => {
-            const sellByLotCapable = product.sellByLot === true && !!product.lotType;
+            const sellByLotCapable =
+              this.sellByLotEnabled() && product.sellByLot === true && !!product.lotType;
             const lookupProduct = this.toLookupProduct(product);
             const available = product.stockItems.reduce((sum, item) => sum + item.available, 0);
             const reserved = product.stockItems.reduce((sum, item) => sum + item.reserved, 0);
@@ -339,7 +344,8 @@ export class LinesItemsTableComponent {
       ? (stockEntry?.available ?? 999999)
       : (stockEntry?.available ?? 0);
     const unitsPerLot = unitsPerLotValue(product.unitsPerLot);
-    const sellByLotCapable = product.sellByLot === true && !!product.lotType;
+    const sellByLotCapable =
+      this.sellByLotEnabled() && product.sellByLot === true && !!product.lotType;
     let lotMode = false;
     const applyAllocation = (value: number): void => {
       const allocated = clampQuantityToStock(value, {
@@ -449,7 +455,10 @@ export class LinesItemsTableComponent {
     this.lookupStockProduct = product;
     this.lookupStockSellByLot.set(product.sellByLot ?? false);
     this.lookupStockCanChooseLot.set(
-      product.baseUnit === 'UNIT' && !!product.lotType && unitsPerLot > 0,
+      this.sellByLotEnabled() &&
+        product.baseUnit === 'UNIT' &&
+        !!product.lotType &&
+        unitsPerLot > 0,
     );
     this.lookupStockLotLabel.set(lotTypeLabel(product.lotType));
     this.lookupStockUnitsPerLot.set(unitsPerLot);
@@ -542,9 +551,9 @@ export class LinesItemsTableComponent {
       stock: selection.product.stockItems,
       warehouseAllocations: selection.allocations,
       baseUnit: selection.product.baseUnit,
-      sellByLot: selection.product.sellByLot ?? false,
-      lotType: selection.product.lotType,
-      unitsPerLot: selection.product.unitsPerLot,
+      sellByLot: this.sellByLotEnabled() ? (selection.product.sellByLot ?? false) : false,
+      lotType: this.sellByLotEnabled() ? selection.product.lotType : null,
+      unitsPerLot: this.sellByLotEnabled() ? selection.product.unitsPerLot : null,
     };
 
     return this.isPurchase()
@@ -585,10 +594,15 @@ export class LinesItemsTableComponent {
 
   canSellByLot(item: LineItemFormData): boolean {
     return (
+      this.sellByLotEnabled() &&
       (item.baseUnit === 'UNIT' || item.sellByLot === true) &&
       !!item.lotType &&
       (item.unitsPerLot ?? 0) > 0
     );
+  }
+
+  isLotItem(item: LineItemFormData): boolean {
+    return this.sellByLotEnabled() && item.sellByLot === true;
   }
 
   lotTypeLabel(item: LineItemFormData): string {

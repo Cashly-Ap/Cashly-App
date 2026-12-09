@@ -50,8 +50,10 @@ export function canSellByLot(config: {
   sellByLot?: boolean | null;
   lotType?: LotType | null;
   unitsPerLot?: number | null;
+  sellByLotEnabled?: boolean;
 }): boolean {
   return (
+    config.sellByLotEnabled !== false &&
     config.baseUnit === 'UNIT' &&
     config.sellByLot === true &&
     !!config.lotType &&

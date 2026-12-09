@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   baseQuantityForLot,
+  canSellByLot,
   clampQuantityToStock,
   lotFactor,
   maxQuantityForStock,
@@ -51,5 +52,17 @@ describe('lot models', () => {
   it('clamps lot quantities down to the maximum available', () => {
     expect(clampQuantityToStock(5, { available: 30, sellByLot: true, unitsPerLot: 10 })).toBe(3);
     expect(clampQuantityToStock(2.7, { available: 30, sellByLot: true, unitsPerLot: 10 })).toBe(2);
+  });
+
+  it('requires the global lot setting to allow selling by lot', () => {
+    const product = {
+      baseUnit: 'UNIT',
+      sellByLot: true,
+      lotType: 'BOX' as const,
+      unitsPerLot: 10,
+    };
+    expect(canSellByLot(product)).toBe(true);
+    expect(canSellByLot({ ...product, sellByLotEnabled: true })).toBe(true);
+    expect(canSellByLot({ ...product, sellByLotEnabled: false })).toBe(false);
   });
 });

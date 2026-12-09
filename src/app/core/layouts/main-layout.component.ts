@@ -10,6 +10,7 @@ import { ModuleGroup, moduleGroupFromUrl } from '@core/preferences/module-appear
 import { effect, untracked } from '@angular/core';
 import { CompanyService } from '@features/platform/company/company.service';
 import { CompanyPermission } from '@features/platform/company/permissions';
+import { CompanySettingsService } from '@core/company/company-settings.service';
 import { UserAvatarComponent } from '@shared/components/ui/user-avatar/user-avatar.component';
 import { BusinessModule } from '@features/platform/auth/user/models/enums/business-module.enum';
 import {
@@ -130,6 +131,7 @@ export class MainLayoutComponent implements OnInit, OnDestroy {
 
   logoSrc = '/cashly-logo.svg';
   readonly companyService = inject(CompanyService);
+  private readonly companySettings = inject(CompanySettingsService);
   readonly companyName = computed(
     () =>
       this.companyService.company()?.tradeName ||
@@ -183,8 +185,10 @@ export class MainLayoutComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    if (this.authService.isAuthenticated())
+    if (this.authService.isAuthenticated()) {
       this.authService.ensureAccess().subscribe({ error: () => undefined });
+      this.companySettings.load().subscribe({ error: () => undefined });
+    }
     this.checkScreenSize();
 
     this.routerSubscription = this.router.events
@@ -331,6 +335,7 @@ export class MainLayoutComponent implements OnInit, OnDestroy {
   }
 
   logout(): void {
+    this.companySettings.clear();
     this.authService.clearAuthState();
     this.router.navigate(['/platform/auth/login']);
     this.userMenu?.hide();
